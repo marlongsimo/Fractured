@@ -28,6 +28,17 @@ public partial class Range2080
                 Application.Quit(1);
                 yield break;
             }
+            if(i==0) {
+                match.Start();
+                UpdateCore(1f/60);
+                yield return new WaitForEndOfFrame();
+                for(int id=1;id<6;id++) {
+                    if(team[id].Ready && match.units[id].weapon!=null) continue;
+                    Debug.LogError("FRACTURED_SMOKE_FAILED hero "+id);
+                    Application.Quit(1);
+                    yield break;
+                }
+            }
             EnterFront();
             yield return new WaitForEndOfFrame();
         }

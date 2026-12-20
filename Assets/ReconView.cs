@@ -66,7 +66,7 @@ public partial class Range2080
         ready=fired+ReconRules.ProbeCooldown;
         RangeFX.Sound("laser",launch,.5f,false);
     }
-    RelayDrone Enemy(int i)=>core?team[i+3]:squad.Drone(i);
+    Transform Enemy(int i)=>core?team[i+3].transform:squad.Drone(i).transform;
 
     void UpdateRecon()
     {
@@ -90,7 +90,7 @@ public partial class Range2080
         int contacts=0;
         for(int i=0;i<3;i++) {
             var enemy=Enemy(i);
-            if(!enemy.gameObject.activeSelf) { marked[i]=0;tracked[i]=false;continue; }
+            if(core?!match.Alive(i+3):!enemy.gameObject.activeSelf) { marked[i]=0;tracked[i]=false;continue; }
             var p=enemy.transform.position+Vector3.up*1.36f;
             if(scan && Detect(i,p,impact,true,0,0)) contacts++;
             if(!sample) continue;
@@ -112,6 +112,7 @@ public partial class Range2080
            Physics.Linecast(origin,p,Geometry,QueryTriggerInteraction.Ignore))) return false;
         if(!probe && marked[i]<=elapsed) RangeFX.Sound("ping",sensor,.32f);
         marked[i]=ReconRules.Mark(elapsed,marked[i],probe);
+        if(core) match.units[i+3].revealUntil=match.Time+marked[i]-elapsed;
         if(core) for(int j=1;j<=2;j++) {
             var ally=match.units[j];
             if(!match.Alive(j) || ally.target>=0) continue;
@@ -123,16 +124,18 @@ public partial class Range2080
 
     void ReconHud(HudLayout u)
     {
-        if(elapsed<feedbackUntil) u.HealHint(feedback);
-        else if(elapsed-placed<ReconRules.Lifetime)
+        if(pulse && elapsed<feedbackUntil) u.HealHint(feedback);
+        else if(pulse && elapsed-placed<ReconRules.Lifetime)
             u.HealHint("Sensor   /   "+Mathf.CeilToInt(placed+ReconRules.Lifetime-elapsed)+" s");
         for(int i=0;i<3;i++) {
-            if(marked[i]<=elapsed) continue;
+            if(core && !match.Alive(i+3)) continue;
+            float left=core?match.units[i+3].revealUntil-match.Time:marked[i]-elapsed;
+            if(left<=0) continue;
             var target=Enemy(i).transform.position+Vector3.up*1.36f;
             var p=eye.WorldToViewportPoint(target);
             if(p.z<=0 || p.x<0 || p.x>1 || p.y<0 || p.y>1) continue;
             u.Contact(p.x*u.W,(1-p.y)*u.H,Mathf.RoundToInt(Vector3.Distance(eye.transform.position,target)),
-                Mathf.Clamp01((marked[i]-elapsed)/.5f));
+                Mathf.Clamp01(left/.5f));
         }
     }
 }

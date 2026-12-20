@@ -254,17 +254,17 @@ public partial class Range2080 : MonoBehaviour
             }
             if(float.IsInfinity(nearest)) return;
         }
-        var target=result.collider.GetComponentInParent<RelayDrone>();
-        RangeFX.Impact(result,target!=null);
-        if(!target) return;
+        var pawn=core?result.collider.GetComponentInParent<HeroPawn>():null;
+        var target=core?null:result.collider.GetComponentInParent<RelayDrone>();
+        RangeFX.Impact(result,target || (pawn && pawn.Id>=3));
+        if(!target && !pawn) return;
         var zone=Zone(result);
         int amount=profile.DamageAt(result.distance,zone,factor);
         if(amount<=0) return;
         if(core) {
-            int id=System.Array.IndexOf(team,target);
+            int id=pawn.Id;
             if(id<3 || !match.Alive(id)) return;
             match.Hit(0,id,amount,profile.Class,profile.slowStrength,profile.slowSeconds);
-            target.Flash(t+.12f);
         } else squad.Hit(target,amount,t,profile,transform.position);
         damage=amount;
         critical=zone==HitZone.Head;

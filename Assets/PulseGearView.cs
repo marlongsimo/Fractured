@@ -15,7 +15,7 @@ public sealed class PulseGearView
     readonly float[] times=new float[32];
     int count;
 
-    public PulseGearView()
+    public PulseGearView(Transform parent=null)
     {
         sensor=Load("Pulse_Sensor");
         head=Find(sensor,"ScannerHead");
@@ -49,6 +49,9 @@ public sealed class PulseGearView
         trail.startWidth=.026f;
         trail.endWidth=0;
         wave=Line("Pulse wave",amber);
+        sensor.SetParent(parent,true);
+        probe.SetParent(parent,true);
+        wave.transform.SetParent(parent,true);
         wave.loop=true;
         wave.useWorldSpace=false;
         wave.positionCount=128;

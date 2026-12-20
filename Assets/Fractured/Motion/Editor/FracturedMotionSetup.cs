@@ -21,7 +21,7 @@ public static class FracturedMotionSetup
         string model = hero=="Vex" ? "Assets/Resources/Vex/Vex.fbx" : $"Assets/Resources/{hero}Rig/Models/{hero}.fbx";
         var body=AssetImporter.GetAtPath(model) as ModelImporter;
         if(!body) throw new Exception("Missing "+model);
-        if(body.animationType!=ModelImporterAnimationType.Human || body.avatarSetup!=ModelImporterAvatarSetup.CreateFromThisModel) {
+        if(body.optimizeGameObjects || body.animationType!=ModelImporterAnimationType.Human || body.avatarSetup!=ModelImporterAvatarSetup.CreateFromThisModel) {
             body.animationType=ModelImporterAnimationType.Human;
             body.avatarSetup=ModelImporterAvatarSetup.CreateFromThisModel;
             body.optimizeGameObjects=false;

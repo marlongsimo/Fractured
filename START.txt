@@ -1,4 +1,4 @@
-FRACTURED  /  Erde 2080  /  Core Break 0.10.0
+FRACTURED  /  Erde 2080  /  Core Break 0.11.0
 Mac-App und Pipeline siehe MAC.md.
 Hauptmenü · Links und rechts wählen den Helden, hoch und runter den Modus. Enter startet. Alternativ Held und Modus anklicken.
 Esc öffnet die Pause. Im Einstellungsmenü verwirft Esc Änderungen. Anwenden speichert lokal.
@@ -7,7 +7,7 @@ Bei Rückkehr ins Hauptmenü endet die Partie.
 Unity-Editor
 In Unity Hub den entpackten Ordner Fractured als lokales Projekt hinzufügen.
 Eine aktuelle Unity 6 LTS für Apple Silicon verwenden. Projektversion bei Bedarf aktualisieren.
-Im Editor die leere Standardszene behalten und Play drücken. Der Platz entsteht erst im Spiel.
+Im Editor die leere Standardszene behalten, Tools > Fractured > Build Body Motion ausführen und Play drücken. Der Platz entsteht erst im Spiel.
 Falls Unity nach der Eingabe fragt, Active Input Handling auf Both oder Input Manager (Old) stellen.
 Ins Game-Fenster klicken. WASD bewegt, Maus zielt, Linksklick feuert, R lädt nach,
 Leertaste springt, Q und E aktivieren Heldenfähigkeiten, Esc gibt die Maus frei.
@@ -20,7 +20,9 @@ Du spielst VEX, Lyra oder Pulse mit zwei türkisfarbenen Bots gegen drei rote Ge
 15 s Kaufzeit. Waffe, Schild und Teamziel anklicken und mit Bereit starten. Alternativ die Tastatur verwenden. 1 = Spark (Pistole, gratis), 2 = Rift (MP, 900 CR), 3 = Vesper 72 (Sturmgewehr, 1500 CR). Alle drei Waffen verwenden eigene Modelle. Die Auswahl ist bis zum Rundenstart änderbar. Mit Enter starten oder warten.
 4 = ohne Schild, 5 = leicht (25 Punkte, 300 CR), 6 = schwer (50 Punkte, 700 CR). Bei zu wenig Guthaben zuerst die Waffe oder den Schild abwählen. Die Summe wird zum Rundenstart abgezogen.
 V öffnet die Heldenansicht, A und D drehen die Figur. Schildpunkte verfallen am Rundenende. Heilung füllt nur Lebenspunkte auf. Restschaden geht durch. Solange vor einem Treffer Schildpunkte übrig sind, wird die Stärke der Verlangsamung halbiert. Das gilt auch beim Bruch.
-Core Break verwendet für die beiden Begleitbots jedes Teams feste leichte bzw. schwere Schilde. Der dritte gegnerische Bot bleibt ohne Schild. Die Trainingsdrohnen bleiben unverändert.
+Jedes Team hat einmal VEX, Lyra und Pulse. Mit H wechselst du im Kaufmenü die Rolle. Alle fünf KI-Helden kaufen Waffen und Schilde aus ihrem eigenen Budget. Die Trainingsdrohnen bleiben unverändert.
+Unter Einstellungen die KI-Stufe vor dem Match wählen. Leicht, Normal und Schwer gelten für beide Teams. Eine Änderung greift beim nächsten Match.
+Links oben stehen LP und Schutz der Mitspieler. „Geortet“ bedeutet, dass der gegnerische Pulse dich markiert hat.
 Startkapital 1800 CR. Sieg bringt 1600 CR, Niederlage 1100 CR. Höchststand 5000 CR. Die Waffe wird pro Runde neu gekauft.
 Als Angreifer während des Kaufs mit A oder B den Bots das Ziel vorgeben. Im Spiel wieder WASD zum Bewegen. An beiden Punkten kann jeder Angreifer den gemeinsamen Kern platzieren.
 Angriff hat 90 s. Im Ring stillstehen, G 2 s halten. Nach dem Platzieren hat die Verteidigung 30 s, um am aktiven Punkt G 4 s zu halten. Loslassen oder Fortbewegen unterbricht die Aktion. Bots können übernehmen.
@@ -36,7 +38,7 @@ VEX heilt mit Q bis zu 65 LP alle 10 Sekunden. E hat 5 Sekunden Abklingzeit.
 T startet jederzeit neu. Esc pausiert. Esc oder ein Klick auf Weiterspielen setzt fort.
 Lokaler Prototyp mit Vesper72, Relay und Neo Harbor. Noch kein Test im Unity-Editor.
 Rechte Maustaste halten zum Anvisieren. R nach einem Schuss zeigt den Magazinwechsel. Die Datei in Source ist eine Reserve und wird nicht zusätzlich importiert.
-Relay erscheint automatisch beim Start. Tools > Fractured > Create Relay ist nur für ein separates Prefab gedacht. Die Originalanleitung in Source bezieht sich auf die Einzellieferung.
+Relay erscheint im Training. Tools > Fractured > Create Relay ist nur für ein separates Prefab gedacht. Die Originalanleitung in Source bezieht sich auf die Einzellieferung.
 V öffnet und schließt die Heldenvorschau. A/D dreht den Helden. Der Rundenzeitgeber pausiert. Die neuen FP-Arme verwenden eigene Griff-, Ziel- und Nachladeposen je Waffe. Tools > Fractured > Create Vex ist optional für ein separates Humanoid-Prefab.
 Neo Harbor wird beim Start automatisch aufgebaut. F wechselt den Modus in der oben genannten Reihenfolge. T startet den aktuellen Modus neu.
 Die Originalszene für Blender liegt unter Source/NeoHarbor. Die dortige README beschreibt das ursprüngliche Einzelpaket. Das optionale Menü Tools > Fractured > Create NeoHarbor erzeugt zusätzliche Prefabs, die für Play nicht benötigt werden.

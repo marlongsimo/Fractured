@@ -9,11 +9,10 @@ public partial class Range2080
     CoreDeviceView device;
     SiteDisplay sites;
     float equipAt;
-    readonly RelayDrone[] team=new RelayDrone[6];
+    readonly HeroPawn[] team=new HeroPawn[6];
     readonly WeaponProfile[] profiles=new WeaponProfile[3];
     int watch=-1;
     float beep,breakUntil,deniedUntil;
-    readonly ShieldCells[] shields=new ShieldCells[6];
     const int Geometry=~((1<<8)|(1<<9)|(1<<30));
     static Vector3 World(V p,float y=0)=>new Vector3(p.X,y,p.Y);
     static V Flat(Vector3 p)=>new V(p.x,p.z);
@@ -25,22 +24,21 @@ public partial class Range2080
             profiles[i]=JsonUtility.FromJson<WeaponProfile>(Resources.Load<TextAsset>("Weapons/"+ids[i]).text);
         arena=new GameObject("Core Break");
         for(int i=1;i<6;i++) {
-            var bot=new GameObject("Relay "+i).AddComponent<RelayDrone>();
+            var bot=new GameObject("Hero "+i).AddComponent<HeroPawn>();
             bot.transform.SetParent(arena.transform,false);
-            bot.Ally=i<3;
-            bot.Setup();
+            bot.Setup(i);
             team[i]=bot;
-            if(i%3!=0) shields[i]=ShieldMount.Attach(bot.transform,new Vector3(0,1.4f,-.285f),Vector3.back,0);
         }
         sites=new SiteDisplay(arena.transform);
         device=new CoreDeviceView(arena.transform);
     }
 
-    Vector3 Aim(int i)=>i==0?transform.position+body.center*1.25f:World(match.units[i].pos,1.36f);
+    Vector3 Aim(int i)=>i==0?transform.position+body.center*1.25f:World(match.units[i].pos,match.User==i || match.units[i].cover>match.Time?.88f:1.36f);
 
     void NewMatch()
     {
         match=new CoreBreak(new HarborGrid(Resources.Load<TextAsset>("NeoHarbor/Obstacles").text));
+        match.EnableHeroes(selected,profiles,options.Difficulty);
         match.Sight=(i,j)=>!Physics.Linecast(Aim(i),Aim(j),Geometry);
         match.ShieldHit=(id,broken)=>{
             RangeFX.Sound(broken?"shield_break":"shield_hit",Aim(id),.58f,id!=0);
@@ -54,16 +52,29 @@ public partial class Range2080
                 }
             }
         };
-        match.Fired=(i,j)=>{
-            var a=Aim(i); var b=Aim(j);
-            var beam=RangeFX.Spark(null,(a+b)*.5f,new Vector3(.025f,.025f,Vector3.Distance(a,b)),i<3?Color.cyan:Color.red);
-            if((a-b).sqrMagnitude>.001f) beam.transform.forward=b-a;
-            Destroy(beam,.085f);
-            RangeFX.Sound("laser",a,.55f);
-            if(j>0) team[j].Flash(elapsed+.12f);
-            else if(match.units[0].shield<25) hurt=elapsed+.3f;
-        };
+        match.Fired=(i,j)=>BotShot(i,j,true);
+        match.Missed=(i,j)=>BotShot(i,j,false);
         ResetRound();
+    }
+
+    void BotShot(int i,int j,bool landed)
+    {
+        Vector3 a=team[i].Muzzle,b=Aim(j);
+        if(!landed) {
+            var side=Vector3.Cross(Vector3.up,b-a).normalized;
+            b+=side*(Random.value<.5f?-.85f:.85f);
+            b+=(b-a).normalized*4;
+        }
+        if(Physics.Linecast(a,b,out var wall,Geometry)) b=wall.point;
+        Color tint=i<3?Color.cyan:new Color(1,.32f,.18f);
+        Destroy(RangeFX.Spark(null,a,Vector3.one*.095f,tint),.045f);
+        if((a-b).sqrMagnitude>.001f) {
+            var beam=RangeFX.Spark(null,(a+b)*.5f,new Vector3(.012f,.012f,Vector3.Distance(a,b)),tint);
+            beam.transform.forward=b-a;
+            Destroy(beam,.055f);
+        }
+        RangeFX.Sound("shot",a,.43f);
+        if(landed && j==0) hurt=elapsed+.3f;
     }
 
     void RoundSpawn()
@@ -79,20 +90,13 @@ public partial class Range2080
         body.enabled=false;
         transform.SetPositionAndRotation(World(match.units[0].pos,.04f),Quaternion.Euler(0,match.Attack?0:180,0));
         body.enabled=true;
-        for(int i=1;i<6;i++) team[i].Flash(0);
-        SyncCore();
+        SyncCore(0);
     }
 
-    void SyncCore()
+    void SyncCore(float dt)
     {
-        for(int i=1;i<6;i++) {
-            var a=match.units[i];var d=team[i];
-            d.gameObject.SetActive(a.hp>0);
-            d.transform.position=World(a.pos);
-            d.Face(a.target>=0?Aim(a.target):World(a.goal));
-            d.Illuminate(elapsed,i==match.User);
-            if(shields[i]) shields[i].SetPoints(a.shield);
-        }
+        for(int i=1;i<6;i++) team[i].Sync(match,dt);
+        TeamEffects();
         sites.Sync(match);
         device.Sync(match);
         if(match.State==CoreBreak.Phase.Armed && elapsed>=beep) {
@@ -121,12 +125,16 @@ public partial class Range2080
     void UpdateCore(float dt)
     {
         var before=match.State;
-        if(before==CoreBreak.Phase.Complete) return;
+        if(before==CoreBreak.Phase.Complete) {
+            for(int i=1;i<6;i++) if(!match.Alive(i)) team[i].Sync(match,dt);
+            return;
+        }
         if(before==CoreBreak.Phase.Buy) {
             int click=hud==null?0:hud.click;
             if(hud!=null) hud.click=0;
             if(click>=11 && click<=13) ChooseHero((HeroId)(click-11));
             else if(Input.GetKeyDown(KeyCode.H)) ChooseHero(NextHero);
+            if(match.units[0].hero!=selected) match.SelectHero(selected);
             if(click==7 || Input.GetKeyDown(KeyCode.A)) match.ChooseSite(0);
             if(click==8 || Input.GetKeyDown(KeyCode.B)) match.ChooseSite(1);
             for(int k=0;k<3;k++) {
@@ -167,7 +175,7 @@ public partial class Range2080
         }
         if(match.State!=before && match.State==CoreBreak.Phase.Armed)
             RangeFX.Sound("crit",transform.position,.75f,false);
-        SyncCore();
+        SyncCore(dt);
     }
 
     void Hear(float t,float radius)

@@ -18,7 +18,7 @@ while kill -0 "$player" 2>/dev/null; do
     fi
     sleep 1
 done
-if ! wait "$player" || ! grep -Fq 'FRACTURED_SMOKE_OK 0.10.0' "$log" || grep -Eq 'Exception:|FRACTURED_SMOKE_FAILED' "$log"; then
+if ! wait "$player" || ! grep -Fq 'FRACTURED_SMOKE_OK 0.11.0' "$log" || grep -Eq 'Exception:|FRACTURED_SMOKE_FAILED' "$log"; then
     tail -n 60 "$log" >&2
     exit 1
 fi

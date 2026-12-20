@@ -31,8 +31,8 @@ Die TTK ergibt sich aus (benötigte Treffer − 1) × 60 / Schuss pro Minute. De
 
 - Im Stand durch das Visier ist die Streuung am kleinsten. Hüftfeuer, Bewegung, Sprünge und längere Feuerstöße vergrößern sie. Jede Waffe hat ein eigenes seitliches Rückstoßmuster.
 - Die Vesper72 reduziert das normale Bewegungstempo um 5 %. Gehen, Sprinten und geducktes Gehen bzw. Zielen ergeben damit 3,8 / 6,65 / 1,71 m/s.
-- Rumpf und Bauch einfach, Arme mit Faktor 0,85 und Beine mit 0,75. Relay nutzt seine vorhandenen Bauteile als Trefferzonen. Menschliche Gegner mit separaten Körperzonen stehen noch aus.
-- Spark bremst um 12 % für 0,20 s, Rift um 18 % für 0,25 s und Vesper72 um 28 % für 0,35 s. Die Wirkung klingt in der zweiten Hälfte ab. Ein aktiver Schild halbiert die Stärke auch beim Treffer, der ihn zerstört. Bots feuern weiter ihren bisherigen Laser.
+- Rumpf und Bauch einfach, Arme mit Faktor 0,85 und Beine mit 0,75. Relay nutzt seine vorhandenen Bauteile als Trefferzonen. In Core Break folgen 13 Trefferkapseln pro KI-Held den Körperknochen.
+- Spark bremst um 12 % für 0,20 s, Rift um 18 % für 0,25 s und Vesper72 um 28 % für 0,35 s. Die Wirkung klingt in der zweiten Hälfte ab. Ein aktiver Schild halbiert die Stärke auch beim Treffer, der ihn zerstört. KI-Helden verwenden Waffenprofile, Entfernung und eine vereinfachte Kopf- und Körperberechnung. Relay feuert im Training weiter den Laser.
 - Durch ein markiertes Glaselement (Rail_2) bleiben 65 % bei Spark, 60 % bei Rift und 80 % bei Vesper72. Nur die Vesper72 durchschlägt die markierte Kiste (Crate_1) mit 55 % Restschaden. Ein zweites Hindernis, massive Wände und Container stoppen den Schuss. Die Entfernung zählt ab der Kamera.
 
 ## Werte anpassen
@@ -55,7 +55,7 @@ Im Projektordner ausführen. Die Tests verwenden die aktuellen JSON-Werte. Bei �
 
 ```sh
 python3 Source/CheckWeapons.py > /tmp/WeaponRunner.cs
-mcs -r:System.Numerics Assets/HarborBrain.cs Assets/CoreBreak.cs -out:/tmp/check93.exe Assets/HitSlow.cs Assets/WeaponProfile.cs Assets/WeaponState.cs Assets/ReloadMotion.cs Assets/LyraHeal.cs Source/CheckWeapons.cs /tmp/WeaponRunner.cs
+mcs -r:System.Numerics Assets/HarborBrain.cs Assets/CoreBreak.cs -out:/tmp/check93.exe Assets/HitSlow.cs Assets/WeaponProfile.cs Assets/WeaponState.cs Assets/ReloadMotion.cs Assets/LyraHeal.cs Source/CheckWeapons.cs /tmp/WeaponRunner.cs Assets/HeroId.cs Assets/HeroCombat.cs Assets/LyraGuard.cs Assets/ReconRules.cs
 mono /tmp/check93.exe
 ```
 

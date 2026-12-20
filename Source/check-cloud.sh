@@ -17,7 +17,7 @@ case "${0##*/}" in
   uname) echo Darwin ;;
   ditto) if [[ $1 == -x ]]; then unzip -q "$3" -d "$4"; else cp -R "$1" "$2"; fi ;;
   lipo) echo "${ARCH:-arm64}" ;;
-  plutil) if [[ $2 == CFBundleExecutable ]]; then echo Fractured; else echo "${VERSION:-0.10.0}"; fi ;;
+  plutil) if [[ $2 == CFBundleExecutable ]]; then echo Fractured; else echo "${VERSION:-0.11.0}"; fi ;;
   codesign) if [[ $1 == --force ]]; then exit 1; fi ;;
   xcrun) [[ ${STAPLED:-0} == 1 ]] ;;
   hdiutil)
@@ -39,5 +39,5 @@ zip -qr "$UNITY_PLAYER_PATH" 'Unity Player.app'
 if VERSION=0.9.9 bash Mac/cloud.sh; then exit 1; fi
 FRACTURED_NOTARIZED=1 STAPLED=1 bash Mac/cloud.sh
 unzip -q "$UNITY_PLAYER_PATH" -d result
-(cd result; shasum -a 256 -c Fractured-0.10.0-arm64.dmg.sha256)
+(cd result; shasum -a 256 -c Fractured-0.11.0-arm64.dmg.sha256)
 echo "Unity Cloud packaging simulations passed."

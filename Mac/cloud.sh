@@ -24,7 +24,7 @@ app="$volume/Fractured.app"
 ditto "$source_app" "$app"
 info="$app/Contents/Info.plist"
 version=$(plutil -extract CFBundleShortVersionString raw -o - "$info")
-[[ $version == 0.10.0 ]] || fail "Falsche Version $version. Pre-export-Methode MacBuild.ConfigureCloud prüfen."
+[[ $version == 0.11.0 ]] || fail "Falsche Version $version. Pre-export-Methode MacBuild.ConfigureCloud prüfen."
 exe=$(plutil -extract CFBundleExecutable raw -o - "$info")
 [[ -n "$exe" && "$exe" != */* && -x "$app/Contents/MacOS/$exe" ]] || fail 'Ausführbarer Player fehlt.'
 [[ $(lipo -archs "$app/Contents/MacOS/$exe") == arm64 ]] || fail 'Apple Silicon als Ziel wählen.'

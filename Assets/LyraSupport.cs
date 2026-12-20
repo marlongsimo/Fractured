@@ -11,6 +11,8 @@ public partial class Range2080
     int patient=-1,healCandidate=-1;
     string feedback;
 
+    string HeroName(int id)=>match.units[id].hero.ToString().ToUpperInvariant();
+
     void ChooseHero(HeroId hero)
     {
         if(selected==hero || !weapon.SelectHero(hero)) return;
@@ -49,7 +51,7 @@ public partial class Range2080
         healAt=elapsed+LyraHeal.Cooldown;
         if(!lyra) return;
         patient=target;
-        feedback=(patient==0?"Lyra":"Relay "+patient)+"   +"+amount+" LP";
+        feedback=(patient==0?"Lyra":HeroName(patient))+"   +"+amount+" LP";
         feedbackUntil=elapsed+1.4f;
         beamUntil=elapsed+1;
         RangeFX.Sound("ping",eye.transform.position,.45f,false);

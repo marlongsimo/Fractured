@@ -62,7 +62,7 @@ public partial class Range2080
         u.Txt(x+390,y+155,"ENTER   SPIELEN",14,Mint,2);
 
         float step=(height-178)/3;
-        FrontOption(u,x,y,step,0,"CORE BREAK","3 gegen 3 mit Bots. Gewinne sieben Runden.");
+        FrontOption(u,x,y,step,0,"CORE BREAK","3v3 mit VEX, Lyra und Pulse. Ziel sind 7 Siege.");
         FrontOption(u,x,y,step,1,"TRAINING","Zerstöre fünf Drohnen in 60 Sekunden.");
         FrontOption(u,x,y,step,2,"ERKUNDUNG","Teste Waffen und Laufwege ohne Zeitdruck.");
 

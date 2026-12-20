@@ -30,7 +30,7 @@ CoreDeviceView spielt die durchgehende FBX-Zeitleiste mit 30 Bildern pro Sekunde
 Test im Projektordner mit Mono
 
 ```sh
-mcs -r:System.Numerics -out:/tmp/check95.exe Assets/HarborBrain.cs Assets/HitSlow.cs Assets/CoreBreak.cs Assets/CoreTimeline.cs Source/CheckCoreTimeline.cs
+mcs -r:System.Numerics -out:/tmp/check95.exe Assets/HarborBrain.cs Assets/HitSlow.cs Assets/CoreBreak.cs Assets/CoreTimeline.cs Source/CheckCoreTimeline.cs Assets/HeroId.cs Assets/HeroCombat.cs Assets/LyraGuard.cs Assets/LyraHeal.cs Assets/ReconRules.cs Assets/WeaponProfile.cs Assets/WeaponState.cs
 mono /tmp/check95.exe
 ```
 

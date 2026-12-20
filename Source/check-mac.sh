@@ -19,12 +19,12 @@ case "${0##*/}" in
     mkdir -p Builds/macOS/Fractured.app/Contents/MacOS
     touch Builds/macOS/Fractured.app/Contents/Info.plist
     cp bin/mock Builds/macOS/Fractured.app/Contents/MacOS/Fractured
-    echo "Fractured 0.10.0 für Apple Silicon erstellt." > "${!#}" ;;
-  Fractured) echo "${MARKER:-FRACTURED_SMOKE_OK 0.10.0}" > "${!#}" ;;
+    echo "Fractured 0.11.0 für Apple Silicon erstellt." > "${!#}" ;;
+  Fractured) echo "${MARKER:-FRACTURED_SMOKE_OK 0.11.0}" > "${!#}" ;;
   lipo) echo "${ARCH:-arm64}" ;;
   plutil)
     case "$2" in
-      CFBundleShortVersionString) echo 0.10.0 ;;
+      CFBundleShortVersionString) echo 0.11.0 ;;
       CFBundleExecutable) echo Fractured ;;
       status) echo "${STATUS:-Accepted}" ;;
     esac ;;

@@ -1,10 +1,18 @@
-# Fractured 0.10.0 · Core Break
+# Fractured 0.11.0 · Hero Combat
 
-Lokaler 3v3-Hero-Shooter auf Neo Harbor für Unity 6. Du spielst als VEX, Lyra oder Pulse mit zwei türkisfarbenen Relay-Bots gegen drei rote Drohnen. Wer zuerst sieben Runden gewinnt, gewinnt das Match. Nach sechs Runden tauschen beide Seiten die Rollen.
+Lokaler 3v3-Hero-Shooter auf Neo Harbor für Unity 6. Beide Teams bestehen aus VEX, Lyra und Pulse. Du steuerst einen Helden, die KI die übrigen fünf. Dein Team ist türkis, das gegnerische rot. Im Training bleiben die Relay-Drohnen. Wer zuerst sieben Runden gewinnt, gewinnt das Match. Nach sechs Runden tauschen beide Seiten die Rollen.
 
 [Unity-Cloud-Build ohne lokale Installation](UNITY-CLOUD.md) · [Lokaler Mac-Build](MAC.md) · [Steuerung und Start](START.txt) · [Vorschau mit Ton](Media/CoreBreak-0.9.mp4) · [Waffenwerte und Tests](WAFFEN.md) · [Assets](ASSETS.md)
 
-## Neu in 0.10.0
+## Neu in 0.11.0
+
+- H oder ein Klick wechselt deinen Helden während der Kaufphase. Die beiden Verbündeten übernehmen automatisch die freien Rollen. Im Gefecht siehst du ihre LP und ihren Schutz links oben.
+- VEX flankiert und nutzt Dash. Lyra begleitet Verletzte, heilt und schützt. Pulse überwacht die Zielpunkte mit Sensoren. „Geortet“ warnt dich vor einer gegnerischen Markierung. Die KI simuliert den Scan sofort, dein Projektil hat Flugzeit.
+- Leicht, Normal und Schwer verändern ab dem nächsten Match die Reaktion, Drehgeschwindigkeit und Präzision beider KI-Teams. Die Figuren kaufen mit eigenem Guthaben, laden nach und suchen Deckung.
+- Die fünf Figuren tragen Waffen und Schilde. Deine Schüsse treffen bewegliche Zonen für Kopf, Brust, Bauch, Arme und Beine. KI-Schüsse nutzen eine vereinfachte Kopf- und Körperberechnung mit Sichtprüfung.
+- Pro Held sind elf Ganzkörperzustände im Gefecht eingebunden. Sprung und Landung sind in der Vorschau verfügbar. Die KI bewegt sich auf einem ebenen Raster. Der visuelle Unity-Test für 0.11.0 steht noch aus.
+
+## Menü aus 0.10.0
 
 Im Hauptmenü mit Links und Rechts einen Helden wählen, mit Hoch und Runter den Modus wechseln und mit Enter starten. Alternativ Held und Modus anklicken. Core Break, Training und Erkundung laufen lokal auf Neo Harbor. Esc öffnet die Pause. Auflösung, Vollbild, Grafikqualität, FPS-Limit, FPS-Anzeige, Gesamtlautstärke und Mausgeschwindigkeit werden beim Anwenden auf dem Gerät gespeichert.
 
@@ -34,7 +42,7 @@ Die UI-Vorschauen zeigen den gemeinsamen Layoutcode mit Beispieldaten über Blen
 
 ## Einstieg
 
-Den entpackten Projektordner in Unity Hub hinzufügen, eine leere 3D-Szene im Built-in Renderer öffnen und Play drücken. Im Game-Fenster klicken. Die Umgebung entsteht zur Laufzeit. Für die Eingabe unter Player Settings **Input Manager (Old)** oder **Both** verwenden.
+Den entpackten Projektordner in Unity Hub hinzufügen, eine leere 3D-Szene im Built-in Renderer öffnen, **Tools → Fractured → Build Body Motion** ausführen und Play drücken. Der Mac-Build erzeugt die Controller automatisch. Im Game-Fenster klicken. Die Umgebung entsteht zur Laufzeit. Für die Eingabe unter Player Settings **Input Manager (Old)** oder **Both** verwenden.
 
 - Im Kaufmenü VEX, Lyra oder Pulse anklicken oder mit H wechseln. V öffnet die [drehbare Vorschau mit 13 Ganzkörperanimationen je Held](Source/BodyMotion/README.md). Im Editor vorher Tools → Fractured → Build Body Motion ausführen. Q heilt bei Lyra vorrangig einen sichtbaren verletzten Verbündeten im Umkreis von 12 m. Sind beide unverletzt, außer Sicht oder zu weit entfernt, heilt sie sich bei Bedarf selbst.
 - Waffe, Schild und Teamziel lassen sich direkt anklicken. Bereit startet die Runde. Esc pausiert und setzt fort.
@@ -47,16 +55,15 @@ Den entpackten Projektordner in Unity Hub hinzufügen, eine leere 3D-Szene im Bu
 
 [Teamablauf und Zuständigkeiten](AGENTS.md) · Mit Python 3 und Mono prüft `bash Source/check.sh` die Gegner-KI, Core Break, Lyras Heilung und Schutzimpuls, Aufklärung, Schilde, Core-Animationstiming, Waffen und das HUD-Layout. [Befunde des ersten Teamlaufs](Source/Teamcheck-0.9.6.md)
 
-Spark hat ein eigenes Modell mit beweglichem Magazin und Schlitten. Rift hat ein eigenes Modell mit beweglichem Verschluss und Magazin. Das Core Device folgt dem Fortschritt beim Platzieren und Entschärfen. Relay-Bots bewegen sich auf einem ebenen Raster. Ein Spieltest im Unity-Editor steht aus.
+Spark hat ein eigenes Modell mit beweglichem Magazin und Schlitten. Rift hat ein eigenes Modell mit beweglichem Verschluss und Magazin. Das Core Device folgt dem Fortschritt beim Platzieren und Entschärfen. Die Tests in `Source/CheckHeroes.cs` prüfen unter anderem Rollenwechsel, Käufe, Reaktionszeiten, Fähigkeiten und vollständige Matches.
 
 Der Matchtest läuft ohne Unity mit Mono aus dem Projektordner.
 
 ```sh
-mcs -r:System.Numerics -out:Check9.exe Assets/HarborBrain.cs Assets/HitSlow.cs Assets/CoreBreak.cs Source/Check9.cs
-mono Check9.exe
+bash Source/check.sh
 ```
 
-Der Referenztest verwendet die ursprüngliche v0.9-Konfiguration ohne Bot-Schilde. Für Schildtests Source/Check9.cs im Compileraufruf durch Source/CheckShield.cs ersetzen. Der Test prüft unter anderem die Seitenwechsel, Kaufregeln, den Zuschauermodus, beide Zielpunkte und Siegbedingungen. Er gibt anschließend die Simulationsdaten eines Beispiels mit vorgegebenen Bewegungen und Treffern aus. Die Referenz liegt in Source/Trace9-current.txt. Source/Trace9.txt bleibt für die alte Videovorschau erhalten. Ab Sekunde 5,2 behält der bereits aktive Bot den Entschärfungsvorgang. Jede Zeile enthält Zeit, Phase, Ziel, ausführende Figur, Fortschritt und pro Figur X, Z, Lebenspunkte und Ziel-ID.
+Der Referenztest verwendet die ursprüngliche v0.9-Konfiguration ohne Bot-Schilde. Die Schildtests laufen separat in derselben Testsuite. Der Test prüft unter anderem die Seitenwechsel, Kaufregeln, den Zuschauermodus, beide Zielpunkte und Siegbedingungen. Er gibt anschließend die Simulationsdaten eines Beispiels mit vorgegebenen Bewegungen und Treffern aus. Die Referenz liegt in Source/Trace9-current.txt. Source/Trace9.txt bleibt für die alte Videovorschau erhalten. Ab Sekunde 5,2 behält der bereits aktive Bot den Entschärfungsvorgang. Jede Zeile enthält Zeit, Phase, Ziel, ausführende Figur, Fortschritt und pro Figur X, Z, Lebenspunkte und Ziel-ID.
 
 ## Vorschau reproduzieren
 

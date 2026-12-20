@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using V=System.Numerics.Vector2;
 
-// Pure match simulation. Actor 0 is VEX, actors 1 and 2 are allies.
-public sealed class CoreBreak
+// Pure match simulation. Actor 0 is the player, actors 1 and 2 are allies.
+public sealed partial class CoreBreak
 {
     public enum Phase { Buy, Live, Armed, Result, Complete }
     public static readonly V[] Sites={new V(-7,0),new V(7,0)};
@@ -16,7 +16,15 @@ public sealed class CoreBreak
     public const float Radius=1.65f;
     public const float Plant=2, Defuse=4;
     public class Actor {
-        public V pos, goal, last;
+        public V pos, goal, last, facing;
+        public HeroId hero;
+        public int gun,credits,skillTarget=-1;
+        public WeaponState weapon;
+        public string skill="";
+        public float reloadEnd,firedAt=-100,hitAt=-100,dashUntil,revealUntil,skillAt=-100;
+        internal float abilityE,abilityQ,sensorAt=-100,speed,burstEnd;
+        internal V sensor,previous;
+        internal uint random;
         public float fire, plan, cover, cooldown, memory;
         public int shield,hp=200, target=-1;
         // The temporary layer expires on the match clock, independently of purchased armor.
@@ -45,7 +53,7 @@ public sealed class CoreBreak
         return n;
     }
     public Func<int,int,bool> Sight;
-    public Action<int,int> Fired;
+    public Action<int,int> Fired, Missed;
     readonly bool botArmor;
     public CoreBreak(HarborGrid grid,bool botArmor=true) {
         this.botArmor=botArmor;
@@ -62,6 +70,7 @@ public sealed class CoreBreak
             float x=lane==1?-5:lane==2?5:0;
             units[i]=new Actor{pos=new V(x,Attacker(i)?-9:9),fire=1.7f+.38f*lane};
         }
+        if(heroProfiles!=null) AssignHeroes();
     }
     public void ChooseSite(int site) {
         if(State==Phase.Buy && Attack && (site==0 || site==1)) Plan=site;
@@ -69,6 +78,7 @@ public sealed class CoreBreak
     public bool Select(int gun) {
         if(State!=Phase.Buy || gun<0 || gun>=Prices.Length || Prices[gun]+ShieldPrices[ShieldTier]>Credits) return false;
         Gun=gun;
+        units[0].gun=gun;
         return true;
     }
     public bool SelectShield(int tier) {
@@ -80,8 +90,8 @@ public sealed class CoreBreak
         if(State!=Phase.Buy) return;
         Credits-=Total;
         units[0].shield=ShieldTier*25;
-        // Both bot teams have one light and one heavy escort.
-        for(int i=1;i<6;i++) units[i].shield=botArmor?25*(i%3):0;
+        if(heroProfiles!=null) BuyHeroes();
+        else for(int i=1;i<6;i++) units[i].shield=botArmor?25*(i%3):0;
         State=Phase.Live;
         Clock=90;
     }
@@ -89,6 +99,8 @@ public sealed class CoreBreak
         bool won=attackers==Attack;
         if(won) Wins++; else Losses++;
         Credits=Math.Min(5000,Credits+(won?1600:1100));
+        if(heroProfiles!=null)
+            for(int i=1;i<6;i++) wallets[i]=Math.Min(5000,units[i].credits+((i<3)==won?1600:1100));
         Result=(won?"Rundensieg":"Rundenverlust")+"  /  "+reason;
         State=Math.Max(Wins,Losses)>=7?Phase.Complete:Phase.Result;
         Clock=4;
@@ -131,8 +143,9 @@ public sealed class CoreBreak
         a.hp=Math.Max(0,a.hp-(amount-absorbed));
         a.slow.Apply(type,Time,absorbed>0,strength,seconds);
         if(absorbed>0) ShieldHit?.Invoke(to,a.shield==0 && a.GuardAt(Time)==0);
+        a.hitAt=Time;
         a.last=units[from].pos; a.memory=Time+4;
-        if(to!=0 && a.hp>0 && a.hp<=100 && Time>a.cooldown && State==Phase.Live && !Eligible(to)) {
+        if(heroProfiles==null && to!=0 && a.hp>0 && a.hp<=100 && Time>a.cooldown && State==Phase.Live && !Eligible(to)) {
             a.cover=Time+1.6f;
             a.cooldown=Time+5;
             map.Route(a.pos,a.last,true,a.route);
@@ -150,6 +163,7 @@ public sealed class CoreBreak
         return i%3==2?1:0;
     }
     void Bot(int i,float dt) {
+        if(heroProfiles!=null) { HeroBot(i,dt); return; }
         var a=units[i];
         float best=22; a.target=-1;
         for(int j=i<3?3:0;j<(i<3?6:3);j++) {
@@ -201,7 +215,10 @@ public sealed class CoreBreak
         if(State==Phase.Result) {if(Clock<=0) Begin();return;}
         Time+=dt;
         // A bot may not move into the ring or shoot after the round deadline.
-        if(Clock>0 && bots) for(int i=1;i<6 && Playing;i++) if(Alive(i)) Bot(i,dt);
+        if(Clock>0 && bots) {
+            if(heroProfiles!=null) UpdateSensors(dt);
+            for(int i=1;i<6 && Playing;i++) if(Alive(i)) Bot(i,dt);
+        }
         if(!Playing) return;
         int next=interact && Eligible(0)?0:-1;
         if(next<0 && bots) {

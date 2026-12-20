@@ -1,4 +1,4 @@
-# Fractured 0.10.0 auf dem Mac
+# Fractured 0.11.0 auf dem Mac
 
 Das ZIP enthält ein Unity-Projekt. Der erste Build braucht einen Apple-Silicon-Mac mit angemeldetem Benutzer und grafischer Sitzung. Danach läuft die App ohne Unity Hub. Für den lokalen Test brauchst du kein Apple-Zertifikat.
 
@@ -18,7 +18,7 @@ bash Mac/build.sh && open Builds/macOS/Fractured.app
 
 Der erste Import und die Shader-Kompilierung können länger dauern. Das Skript baut für ARM64 mit Metal. Es signiert lokal, öffnet das Spiel für einen kurzen automatischen Test und beendet den Testlauf wieder. Anschließend wird die DMG erstellt. Der Befehl oben startet danach das Spiel für dich. Für den lokalen Bau erfolgt keine Übermittlung zur Notarisierung.
 
-Unter `Builds/macOS/` liegen Fractured.app, Fractured-0.10.0-arm64.dmg und die SHA-256-Prüfsumme. Die DMG im Finder öffnen und Fractured nach Programme ziehen. Die lokale Ad-hoc-Signatur dient dem Test auf dem eigenen Mac. Für andere Macs den Release-Weg verwenden. Nach jedem erfolgreichen Durchlauf ersetzen die neuen Dateien die vorherigen derselben Version.
+Unter `Builds/macOS/` liegen Fractured.app, Fractured-0.11.0-arm64.dmg und die SHA-256-Prüfsumme. Die DMG im Finder öffnen und Fractured nach Programme ziehen. Die lokale Ad-hoc-Signatur dient dem Test auf dem eigenen Mac. Für andere Macs den Release-Weg verwenden. Nach jedem erfolgreichen Durchlauf ersetzen die neuen Dateien die vorherigen derselben Version.
 
 Der Starttest prüft Metal, Versionsnummer, Menü, Heldenbilder und Moduswechsel mit allen drei Helden. Er öffnet auch die Einstellungen. Bitte selbst Mausfang, Schießen, Nachladen, das Kaufen und den Wechsel über Esc prüfen. Einstellungen speichern und nach einem Neustart kontrollieren. Für das MacBook Air zunächst Mittel, 1920 × 1080 und 60 FPS wählen. Bei längeren Runden mit der FPS-Anzeige prüfen, wie sich das lüfterlose Gerät verhält. 60 FPS sind ein Ziel.
 
@@ -49,7 +49,7 @@ Nur mit `--release` gehen die komprimierte App und die DMG an Apples Notardienst
 
 ```bash
 cd Builds/macOS
-shasum -a 256 -c Fractured-0.10.0-arm64.dmg.sha256
+shasum -a 256 -c Fractured-0.11.0-arm64.dmg.sha256
 ```
 
 ## 5. GitHub Actions

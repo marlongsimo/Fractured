@@ -104,6 +104,17 @@ public partial class Range2080
                 u.Txt(x,y+33,over?"T   Neues Match      ESC   Menü":(match.Round==6?"Seitenwechsel":"Nächste Runde")+" in "+Mathf.CeilToInt(match.Clock)+" s",19,Mint,1);
                 return;
             }
+            for(int i=1;i<=2;i++) {
+                var ally=match.units[i];
+                float row=89+(i-1)*30;
+                u.Box(30,row,198,28,Panel);
+                u.Txt(42,row+14,HeroName(i),15,match.Alive(i)?Mint:Fog);
+                if(match.Alive(i) && ally.skill=="Heal" && ally.skillTarget==0 && match.Time-ally.skillAt<1)
+                    u.Title(42,168,"LYRA   +   HEILUNG",16,Mint);
+                u.Txt(216,row+14,match.Alive(i)?ally.hp+" LP    +"+(ally.shield+LyraGuard.Points(match,i)):"AUS",15,White,2);
+            }
+            if(match.Alive(0) && match.units[0].revealUntil>match.Time)
+                u.Title(x,124,"GEORTET",18,Red,1);
             bool armed=match.State==CoreBreak.Phase.Armed;
             for(int i=0;i<2;i++) {
                 if(armed && match.Site!=i) continue;
@@ -122,7 +133,7 @@ public partial class Range2080
             }
             if(!match.Alive(0)) {
                 u.Box(x-200,u.H-94,400,54,Panel);
-                u.Title(x,u.H-68,watch<0?"KERNKAMERA":"RELAY "+watch+"      /      TAB   WECHSELN",22,Mint,1);
+                u.Title(x,u.H-68,watch<0?"KERNKAMERA":HeroName(watch)+"      /      TAB   WECHSELN",22,Mint,1);
                 return;
             }
         } else {
@@ -141,11 +152,11 @@ public partial class Range2080
         int penalty=Mathf.RoundToInt(100*Penalty(elapsed));
         if(penalty>0 && elapsed>=dashEnd) stance+="     TEMPO -"+penalty+" %";
         u.Vitals(health,core?match.ShieldTier:0,core?match.units[0].shield:0,core && elapsed<breakUntil,elapsed<hurt,stance,noise,ready-elapsed,healAt-elapsed);
-        if(pulse) ReconHud(u);
-        if(lyra && Protection>0) u.GuardBar(Protection);
+        if(pulse || core) ReconHud(u);
+        if(Protection>0) u.GuardBar(Protection);
         if(lyra && (!core || match.User!=0)) {
             if(elapsed<feedbackUntil) u.HealHint(feedback);
-            else if(healCandidate>=0) u.HealHint("Q    "+(healCandidate==0?"Lyra":"Relay "+healCandidate)
+            else if(healCandidate>=0) u.HealHint("Q    "+(healCandidate==0?"Lyra":HeroName(healCandidate))
                 +"    /    "+match.units[healCandidate].hp+" LP");
         }
         u.Ammo(core?match.Gun:practiceGun,gun,elapsed);
