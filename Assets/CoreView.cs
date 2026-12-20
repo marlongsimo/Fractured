@@ -78,6 +78,7 @@ public partial class Range2080
         weapon.Show(true);
         arena.SetActive(core);
         profile=profiles[core?match.Gun:2];
+        weapon.Equip(profile.Class);
         ammo=profile.magazine;
         if(!core) return;
         body.enabled=false;
@@ -133,7 +134,11 @@ public partial class Range2080
                 if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1+k)) && !match.Select(k)) deniedUntil=elapsed+1;
                 if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha4+k)) && !match.SelectShield(k)) deniedUntil=elapsed+1;
             }
-            profile=profiles[match.Gun]; ammo=profile.magazine;
+            if(profile!=profiles[match.Gun]) {
+                profile=profiles[match.Gun];
+                weapon.Equip(profile.Class);
+                ammo=profile.magazine;
+            }
             if(Input.GetKeyDown(KeyCode.Return)) match.Start();
         }
         bool use=false;

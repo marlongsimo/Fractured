@@ -3,7 +3,8 @@ using UnityEngine;
 public sealed class VexView : MonoBehaviour
 {
     Material suit;
-    Transform support, hero;
+    Transform support, hero, hand;
+    Vector3 handHome;
     Vector3 home;
     Camera portrait;
     public bool Showing => portrait && portrait.enabled;
@@ -34,6 +35,8 @@ public sealed class VexView : MonoBehaviour
             mirror.localScale=new Vector3(-1,1,1);
         }
         Apply(grips,30);
+        hand=grips.Find("RightGrip");
+        handHome=rig.InverseTransformPoint(hand.position);
         support=grips.Find("LeftGrip");
         home=rig.InverseTransformPoint(support.position);
     }
@@ -47,10 +50,16 @@ public sealed class VexView : MonoBehaviour
         }
     }
 
-    public void Reload(Transform rig,float phase,float drop)
+    public void Reload(Transform rig,float phase,float drop,bool pistol,Vector3 displacement)
     {
         float grip=Mathf.SmoothStep(0,1,Mathf.InverseLerp(0,.15f,phase))*
                    Mathf.SmoothStep(0,1,Mathf.InverseLerp(1,.8f,phase));
+        hand.position=rig.TransformPoint(handHome+(pistol?new Vector3(-.02f,.068f,.079f):Vector3.zero));
+        if(pistol) {
+            support.position=rig.TransformPoint(home+new Vector3(.017f,.043f,-.2f)
+                +new Vector3(0,-.025f,.012f)*grip+displacement);
+            return;
+        }
         support.position=rig.TransformPoint(home+new Vector3(.009f,-.062f,-.145f)*grip
             -Vector3.up*(.22f*drop));
     }

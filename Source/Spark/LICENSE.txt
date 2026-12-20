@@ -1,0 +1,1 @@
+Die Spark wurde für FRACTURED als fiktives Spielmodell neu gestaltet. Modell, prozedurale Texturen und Editor-Skript enthalten keine zugekauften Modelle oder Texturbibliotheken. Nutzung, Bearbeitung und Weitergabe der Rohdaten im Projekt sind vorgesehen. Rechte an bestehenden Projektkennzeichen bleiben unberührt.

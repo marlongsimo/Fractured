@@ -8,6 +8,19 @@ public class VesperView : MonoBehaviour
     Vector3 magHome, boltHome;
     float lastFire;
     Transform flash;
+    GameObject rifle;
+    SparkView spark;
+    bool pistol;
+
+    public void Equip(WeaponClass type)
+    {
+        pistol=type==WeaponClass.Pistol;
+        if(pistol && spark==null) spark=new SparkView(rig);
+        rifle.SetActive(!pistol);
+        spark?.Show(pistol);
+        flash.localPosition=pistol?spark.muzzle+Vector3.forward*.039f:new Vector3(0,.022f,.41f);
+        flash.localScale=pistol?new Vector3(.023f,.023f,.08f):new Vector3(.033f,.033f,.12f);
+    }
 
     public void Setup(Camera eye)
     {
@@ -15,6 +28,7 @@ public class VesperView : MonoBehaviour
         rig=new GameObject("Vesper View").transform;
         rig.SetParent(eye.transform,false);
         var model=Instantiate(Resources.Load<GameObject>("Vesper/Vesper72"),rig,false);
+        rifle=model;
         foreach(var part in model.GetComponentsInChildren<Transform>(true)) {
             part.gameObject.layer=30;
             if(part.name=="Magazine") magazine=part;
@@ -73,10 +87,15 @@ public class VesperView : MonoBehaviour
         overlay.fieldOfView=62-12*focus;
         var bob=new Vector3(Mathf.Sin(stride),Mathf.Cos(stride*2),0)*(.013f*gait);
         var offset=bob+new Vector3(-sway.x,-sway.y,0)*.0018f;
-        rig.localPosition=Vector3.Lerp(new Vector3(.153f,-.163f,.51f)+offset,new Vector3(0,-.097f,.40f),focus)
-                          +new Vector3(-.07f,.133f,.13f)*tilt-Vector3.forward*.024f*kick;
-        rig.localRotation=Quaternion.Euler(-1.7f*kick-8*tilt,-9*(1-focus)-43*tilt,42*tilt);
-        vex.Reload(rig,phase,drop);
+        var hip=pistol?new Vector3(.125f,-.115f,.355f):new Vector3(.153f,-.163f,.51f);
+        var aim=pistol?new Vector3(-spark.sight.x,-spark.sight.y,.37f):new Vector3(0,-.097f,.40f);
+        var reloadPose=pistol?new Vector3(-.065f,.116f,.065f):new Vector3(-.07f,.133f,.13f);
+        rig.localPosition=Vector3.Lerp(hip+offset,aim,focus)+reloadPose*tilt-Vector3.forward*.024f*kick;
+        rig.localRotation=Quaternion.Euler(pistol?-3*kick-10*tilt:-1.7f*kick-8*tilt,
+            pistol?-10*(1-focus)-28*tilt:-9*(1-focus)-43*tilt,42*tilt);
+        Vector3 pull=pistol?spark.Animate(rig,kick,drop):Vector3.zero;
+        vex.Reload(rig,phase,drop,pistol,pull);
+        if(pistol) return;
         magazine.localPosition=magHome;
         magazine.position-=rig.up*(.22f*drop);
         bolt.localPosition=boltHome;
