@@ -55,6 +55,12 @@ public sealed class VexView : MonoBehaviour
             -Vector3.up*(.22f*drop));
     }
 
+    ShieldCells cells;
+    public void Shield(int tier,int points) {
+        if(!cells) return;
+        cells.gameObject.SetActive(tier>0);
+        cells.SetPoints(points);
+    }
     public void Toggle()
     {
         if(!portrait) {
@@ -68,6 +74,10 @@ public sealed class VexView : MonoBehaviour
             }
             if(foot && toes)
                 hero.rotation=Quaternion.FromToRotation(Vector3.ProjectOnPlane(toes.position-foot.position,Vector3.up),Vector3.back)*hero.rotation;
+            Transform chest=hero;
+            foreach(var bone in hero.GetComponentsInChildren<Transform>())
+                if(bone.name=="UpperChest") chest=bone;
+            cells=ShieldMount.Attach(chest,hero.position+new Vector3(0,1.389f,.184588f),Vector3.forward,29);
             portrait=new GameObject("VEX Preview").AddComponent<Camera>();
             portrait.enabled=false;
             portrait.transform.position=hero.position+new Vector3(0,.93f,-3.1f);

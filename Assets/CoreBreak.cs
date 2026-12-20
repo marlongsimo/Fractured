@@ -9,13 +9,17 @@ public sealed class CoreBreak
     public static readonly V[] Sites={new V(-7,0),new V(7,0)};
     public static readonly string[] Names={"SPARK","RIFT","VESPER 72"};
     public static readonly int[] Prices={0,900,1500};
+    public static readonly int[] ShieldPrices={0,300,700};
+    public int ShieldTier {get; private set;}
+    public int Total=>Prices[Gun]+ShieldPrices[ShieldTier];
+    public Action<int,bool> ShieldHit;
     public static readonly int[] Damage={36,18,25};
     public const float Radius=1.65f;
     public const float Plant=2, Defuse=4;
     public class Actor {
         public V pos, goal, last;
         public float fire, plan, cover, cooldown, memory;
-        public int hp=200, target=-1;
+        public int shield,hp=200, target=-1;
         public readonly HitSlow slow=new HitSlow();
         public readonly Queue<V> route=new Queue<V>();
     }
@@ -38,12 +42,17 @@ public sealed class CoreBreak
     }
     public Func<int,int,bool> Sight;
     public Action<int,int> Fired;
-    public CoreBreak(HarborGrid grid) { map=grid; Begin(); }
+    readonly bool botArmor;
+    public CoreBreak(HarborGrid grid,bool botArmor=true) {
+        this.botArmor=botArmor;
+        map=grid;
+        Begin();
+    }
     void Begin() {
         Attack=Wins+Losses<6;
         State=Phase.Buy;
         Plan=(Wins+Losses)%2;
-        Clock=15; Gun=0; Time=Progress=0; User=Site=-1; Result="";
+        Clock=15; Gun=ShieldTier=0; Time=Progress=0; User=Site=-1; Result="";
         for(int i=0;i<6;i++) {
             int lane=i%3;
             float x=lane==1?-5:lane==2?5:0;
@@ -54,13 +63,21 @@ public sealed class CoreBreak
         if(State==Phase.Buy && Attack && (site==0 || site==1)) Plan=site;
     }
     public bool Select(int gun) {
-        if(State!=Phase.Buy || gun<0 || gun>=Prices.Length || Prices[gun]>Credits) return false;
+        if(State!=Phase.Buy || gun<0 || gun>=Prices.Length || Prices[gun]+ShieldPrices[ShieldTier]>Credits) return false;
         Gun=gun;
+        return true;
+    }
+    public bool SelectShield(int tier) {
+        if(State!=Phase.Buy || tier<0 || tier>2 || ShieldPrices[tier]+Prices[Gun]>Credits) return false;
+        ShieldTier=tier;
         return true;
     }
     public void Start() {
         if(State!=Phase.Buy) return;
-        Credits-=Prices[Gun];
+        Credits-=Total;
+        units[0].shield=ShieldTier*25;
+        // Both bot teams have one light and one heavy escort.
+        for(int i=1;i<6;i++) units[i].shield=botArmor?25*(i%3):0;
         State=Phase.Live;
         Clock=90;
     }
@@ -102,8 +119,11 @@ public sealed class CoreBreak
     public void Hit(int from,int to,int amount,WeaponClass type) {
         if(!Playing || !Alive(from) || !Alive(to) || (from<3)==(to<3) || amount<=0) return;
         var a=units[to];
-        a.hp=Math.Max(0,a.hp-amount);
-        a.slow.Apply(type,Time);
+        int absorbed=Math.Min(a.shield,amount);
+        a.shield-=absorbed;
+        a.hp=Math.Max(0,a.hp-(amount-absorbed));
+        a.slow.Apply(type,Time,absorbed>0);
+        if(absorbed>0) ShieldHit?.Invoke(to,a.shield==0);
         a.last=units[from].pos; a.memory=Time+4;
         if(to!=0 && a.hp>0 && a.hp<=100 && Time>a.cooldown && State==Phase.Live && !Eligible(to)) {
             a.cover=Time+1.6f;

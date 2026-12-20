@@ -1,4 +1,4 @@
-# Fractured 0.9 · Core Break
+# Fractured 0.9.1 · Core Break
 
 Lokaler 3v3-Hero-Shooter auf Neo Harbor für Unity 6. VEX spielt mit zwei türkisfarbenen Relay-Bots gegen drei rote Drohnen. Wer zuerst sieben Runden gewinnt, gewinnt das Match. Nach sechs Runden tauschen beide Seiten die Rollen.
 
@@ -10,7 +10,7 @@ Lokaler 3v3-Hero-Shooter auf Neo Harbor für Unity 6. VEX spielt mit zwei türki
 
 Den entpackten Projektordner in Unity Hub hinzufügen, eine leere 3D-Szene im Built-in Renderer öffnen und Play drücken. Im Game-Fenster klicken. Die Umgebung entsteht zur Laufzeit. Für die Eingabe unter Player Settings **Input Manager (Old)** oder **Both** verwenden.
 
-- In der Kaufphase mit 1, 2 oder 3 die Waffe auswählen, als Angreifer mit A oder B das Teamziel festlegen und mit Enter starten.
+- In der Kaufphase mit 1, 2 oder 3 die Waffe auswählen, mit 4, 5 oder 6 ohne, mit leichtem oder mit schwerem Schild spielen, als Angreifer mit A oder B das Teamziel festlegen und mit Enter starten.
 - Im gelben Ring stehen bleiben und G zum Platzieren oder Entschärfen halten. Die Bots können beide Aufgaben übernehmen.
 - Nach dem Tod mit Tab zwischen lebenden Verbündeten wechseln. F wechselt den Modus und verwirft den aktuellen Matchstand.
 
@@ -25,7 +25,7 @@ mcs -r:System.Numerics -out:Check9.exe Assets/HarborBrain.cs Assets/HitSlow.cs A
 mono Check9.exe
 ```
 
-Der Test prüft unter anderem die Seitenwechsel, Kaufregeln, den Zuschauermodus, beide Zielpunkte und Siegbedingungen. Er gibt anschließend die Simulationsdaten eines Beispiels mit vorgegebenen Bewegungen und Treffern aus. Die Referenz liegt in Source/Trace9.txt. Jede Zeile enthält Zeit, Phase, Ziel, ausführende Figur, Fortschritt und pro Figur X, Z, Lebenspunkte und Ziel-ID.
+Der Referenztest verwendet die ursprüngliche v0.9-Konfiguration ohne Bot-Schilde. Für Schildtests Source/Check9.cs im Compileraufruf durch Source/CheckShield.cs ersetzen. Der Test prüft unter anderem die Seitenwechsel, Kaufregeln, den Zuschauermodus, beide Zielpunkte und Siegbedingungen. Er gibt anschließend die Simulationsdaten eines Beispiels mit vorgegebenen Bewegungen und Treffern aus. Die Referenz liegt in Source/Trace9.txt. Jede Zeile enthält Zeit, Phase, Ziel, ausführende Figur, Fortschritt und pro Figur X, Z, Lebenspunkte und Ziel-ID.
 
 ## Vorschau reproduzieren
 

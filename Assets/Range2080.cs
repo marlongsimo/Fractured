@@ -79,6 +79,8 @@ public partial class Range2080 : MonoBehaviour
         RangeFX.Sound(clip,transform.position,volume);
     }
 
+    float Penalty(float t)=>core?match.units[0].slow.Reduction(match.Time):slow.Reduction(t);
+
     void Move(float t,float dt)
     {
         noise=Mathf.MoveTowards(noise,0,dt*1.8f);
@@ -105,7 +107,7 @@ public partial class Range2080 : MonoBehaviour
         eye.transform.localRotation=Quaternion.Euler(pitch-recoil.y,recoil.x,0);
         var dir=(transform.forward*Input.GetAxisRaw("Vertical")+transform.right*Input.GetAxisRaw("Horizontal")).normalized;
         sprint=!crouch && !ads && Input.GetKey(KeyCode.LeftShift);
-        float rate=(ads||crouch?1.8f:sprint?7:4)*(1-slow.Reduction(t));
+        float rate=(ads||crouch?1.8f:sprint?7:4)*(1-Penalty(t));
         if(Input.GetKeyDown(KeyCode.E) && t>=ready) {
             dash=dir.sqrMagnitude>0?dir:transform.forward;
             dashEnd=t+.16f;
@@ -141,6 +143,7 @@ public partial class Range2080 : MonoBehaviour
         if(Input.GetKeyDown(KeyCode.F3)) showAI=!showAI;
         if(Input.GetKeyDown(KeyCode.V)) {
             weapon.vex.Toggle();
+            weapon.vex.Shield(core?match.ShieldTier:0,match.State==CoreBreak.Phase.Buy?25*match.ShieldTier:match.units[0].shield);
             return;
         }
         if(weapon.vex.Showing) {
@@ -256,7 +259,7 @@ public partial class Range2080 : MonoBehaviour
         string Cd(float until)=>until<=elapsed?"bereit":Mathf.CeilToInt(until-elapsed)+" s";
         string stance=!body.isGrounded?"LUFT":crouch?"GEDUCKT":ads?"VISIER":speed<.1f?"STAND":sprint?"SPRINT":"GEHEN";
         Bar(24*scale,22*scale,256*scale,40*scale,dark);
-        Text(152*scale,42*scale,"NEO HARBOR    /    09",17,mint);
+        Text(152*scale,42*scale,"NEO HARBOR    /    0.9.1",17,mint);
         if(core && CoreHud(w,h,scale,mint,dark,coral,Text)) return;
         if(!core) Bar(w/2-153*scale,22*scale,306*scale,40*scale,dark);
         if(!core) Text(w/2,42*scale,explore?"ERKUNDUNG     F  Core Break":$"RELAY   {squad.Score} / 5      {Mathf.Max(0,Mathf.CeilToInt(60-elapsed))} s",18,Color.white);
@@ -288,10 +291,10 @@ public partial class Range2080 : MonoBehaviour
             Text(x,y,"×",31,damage>=(core?CoreBreak.Damage[match.Gun]*2:50)?coral:Color.white);
             Text(x+42*scale,y-30*scale,damage.ToString(),19,damage>=(core?CoreBreak.Damage[match.Gun]*2:50)?coral:Color.white);
         }
-        int penalty=Mathf.RoundToInt(100*slow.Reduction(elapsed));
+        int penalty=Mathf.RoundToInt(100*Penalty(elapsed));
         if(penalty>0 && elapsed>=dashEnd) {
-            Bar(24*scale,h-119*scale,268*scale,31*scale,dark);
-            Text(158*scale,h-104*scale,$"TEMPO  -{penalty} %",16,coral);
+            Bar(24*scale,h-152*scale,268*scale,31*scale,dark);
+            Text(158*scale,h-137*scale,$"TEMPO  -{penalty} %",16,coral);
         }
         if(!core && showAI && !explore) {
             for(int i=0;i<3;i++) {

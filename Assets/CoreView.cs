@@ -9,7 +9,8 @@ public partial class Range2080
     readonly RelayDrone[] team=new RelayDrone[6];
     readonly WeaponProfile[] profiles=new WeaponProfile[3];
     int watch=-1;
-    float beep;
+    float beep,breakUntil,deniedUntil;
+    readonly ShieldCells[] shields=new ShieldCells[6];
     const int Geometry=~((1<<8)|(1<<9)|(1<<30));
     static Vector3 World(V p,float y=0)=>new Vector3(p.X,y,p.Y);
     static V Flat(Vector3 p)=>new V(p.x,p.z);
@@ -26,6 +27,7 @@ public partial class Range2080
             bot.Ally=i<3;
             bot.Setup();
             team[i]=bot;
+            if(i%3!=0) shields[i]=ShieldMount.Attach(bot.transform,new Vector3(0,1.4f,-.285f),Vector3.back,0);
         }
         Color gold=new Color(1,.63f,.08f);
         foreach(var site in CoreBreak.Sites) {
@@ -45,6 +47,18 @@ public partial class Range2080
     {
         match=new CoreBreak(new HarborGrid(Resources.Load<TextAsset>("NeoHarbor/Obstacles").text));
         match.Sight=(i,j)=>!Physics.Linecast(Aim(i),Aim(j),Geometry);
+        match.ShieldHit=(id,broken)=>{
+            RangeFX.Sound(broken?"shield_break":"shield_hit",Aim(id),.58f,id!=0);
+            if(id==0 && broken) breakUntil=elapsed+.8f;
+            if(id!=0 && broken) {
+                for(int n=0;n<8;n++) {
+                    var q=Quaternion.Euler(0,45*n,0);
+                    var arc=RangeFX.Spark(null,Aim(id)+q*Vector3.forward*.6f,new Vector3(.28f,.05f,.04f),Color.cyan);
+                    arc.transform.rotation=q;
+                    Destroy(arc,.18f);
+                }
+            }
+        };
         match.Fired=(i,j)=>{
             var a=Aim(i); var b=Aim(j);
             var beam=RangeFX.Spark(null,(a+b)*.5f,new Vector3(.025f,.025f,Vector3.Distance(a,b)),i<3?Color.cyan:Color.red);
@@ -52,14 +66,14 @@ public partial class Range2080
             Destroy(beam,.085f);
             RangeFX.Sound("laser",a,.55f);
             if(j>0) team[j].Flash(elapsed+.12f);
-            else {hurt=elapsed+.3f;slow.Apply(i%3==0?WeaponClass.Rifle:i%3==1?WeaponClass.SMG:WeaponClass.Sniper,elapsed);}
+            else if(match.units[0].shield<25) hurt=elapsed+.3f;
         };
         ResetRound();
     }
 
     void RoundSpawn()
     {
-        watch=-1;beep=0;
+        watch=-1;beep=breakUntil=deniedUntil=0;
         eye.fieldOfView=65;
         weapon.Show(true);
         arena.SetActive(core);
@@ -81,6 +95,7 @@ public partial class Range2080
             d.transform.position=World(a.pos);
             d.Face(a.target>=0?Aim(a.target):World(a.goal));
             d.Illuminate(elapsed,i==match.User);
+            if(shields[i]) shields[i].SetPoints(a.shield);
         }
         device.SetActive(match.Site>=0);
         if(match.Site>=0) device.transform.position=World(CoreBreak.Sites[match.Site],.43f);
@@ -114,7 +129,10 @@ public partial class Range2080
         if(before==CoreBreak.Phase.Buy) {
             if(Input.GetKeyDown(KeyCode.A)) match.ChooseSite(0);
             if(Input.GetKeyDown(KeyCode.B)) match.ChooseSite(1);
-            for(int k=0;k<3;k++) if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1+k))) match.Select(k);
+            for(int k=0;k<3;k++) {
+                if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1+k)) && !match.Select(k)) deniedUntil=elapsed+1;
+                if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha4+k)) && !match.SelectShield(k)) deniedUntil=elapsed+1;
+            }
             profile=profiles[match.Gun]; ammo=profile.magazine;
             if(Input.GetKeyDown(KeyCode.Return)) match.Start();
         }
@@ -131,6 +149,8 @@ public partial class Range2080
             if(!use) Shoot(elapsed,dt);
         }
         match.Tick(dt,use);
+        if(before==CoreBreak.Phase.Buy && match.Playing && match.ShieldTier>0)
+            RangeFX.Sound("shield_equip",transform.position,.6f,false);
         if(before==CoreBreak.Phase.Result && match.State==CoreBreak.Phase.Buy) {
             ResetRound(); return;
         }
@@ -166,17 +186,25 @@ public partial class Range2080
             return true;
         }
         if(match.State==CoreBreak.Phase.Buy) {
-            Bar(x-285*s,y-160*s,570*s,320*s,dark);
-            text(x,y-125*s,"KAUFPHASE     /     "+match.Credits+" CR",24,mint);
+            Bar(x-285*s,y-219*s,570*s,438*s,dark);
+            text(x,y-185*s,"KAUFPHASE     /     "+match.Credits+" CR",24,mint);
             for(int i=0;i<3;i++) {
                 string kind=i==0?"Pistole":i==1?"MP":"Sturmgewehr";
                 string row=$"{i+1}     {CoreBreak.Names[i]}    {kind}    {CoreBreak.Prices[i]} CR";
-                text(x,y+(-67+42*i)*s,(match.Gun==i?"►  ":"")+row,19,
-                    match.Gun==i?mint:match.Credits<CoreBreak.Prices[i]?Color.gray:Color.white);
+                text(x,y+(-145+34*i)*s,(match.Gun==i?"►  ":"")+row,19,
+                    match.Gun==i?mint:match.Credits<CoreBreak.Prices[i]+CoreBreak.ShieldPrices[match.ShieldTier]?Color.gray:Color.white);
             }
-            if(match.Attack) text(x,y+52*s,"Teamziel   [A] / [B]     →     "+(match.Plan==0?"A":"B"),16,mint);
-            text(x,y+79*s,"1 – 3 wählen     /     Enter startet die Runde",17,Color.white);
-            text(x,y+119*s,match.Attack?"Bei A oder B stehen und G zum Platzieren halten":"A und B verteidigen. G zum Entschärfen halten",16,mint);
+            for(int i=0;i<3;i++) {
+                string label=i==0?"Ohne Schild":i==1?"Leicht   +25":"Schwer   +50";
+                bool affordable=CoreBreak.ShieldPrices[i]+CoreBreak.Prices[match.Gun]<=match.Credits;
+                text(x,y+(-32+31*i)*s,(match.ShieldTier==i?"►  ":"")+$"{i+4}     {label}     {CoreBreak.ShieldPrices[i]} CR",
+                    18,match.ShieldTier==i?mint:affordable?Color.white:Color.gray);
+            }
+            text(x,y+71*s,elapsed<deniedUntil?"Zu wenig Credits":$"Preis {match.Total} CR    /    Rest {match.Credits-match.Total} CR",
+                18,elapsed<deniedUntil?coral:mint);
+            if(match.Attack) text(x,y+105*s,"Teamziel   [A] / [B]     →     "+(match.Plan==0?"A":"B"),16,mint);
+            text(x,y+137*s,"1 – 3 Waffe     4 – 6 Schild     Enter starten",17,Color.white);
+            text(x,y+174*s,match.Attack?"Bei A oder B stehen und G zum Platzieren halten":"A und B verteidigen. G zum Entschärfen halten",16,mint);
             return true;
         }
         if(!match.Playing) {
@@ -199,6 +227,15 @@ public partial class Range2080
             string action=armed?"Entschärfen":"Platzieren";
             text(x,h*.69f+20*s,match.User<0?"Stillstehen + G halten":(match.User<3?"Team   ":"Gegner   ")+action,18,mint);
             Bar(x-155*s,h*.69f+40*s,310*s*match.Progress/(armed?CoreBreak.Defuse:CoreBreak.Plant),5*s,mint);
+        }
+        if(match.Alive(0) && match.ShieldTier>0) {
+            int points=match.units[0].shield;
+            Bar(24*s,h-118*s,268*s,32*s,dark);
+            text(93*s,h-102*s,elapsed<breakUntil?"BRUCH":$"SCHILD {points}",15,elapsed<breakUntil?coral:mint);
+            for(int i=0;i<match.ShieldTier;i++) {
+                Bar((158+62*i)*s,h-107*s,57*s,10*s,Color.gray);
+                Bar((158+62*i)*s,h-107*s,57*s*Mathf.Clamp01((points-25*i)/25f),10*s,mint);
+            }
         }
         if(!match.Alive(0)) {
             Bar(x-210*s,h-85*s,420*s,50*s,dark);

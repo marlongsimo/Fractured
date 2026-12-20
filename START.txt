@@ -8,6 +8,9 @@ Leertaste springt, E beschleunigt in Laufrichtung, Esc gibt die Maus frei.
 CORE BREAK · Standardmodus
 Du spielst VEX mit zwei türkisfarbenen Bots gegen drei rote Gegner. Pro Runde hat jede Figur ein Leben. Teamfarben bleiben beim Seitenwechsel erhalten.
 15 s Kaufzeit. 1 = Spark (Pistole, gratis), 2 = Rift (MP, 900 CR), 3 = Vesper 72 (Sturmgewehr, 1500 CR). Alle nutzen dasselbe Vesper-Modell. Die Auswahl ist bis zum Rundenstart änderbar. Mit Enter starten oder warten.
+4 = ohne Schild, 5 = leicht (25 Punkte, 300 CR), 6 = schwer (50 Punkte, 700 CR). Bei zu wenig Guthaben zuerst die Waffe oder den Schild abwählen. Die Summe wird zum Rundenstart abgezogen.
+V und A/D zeigen VEX von hinten mit der aktuellen Ausrüstung. Schildpunkte verfallen am Rundenende. Q heilt nur Lebenspunkte. Restschaden geht durch. Solange vor einem Treffer Schildpunkte übrig sind, wird die Stärke der Verlangsamung halbiert. Das gilt auch beim Bruch.
+Core Break verwendet für die beiden Begleitbots jedes Teams feste leichte bzw. schwere Schilde. Der dritte gegnerische Bot bleibt ohne Schild. Die Trainingsdrohnen bleiben unverändert.
 Startkapital 1800 CR. Sieg bringt 1600 CR, Niederlage 1100 CR. Höchststand 5000 CR. Die Waffe wird pro Runde neu gekauft.
 Als Angreifer während des Kaufs mit A oder B den Bots das Ziel vorgeben. Im Spiel wieder WASD zum Bewegen. An beiden Punkten kann jeder Angreifer den gemeinsamen Kern platzieren.
 Angriff hat 90 s. Im Ring stillstehen, G 2 s halten. Nach dem Platzieren hat die Verteidigung 30 s, um am aktiven Punkt G 4 s zu halten. Loslassen oder Fortbewegen unterbricht die Aktion. Bots können übernehmen.
