@@ -1,0 +1,13 @@
+/Archives/
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uilds?/
+/[Bb]uild/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+.vs/
+.idea/
+.DS_Store
+*.csproj
+*.sln
