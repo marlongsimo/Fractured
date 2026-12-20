@@ -16,8 +16,8 @@ public static class MacBuild
     const string Icon="Assets/Resources/Hud/AppIcon.png";
     const string Output="Builds/macOS/Fractured.app";
 
-    [MenuItem("Tools/Fractured/Build macOS (Apple Silicon)")]
-    public static void Build()
+    // Unity Build Automation calls this hook before its own player export.
+    public static void ConfigureCloud()
     {
         if(!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Standalone,Target))
             throw new BuildFailedException("Das Unity-Modul für macOS Build Support (Mono) fehlt.");
@@ -50,7 +50,12 @@ public static class MacBuild
         EnsureStartup();
         IncludeRuntimeShaders();
         AssetDatabase.SaveAssets();
+    }
 
+    [MenuItem("Tools/Fractured/Build macOS (Apple Silicon)")]
+    public static void Build()
+    {
+        ConfigureCloud();
         Directory.CreateDirectory("Builds/macOS");
         var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions {
             scenes=new[]{Startup},

@@ -2,7 +2,7 @@
 
 Lokaler 3v3-Hero-Shooter auf Neo Harbor für Unity 6. Du spielst als VEX, Lyra oder Pulse mit zwei türkisfarbenen Relay-Bots gegen drei rote Drohnen. Wer zuerst sieben Runden gewinnt, gewinnt das Match. Nach sechs Runden tauschen beide Seiten die Rollen.
 
-[Mac-App bauen und signieren](MAC.md) · [Steuerung und Start](START.txt) · [Vorschau mit Ton](Media/CoreBreak-0.9.mp4) · [Waffenwerte und Tests](WAFFEN.md) · [Assets](ASSETS.md)
+[Unity-Cloud-Build ohne lokale Installation](UNITY-CLOUD.md) · [Lokaler Mac-Build](MAC.md) · [Steuerung und Start](START.txt) · [Vorschau mit Ton](Media/CoreBreak-0.9.mp4) · [Waffenwerte und Tests](WAFFEN.md) · [Assets](ASSETS.md)
 
 ## Neu in 0.10.0
 

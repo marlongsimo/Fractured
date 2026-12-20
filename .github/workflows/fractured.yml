@@ -27,6 +27,7 @@ jobs:
       - run: bash Source/check.sh
       - run: for script in Mac/*.sh; do bash -n "$script"; done
       - run: bash Source/check-mac.sh
+      - run: bash Source/check-cloud.sh
       - name: Unity-Projekt verpacken
         if: github.event_name != 'pull_request'
         run: git archive --prefix=Fractured/ --format=zip -o Fractured-source.zip HEAD
