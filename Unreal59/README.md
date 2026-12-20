@@ -1,6 +1,8 @@
 # Fractured 0.13.0 · Unreal Engine 5.9
 
-Dieser Entwicklungsstand enthält das lokale Spiel für einen Menschen und fünf KI-Helden. Die Unreal-Kompilierung, der Import im Editor, der erste Spieltest und das Verpacken auf macOS stehen noch aus. Die Bilder in Tide/Preview stammen aus den Modellpaketen. Tide ist der interne Projektname.
+Dieser Entwicklungsstand enthält das lokale Spiel für einen Menschen und fünf KI-Helden. Die Unreal-Kompilierung, der Import im Editor, der erste Spieltest und das Verpacken auf macOS stehen noch aus. Tide/Preview enthält Paketvorschauen sowie die neuen VEX-Aufnahmen. Tide ist der interne Projektname.
+[VEX · neues Modell und Blender-Szene](Tide/Tools/VexArt/README.md) · [Studioaufnahme](Tide/Preview/Vex_Studio.png) · [Gegnerfarbe](Tide/Preview/Vex_Orange.png)
+
 
 ## Auf dem Mac starten
 
