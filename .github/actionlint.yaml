@@ -1,2 +1,2 @@
 self-hosted-runner:
-  labels: [fractured]
+  labels: [fractured, fractured-ue55]

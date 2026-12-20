@@ -1,0 +1,9 @@
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+Content/Baked/
+Content/Prototype/
+__pycache__/
+*.xcworkspace/
+.vscode/

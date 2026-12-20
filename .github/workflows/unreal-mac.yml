@@ -1,0 +1,66 @@
+name: Fractured UE · Mac ARM64
+on:
+  workflow_dispatch:
+    inputs:
+      notarize:
+        description: Mit Developer ID signieren und App sowie DMG an Apple übermitteln
+        type: boolean
+        default: false
+      skip_smoke:
+        description: Nur lokales Testpaket ohne grafischen Starttest
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fractured-ue55-mac
+  cancel-in-progress: false
+
+jobs:
+  mac:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.event.repository.private == true &&
+      github.ref == 'refs/heads/main'
+    environment: unreal-mac
+    runs-on: [self-hosted, macOS, ARM64, fractured-ue55]
+    timeout-minutes: 240
+    steps:
+      - name: Optionen prüfen
+        if: inputs.notarize && inputs.skip_smoke
+        run: |
+          echo "::error::Notarisierung erfordert den grafischen Starttest."
+          exit 1
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Simulation der Pipeline prüfen
+        run: python3 -B Unreal/Mac/test_build.py
+      - name: Unreal kompilieren und DMG erstellen
+        env:
+          UE_ROOT: ${{ vars.UE_ROOT }}
+          BLENDER_BIN: ${{ vars.BLENDER_BIN }}
+          SIGN: ${{ inputs.notarize }}
+          SKIP_SMOKE: ${{ inputs.skip_smoke }}
+          DEVELOPER_ID_APPLICATION: ${{ vars.DEVELOPER_ID_APPLICATION }}
+          NOTARY_PROFILE: ${{ vars.NOTARY_PROFILE }}
+        run: |
+          if [[ "$SIGN" == true ]]; then
+            bash Unreal/Mac/build.sh --release
+          elif [[ "$SKIP_SMOKE" == true ]]; then
+            bash Unreal/Mac/build.sh --skip-smoke
+          else
+            bash Unreal/Mac/build.sh
+          fi
+          (cd Builds/UnrealMac && shasum -a 256 -c Fractured-UE-0.1.0-arm64.dmg.sha256)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: Fractured-UE-0.1.0-arm64
+          path: |
+            Builds/UnrealMac/Fractured-UE-0.1.0-arm64.dmg
+            Builds/UnrealMac/Fractured-UE-0.1.0-arm64.dmg.sha256
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0

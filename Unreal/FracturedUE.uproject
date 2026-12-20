@@ -1,0 +1,12 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.5",
+  "Category": "Games",
+  "Description": "Fractured 0.1.0 - Neo Harbor comparison",
+  "Modules": [{"Name":"FracturedUE","Type":"Runtime","LoadingPhase":"Default"}],
+  "Plugins": [
+    {"Name":"ProceduralMeshComponent","Enabled":true},
+    {"Name":"PythonScriptPlugin","Enabled":true,"TargetAllowList":["Editor"]},
+    {"Name":"EditorScriptingUtilities","Enabled":true,"TargetAllowList":["Editor"]}
+  ]
+}
