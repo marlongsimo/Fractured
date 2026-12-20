@@ -6,11 +6,14 @@ public class RelaySquad
     {
         public RelayDrone drone;
         public Transform beam;
-        public float fire, spawn;
+        public float fire, spawn, phase;
+        public readonly HitSlow slow=new HitSlow();
         public int hp;
         public bool locked;
         public Vector3 aim;
     }
+    // Left, centre and right emitters simulate distinct weapon classes.
+    static readonly WeaponClass[] sources={WeaponClass.SMG,WeaponClass.Rifle,WeaponClass.Sniper};
     readonly Target[] bots=new Target[3];
     public int Score {get; private set;}
     public bool Warning {get; private set;}
@@ -32,7 +35,8 @@ public class RelaySquad
             var b=bots[i];
             b.hp=200;
             b.fire=2.8f+((i+2)%3)*1.25f;
-            b.spawn=0;
+            b.spawn=b.phase=0;
+            b.slow.Clear();
             b.locked=false;
             b.beam.gameObject.SetActive(false);
             b.drone.gameObject.SetActive(enabled);
@@ -43,17 +47,18 @@ public class RelaySquad
         }
     }
 
-    public int Tick(float t,CharacterController player)
+    public int Tick(float t,CharacterController player,HitSlow playerSlow)
     {
         Warning=false;
         int damage=0;
         for(int i=0;i<3;i++) {
             var b=bots[i];
+            b.phase+=Time.deltaTime*(1-b.slow.Reduction(t));
             if(t<b.spawn) continue;
             var d=b.drone;
             if(!d.gameObject.activeSelf) d.gameObject.SetActive(true);
             if(!b.locked) {
-                d.transform.position=Position(i,t);
+                d.transform.position=Position(i,b.phase);
                 d.Face(player.transform.position);
                 if(t>=b.fire-.8f) {
                     b.aim=player.transform.position+player.center;
@@ -75,20 +80,25 @@ public class RelaySquad
             b.locked=false;
             b.fire=t+3.75f;
             RangeFX.Sound("laser",origin,.65f);
-            if(found && contact.collider==player) damage+=25;
+            if(found && contact.collider==player) {
+                damage+=25;
+                playerSlow.Apply(sources[i],t);
+            }
         }
         return damage;
     }
 
-    public int Hit(RelayDrone target,bool head,float t)
+    public int Hit(RelayDrone target,bool head,float t,WeaponClass source)
     {
         foreach(var b in bots) if(b.drone==target) {
             int amount=head?50:25;
             target.Flash(t+.12f);
+            b.slow.Apply(source,t);
             b.hp-=amount;
             if(b.hp<=0) {
                 Score++;
                 b.hp=200;
+                b.slow.Clear();
                 b.spawn=t+1.5f;
                 b.fire=b.spawn+2.2f;
                 b.locked=false;

@@ -1,4 +1,4 @@
-FRACTURE  /  Erde 2080  /  Trainingsplatz 0.7
+FRACTURE  /  Erde 2080  /  Trainingsplatz 0.7.1
 In Unity Hub den entpackten Ordner Fracture als lokales Projekt hinzufügen.
 Eine aktuelle Unity 6 LTS für Apple Silicon verwenden. Projektversion bei Bedarf aktualisieren.
 Im Editor die leere Standardszene behalten und Play drücken. Der Platz entsteht erst im Spiel.
@@ -30,3 +30,10 @@ Kurztest im Editor
 2. Hinter einer niedrigen Deckung ducken. Unter Decken mit wenig Platz bleibt VEX geduckt. C loslassen und ins Freie gehen.
 3. Im Stand die Wand anvisieren. Auf die Mitte des Visiers und den Unterschied zwischen Einzelschuss und Dauerfeuer achten. R lädt nach.
 4. F für Gefecht. Die drei Warnstrahlen sollten an Deckung enden. Bei einem Sensortreffer erscheinen 50, beim Körper 25 Schaden.
+
+0.7.1 · Verlangsamung bei Treffern
+Die Waffe des Angreifers bestimmt die Verlangsamung. Auf Neo Harbor simuliert die linke Drohne eine MP, die mittlere ein Sturmgewehr und die rechte ein Scharfschützengewehr (vom Startpunkt aus gesehen). Jede macht weiterhin 25 Schaden. Das HUD zeigt den aktuellen Tempoverlust.
+Gehen, Sprinten, Ducken und Anvisieren sind betroffen. Dash, vertikaler Sprungimpuls, Mausbewegung und Feuerrate bleiben unverändert. Treffer auf Relay bremsen auch dessen seitliche Bewegung.
+Pistol 12 % / 0,20 s, SMG 18 % / 0,25 s, Rifle 28 % / 0,35 s, Shotgun 36 % / 0,40 s, Sniper 45 % / 0,50 s.
+In der zweiten Hälfte klingt die Wirkung linear ab. Pro Klasse erneuert ein Treffer die Dauer. Es zählt immer nur der stärkste noch aktive Effekt. Zurücksetzen und Moduswechsel löschen alle Effekte.
+Tuning in Assets/HitSlow.cs, Vesper72-Klasse in Assets/Resources/Weapons/Vesper72.json. Test im Editor unter Tools > Fractured > Test Hit Slow.

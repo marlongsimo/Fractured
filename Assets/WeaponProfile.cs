@@ -5,6 +5,8 @@ public class WeaponProfile
 {
     public float hip, aimed, motion, airborne, bloom, rise, drift, recovery, aimSeconds, interval;
     public int magazine;
+    public string weaponClass;
+    public WeaponClass Class => (WeaponClass)System.Enum.Parse(typeof(WeaponClass),weaponClass,true);
     public float Cone(float ads,float speed,bool grounded,float burst)
     {
         return Mathf.Lerp(hip,aimed,ads)+speed*motion+(grounded?0:airborne)+burst*bloom;

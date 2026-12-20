@@ -7,6 +7,7 @@ public class Range2080 : MonoBehaviour
     VesperView weapon;
     WeaponProfile profile;
     RelaySquad squad;
+    readonly HitSlow slow=new HitSlow();
     float pitch, vertical, shot, reload, ready, hit, dashEnd, healAt, hurt, elapsed;
     float focus, blend, stride, speed, burst, cone, gait, foot, noise, standing;
     int health, ammo, damage;
@@ -63,6 +64,7 @@ public class Range2080 : MonoBehaviour
         ended=crouch=sprint=ads=false;
         health=200;
         ammo=profile.magazine;
+        slow.Clear();
         squad.Reset(!explore);
     }
 
@@ -98,7 +100,7 @@ public class Range2080 : MonoBehaviour
         eye.transform.localRotation=Quaternion.Euler(pitch-recoil.y,recoil.x,0);
         var dir=(transform.forward*Input.GetAxisRaw("Vertical")+transform.right*Input.GetAxisRaw("Horizontal")).normalized;
         sprint=!crouch && !ads && Input.GetKey(KeyCode.LeftShift);
-        float rate=ads||crouch?1.8f:sprint?7:4;
+        float rate=(ads||crouch?1.8f:sprint?7:4)*(1-slow.Reduction(t));
         if(Input.GetKeyDown(KeyCode.E) && t>=ready) {
             dash=dir.sqrMagnitude>0?dir:transform.forward;
             dashEnd=t+.16f;
@@ -156,7 +158,7 @@ public class Range2080 : MonoBehaviour
         Move(t,dt);
         Physics.SyncTransforms();
         if(!explore) {
-            int loss=squad.Tick(t,body);
+            int loss=squad.Tick(t,body,slow);
             if(loss>0) { health=Mathf.Max(0,health-loss); hurt=t+.3f; }
             if(health==0 || t>=60) { ended=true; return; }
         }
@@ -192,7 +194,7 @@ public class Range2080 : MonoBehaviour
         RangeFX.Impact(result,target!=null);
         if(!target) return;
         bool critical=result.collider.name=="SensorHead";
-        damage=squad.Hit(target,critical,t);
+        damage=squad.Hit(target,critical,t,profile.Class);
         hit=t+.19f;
         RangeFX.Sound(critical?"crit":"ping",transform.position,.4f,false);
         ended=squad.Score>=5;
@@ -261,6 +263,11 @@ public class Range2080 : MonoBehaviour
         if(elapsed<hit) {
             Text(x,y,"×",31,damage==50?coral:Color.white);
             Text(x+42*scale,y-30*scale,damage.ToString(),19,damage==50?coral:Color.white);
+        }
+        int penalty=Mathf.RoundToInt(100*slow.Reduction(elapsed));
+        if(penalty>0 && elapsed>=dashEnd) {
+            Bar(24*scale,h-119*scale,268*scale,31*scale,dark);
+            Text(158*scale,h-104*scale,$"TEMPO  -{penalty} %",16,coral);
         }
         if(!explore && squad.Warning) {
             Bar(x-92*scale,h*.67f-17*scale,184*scale,34*scale,dark);
