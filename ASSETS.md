@@ -33,3 +33,9 @@ Test im Projektordner mit Mono
 mcs -r:System.Numerics -out:/tmp/check95.exe Assets/HarborBrain.cs Assets/HitSlow.cs Assets/CoreBreak.cs Assets/CoreTimeline.cs Source/CheckCoreTimeline.cs
 mono /tmp/check95.exe
 ```
+
+## 0.9.6 · Benutzeroberfläche
+
+Die Schriften Barlow SemiBold und Barlow Condensed Bold stammen aus dem Google-Fonts-Repository (SIL Open Font License, Source/Hud/OFL.txt). Source/Hud/RenderWeapons.py erzeugt die transparenten Kartenbilder aus den drei FBX-Modellen in Blender. Source/Hud/Icons.sh erzeugt die Symbole mit Inkscape. Alle Laufzeitdateien liegen unter Assets/Resources/Hud.
+
+Source/Hud/CheckHud.cs prüft die Layoutgrenzen und exportiert HTML mit Beispieldaten. Der Test verwendet die Profile aus Source/CheckWeapons.py mit CheckHud.Run als Einstieg. Die HTML-Vorschau benötigt die HUD-Dateien, NeoHarbor.png und ein First-Person-Rendering als Harbor96.png im gleichen Verzeichnis. Die Fragmente #shop, #game und #plant zeigen die drei Ansichten.

@@ -127,21 +127,23 @@ public partial class Range2080
         var before=match.State;
         if(before==CoreBreak.Phase.Complete) return;
         if(before==CoreBreak.Phase.Buy) {
-            if(Input.GetKeyDown(KeyCode.A)) match.ChooseSite(0);
-            if(Input.GetKeyDown(KeyCode.B)) match.ChooseSite(1);
+            int click=hud==null?0:hud.click;
+            if(hud!=null) hud.click=0;
+            if(click==7 || Input.GetKeyDown(KeyCode.A)) match.ChooseSite(0);
+            if(click==8 || Input.GetKeyDown(KeyCode.B)) match.ChooseSite(1);
             for(int k=0;k<3;k++) {
-                if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1+k)) && !match.Select(k)) deniedUntil=elapsed+1;
-                if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha4+k)) && !match.SelectShield(k)) deniedUntil=elapsed+1;
+                if((click==1+k || Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1+k))) && !match.Select(k)) deniedUntil=elapsed+1;
+                if((click==4+k || Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha4+k))) && !match.SelectShield(k)) deniedUntil=elapsed+1;
             }
             if(profile!=profiles[match.Gun]) {
                 profile=profiles[match.Gun];
                 weapon.Equip(profile.Class);
                 gun=new WeaponState(profile);
             }
-            if(Input.GetKeyDown(KeyCode.Return)) match.Start();
+            if(click==9 || Input.GetKeyDown(KeyCode.Return)) match.Start();
         }
         bool use=false;
-        if(match.Playing && match.Alive(0)) {
+        if(before!=CoreBreak.Phase.Buy && match.Playing && match.Alive(0)) {
             if(Input.GetKeyDown(KeyCode.Q) && elapsed>=healAt && health<200) {
                 match.units[0].hp=Mathf.Min(200,health+65);healAt=elapsed+10;
             }
@@ -153,6 +155,7 @@ public partial class Range2080
             if(!use) Shoot(elapsed,dt); else gun.Interrupt();
         }
         match.Tick(dt,use);
+        if(before==CoreBreak.Phase.Buy && match.Playing) Pointer(false);
         if(before==CoreBreak.Phase.Buy && match.Playing && match.ShieldTier>0)
             RangeFX.Sound("shield_equip",transform.position,.6f,false);
         if(before==CoreBreak.Phase.Result && match.State==CoreBreak.Phase.Buy) {
@@ -169,83 +172,5 @@ public partial class Range2080
             match.units[0].pos=Flat(transform.position);
             match.Hear(0,radius);
         } else squad.Hear(t,transform.position,radius);
-    }
-
-    bool CoreHud(float w,float h,float s,Color mint,Color dark,Color coral,
-        System.Action<float,float,string,int,Color> text)
-    {
-        float x=w/2,y=h/2;
-        bool armed=match.State==CoreBreak.Phase.Armed;
-        Bar(x-190*s,15*s,380*s,61*s,dark);
-        text(x,33*s,$"{match.Wins}    /    RUNDE {match.Round}    /    {match.Losses}",19,Color.white);
-        string side=match.Attack?"ANGRIFF":"VERTEIDIGUNG";
-        string site=match.Site==0?"A":"B";
-        text(x,58*s,(armed?"KERN "+site:side)+"     "+Mathf.CeilToInt(match.Clock)+" s",16,armed?coral:mint);
-        Bar(w-261*s,22*s,237*s,40*s,dark);
-        text(w-143*s,42*s,$"TEAM  {match.Count(0)}    /    {match.Count(3)}  GEGNER",16,mint);
-        if(Cursor.lockState!=CursorLockMode.Locked) {
-            Bar(x-245*s,y-40*s,490*s,80*s,dark);
-            text(x,y-12*s,"CORE BREAK   /   KLICK ZUM SPIELEN",22,mint);
-            text(x,y+17*s,"F   Modus wechseln      V   VEX",16,Color.white);
-            return true;
-        }
-        if(match.State==CoreBreak.Phase.Buy) {
-            Bar(x-285*s,y-219*s,570*s,438*s,dark);
-            text(x,y-185*s,"KAUFPHASE     /     "+match.Credits+" CR",24,mint);
-            for(int i=0;i<3;i++) {
-                string kind=i==0?"Pistole":i==1?"MP":"Sturmgewehr";
-                string row=$"{i+1}     {CoreBreak.Names[i]}    {kind}    {CoreBreak.Prices[i]} CR";
-                text(x,y+(-145+34*i)*s,(match.Gun==i?"►  ":"")+row,19,
-                    match.Gun==i?mint:match.Credits<CoreBreak.Prices[i]+CoreBreak.ShieldPrices[match.ShieldTier]?Color.gray:Color.white);
-            }
-            for(int i=0;i<3;i++) {
-                string label=i==0?"Ohne Schild":i==1?"Leicht   +25":"Schwer   +50";
-                bool affordable=CoreBreak.ShieldPrices[i]+CoreBreak.Prices[match.Gun]<=match.Credits;
-                text(x,y+(-32+31*i)*s,(match.ShieldTier==i?"►  ":"")+$"{i+4}     {label}     {CoreBreak.ShieldPrices[i]} CR",
-                    18,match.ShieldTier==i?mint:affordable?Color.white:Color.gray);
-            }
-            text(x,y+71*s,elapsed<deniedUntil?"Zu wenig Credits":$"Preis {match.Total} CR    /    Rest {match.Credits-match.Total} CR",
-                18,elapsed<deniedUntil?coral:mint);
-            if(match.Attack) text(x,y+105*s,"Teamziel   [A] / [B]     →     "+(match.Plan==0?"A":"B"),16,mint);
-            text(x,y+137*s,"1 – 3 Waffe     4 – 6 Schild     Enter starten",17,Color.white);
-            text(x,y+174*s,match.Attack?"Bei A oder B stehen und G zum Platzieren halten":"A und B verteidigen. G zum Entschärfen halten",16,mint);
-            return true;
-        }
-        if(!match.Playing) {
-            Bar(x-300*s,y-68*s,600*s,136*s,dark);
-            bool over=match.State==CoreBreak.Phase.Complete;
-            text(x,y-20*s,over?(match.Wins==7?"MATCH GEWONNEN":"MATCH VERLOREN"):match.Result,23,mint);
-            text(x,y+22*s,over?"T   Neues Match":match.Round==6?"Seitenwechsel":"Nächste Runde in "+Mathf.CeilToInt(match.Clock)+" s",17,Color.white);
-            return true;
-        }
-        for(int i=0;i<2;i++) {
-            if(armed && match.Site!=i) continue;
-            var p=eye.WorldToScreenPoint(World(CoreBreak.Sites[i],2.65f));
-            float u=p.z>0?Mathf.Clamp(p.x,42*s,w-42*s):(p.x>x?42*s:w-42*s);
-            float v=p.z>0?Mathf.Clamp(h-p.y,110*s,h-136*s):h*.38f;
-            Bar(u-35*s,v-14*s,70*s,28*s,dark);
-            text(u,v,(i==0?"A":"B")+"  "+Mathf.RoundToInt(V.Distance(Flat(eye.transform.position),CoreBreak.Sites[i]))+" m",15,Color.yellow);
-        }
-        if(match.User>=0 || match.Eligible(0)) {
-            Bar(x-170*s,h*.69f,340*s,50*s,dark);
-            string action=armed?"Entschärfen":"Platzieren";
-            text(x,h*.69f+20*s,match.User<0?"Stillstehen + G halten":(match.User<3?"Team   ":"Gegner   ")+action,18,mint);
-            Bar(x-155*s,h*.69f+40*s,310*s*match.Progress/(armed?CoreBreak.Defuse:CoreBreak.Plant),5*s,mint);
-        }
-        if(match.Alive(0) && match.ShieldTier>0) {
-            int points=match.units[0].shield;
-            Bar(24*s,h-118*s,268*s,32*s,dark);
-            text(93*s,h-102*s,elapsed<breakUntil?"BRUCH":$"SCHILD {points}",15,elapsed<breakUntil?coral:mint);
-            for(int i=0;i<match.ShieldTier;i++) {
-                Bar((158+62*i)*s,h-107*s,57*s,10*s,Color.gray);
-                Bar((158+62*i)*s,h-107*s,57*s*Mathf.Clamp01((points-25*i)/25f),10*s,mint);
-            }
-        }
-        if(!match.Alive(0)) {
-            Bar(x-210*s,h-85*s,420*s,50*s,dark);
-            text(x,h-60*s,watch<0?"Kernkamera":$"ZUSCHAUER   /   Relay {watch}     Tab wechseln",18,mint);
-            return true;
-        }
-        return false;
     }
 }
