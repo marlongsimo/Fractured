@@ -5,24 +5,17 @@ public class Range2080 : MonoBehaviour
     CharacterController body;
     Camera eye;
     VesperView weapon;
-    Transform dummy;
-    RelayDrone relay;
-    float pitch, vertical, shot, reload, ready, hit, dashEnd;
+    WeaponProfile profile;
+    RelaySquad squad;
+    float pitch, vertical, shot, reload, ready, hit, dashEnd, healAt, hurt, elapsed;
+    float focus, blend, stride, speed, burst, cone, gait, foot, noise, standing;
+    int health, ammo, damage;
+    bool ended, explore, crouch, sprint, ads;
     Vector3 dash;
-    int hp = 200, ammo = 24, score;
+    Vector2 sway,recoil;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Boot() => new GameObject("Fracture").AddComponent<Range2080>();
-
-    GameObject Box(Transform parent, Vector3 pos, Vector3 size, Color color)
-    {
-        var obj = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        obj.transform.SetParent(parent,false);
-        obj.transform.localPosition = pos;
-        obj.transform.localScale = size;
-        obj.GetComponent<Renderer>().material.color = color;
-        return obj;
-    }
 
     void Start()
     {
@@ -40,70 +33,99 @@ public class Range2080 : MonoBehaviour
             sun.transform.rotation = Quaternion.Euler(48,35,0);
         }
         NeoHarbor.Build();
-        dummy=new GameObject("Relay").transform;
-        relay=dummy.gameObject.AddComponent<RelayDrone>();
-        relay.Setup();
+        if(!FindFirstObjectByType<AudioListener>()) eye.gameObject.AddComponent<AudioListener>();
+        profile=JsonUtility.FromJson<WeaponProfile>(Resources.Load<TextAsset>("Weapons/Vesper72").text);
+        squad=new RelaySquad();
         weapon=gameObject.AddComponent<VesperView>();
         weapon.Setup(eye);
+        gameObject.layer=8;
         body = gameObject.AddComponent<CharacterController>();
         body.center = Vector3.up;
         body.radius = .35f;
-        warning=Box(null,Vector3.zero,Vector3.one,Color.red).transform;
-        warning.GetComponent<Collider>().enabled=false;
+        body.height=2;
         ResetRound();
     }
 
-    Transform warning;
-    Vector3 aim;
-    float fireAt, healAt, hurt, elapsed;
-    int health;
-    bool ended, aiming;
-
-    bool explore;
     void ResetRound()
     {
         weapon.ResetPose();
         body.enabled=false;
+        body.height=2;
+        body.center=Vector3.up;
         transform.SetPositionAndRotation(new Vector3(0,.04f,-9),Quaternion.identity);
         body.enabled=true;
         eye.transform.localRotation=Quaternion.identity;
+        eye.transform.localPosition=Vector3.up*1.55f;
         pitch=vertical=elapsed=shot=reload=ready=hit=dashEnd=healAt=hurt=0;
-        fireAt=2;
-        aiming=ended=false;
-        warning.gameObject.SetActive(false);
-        score=0;
-        hp=health=200;
-        ammo=24;
-        dummy.gameObject.SetActive(!explore);
-        dummy.position=new Vector3(0,0,.5f);
-        relay.Face(transform.position);
-        relay.Flash(0);
-        relay.Illuminate(0,false);
+        focus=blend=stride=speed=burst=gait=foot=noise=standing=0;
+        cone=profile.hip;
+        recoil=sway=Vector2.zero;
+        ended=crouch=sprint=ads=false;
+        health=200;
+        ammo=profile.magazine;
+        squad.Reset(!explore);
     }
 
-    void Drone(float t)
+    void Step(string clip,float volume)
     {
-        if(!aiming) {
-            dummy.position=new Vector3(4*Mathf.Sin(t*(1+score*.12f)),0,.5f);
-            relay.Face(transform.position);
-            if(t<fireAt-.8f) return;
-            aim=transform.position+Vector3.up*1.25f;
-            aiming=true;
+        noise=volume;
+        RangeFX.Sound(clip,transform.position,volume);
+    }
+
+    void Move(float t,float dt)
+    {
+        noise=Mathf.MoveTowards(noise,0,dt*1.8f);
+        crouch=Input.GetKey(KeyCode.LeftControl)||Input.GetKey(KeyCode.C);
+        if(!crouch && body.height<2)
+            crouch=Physics.CheckCapsule(transform.position+Vector3.up*.92f,
+                transform.position+Vector3.up*1.65f,.345f,~(1<<8),QueryTriggerInteraction.Ignore);
+        float height=crouch?1.18f:2;
+        if(!Mathf.Approximately(body.height,height)) {
+            body.height=height;
+            body.center=Vector3.up*height*.5f;
         }
-        Vector3 origin=relay.Muzzle;
-        Vector3 delta=aim-origin;
-        warning.position=origin+delta*.5f;
-        warning.forward=delta.normalized;
-        warning.localScale=new Vector3(.045f,.045f,delta.magnitude);
-        warning.gameObject.SetActive(true);
-        if(t<fireAt) return;
-        aiming=false;
-        warning.gameObject.SetActive(false);
-        fireAt=t+1.9f-score*.15f;
-        if(Physics.Raycast(origin,delta.normalized,out RaycastHit contact,60,~(1<<9))
-           && contact.collider==body) {
-            health=Mathf.Max(0,health-35);
-            hurt=t+.3f;
+        standing=Mathf.MoveTowards(standing,crouch?1:0,dt/.2f);
+        eye.transform.localPosition=Vector3.up*Mathf.Lerp(1.55f,.94f,Mathf.SmoothStep(0,1,standing));
+        ads=Input.GetMouseButton(1);
+        blend=Mathf.MoveTowards(blend,ads && reload==0?1:0,dt/profile.aimSeconds);
+        focus=Mathf.SmoothStep(0,1,blend);
+        var mouse=new Vector2(Input.GetAxisRaw("Mouse X"),Input.GetAxisRaw("Mouse Y"));
+        sway=Vector2.Lerp(sway,Vector2.ClampMagnitude(mouse,5),1-Mathf.Exp(-16*dt));
+        float sens=2-.6f*focus;
+        transform.Rotate(0,mouse.x*sens,0);
+        pitch=Mathf.Clamp(pitch-mouse.y*sens,-85,85);
+        recoil=Vector2.MoveTowards(recoil,Vector2.zero,profile.recovery*dt);
+        eye.transform.localRotation=Quaternion.Euler(pitch-recoil.y,recoil.x,0);
+        var dir=(transform.forward*Input.GetAxisRaw("Vertical")+transform.right*Input.GetAxisRaw("Horizontal")).normalized;
+        sprint=!crouch && !ads && Input.GetKey(KeyCode.LeftShift);
+        float rate=ads||crouch?1.8f:sprint?7:4;
+        if(Input.GetKeyDown(KeyCode.E) && t>=ready) {
+            dash=dir.sqrMagnitude>0?dir:transform.forward;
+            dashEnd=t+.16f;
+            ready=t+5;
+            Step("dash",.9f);
+        }
+        bool floor=body.isGrounded;
+        if(floor) {
+            vertical=-2;
+            if(Input.GetKeyDown(KeyCode.Space)) {
+                vertical=7;
+                Step("jump",1);
+            }
+        }
+        vertical-=22*dt;
+        var flags=body.Move(((t<dashEnd?dash*24:dir*rate)+Vector3.up*vertical)*dt);
+        if((flags&CollisionFlags.Above)!=0) vertical=0;
+        speed=Vector3.ProjectOnPlane(body.velocity,Vector3.up).magnitude;
+        if(!floor && body.isGrounded && vertical< -4) Step("land",1);
+        gait=Mathf.MoveTowards(gait,body.isGrounded?Mathf.Clamp01(speed/7):0,dt*8);
+        if(body.isGrounded && speed>.1f && t>=dashEnd) {
+            stride+=dt*speed*1.95f;
+            foot+=dt*speed;
+            if(foot>=(crouch?1.03f:sprint?2:1.55f)) {
+                foot=0;
+                Step("step",crouch?.12f:sprint?.88f:.38f);
+            }
         }
     }
 
@@ -131,85 +153,118 @@ public class Range2080 : MonoBehaviour
             health=Mathf.Min(200,health+65);
             healAt=t+10;
         }
-        transform.Rotate(0,Input.GetAxisRaw("Mouse X")*2,0);
-        pitch=Mathf.Clamp(pitch-Input.GetAxisRaw("Mouse Y")*2,-85,85);
-        eye.transform.localRotation=Quaternion.Euler(pitch,0,0);
-        var dir=transform.forward*Input.GetAxisRaw("Vertical")+transform.right*Input.GetAxisRaw("Horizontal");
-        if(Input.GetKeyDown(KeyCode.E) && t>=ready) {
-            dash=dir.sqrMagnitude>0 ? dir.normalized : transform.forward;
-            dashEnd=t+.16f;
-            ready=t+5;
+        Move(t,dt);
+        Physics.SyncTransforms();
+        if(!explore) {
+            int loss=squad.Tick(t,body);
+            if(loss>0) { health=Mathf.Max(0,health-loss); hurt=t+.3f; }
+            if(health==0 || t>=60) { ended=true; return; }
         }
-        if(body.isGrounded) vertical=Input.GetKey(KeyCode.Space)?7:-2;
-        vertical-=22*dt;
-        body.Move(((t<dashEnd?dash*24:dir.normalized*6)+Vector3.up*vertical)*dt);
         Physics.SyncTransforms();
-        if(!explore) Drone(t);
-        relay.Illuminate(t,aiming);
-        if(!explore && (health==0 || t>=60)) { ended=true; return; }
-        Physics.SyncTransforms();
+        Shoot(t,dt);
+    }
+
+    void Shoot(float t,float dt)
+    {
+        if(t>shot+.05f) burst=Mathf.MoveTowards(burst,0,dt*10);
+        cone=profile.Cone(focus,speed,body.isGrounded,burst);
         if(reload>0) {
             if(t<reload) return;
-            ammo=24;
+            ammo=profile.magazine;
             reload=0;
         }
-        if(ammo==0 || (Input.GetKeyDown(KeyCode.R) && ammo<24)) { reload=t+1.4f; return; }
+        if(ammo==0 || (Input.GetKeyDown(KeyCode.R) && ammo<profile.magazine)) {
+            reload=t+1.4f;
+            RangeFX.Sound("reload",transform.position,.72f,false);
+            return;
+        }
         if(!Input.GetMouseButton(0) || t<shot) return;
-        shot=t+.1f;
+        shot=t+profile.interval;
         ammo--;
         weapon.Fire(t);
-        pitch-=.35f;
-        if(Physics.Raycast(eye.transform.position,eye.transform.forward,out RaycastHit result,60)
-            && result.collider.transform.IsChildOf(dummy)) {
-            hit=t+.12f;
-            relay.Flash(hit);
-            hp-=result.collider.name=="SensorHead"?50:25;
-            if(hp<=0) {
-                score++;
-                hp=200;
-                aiming=false;
-                warning.gameObject.SetActive(false);
-                fireAt=t+2;
-                ended=score>=5;
-            }
-        }
+        RangeFX.Sound("shot",transform.position,.85f,false);
+        var offset=Random.insideUnitCircle*Mathf.Tan(cone*Mathf.Deg2Rad);
+        Vector3 direction=eye.transform.TransformDirection(new Vector3(offset.x,offset.y,1).normalized);
+        recoil=Vector2.ClampMagnitude(recoil+profile.Kick(focus,burst),7);
+        burst=Mathf.Min(8,burst+1);
+        if(!Physics.Raycast(eye.transform.position,direction,out RaycastHit result,120,~(1<<8))) return;
+        var target=result.collider.GetComponentInParent<RelayDrone>();
+        RangeFX.Impact(result,target!=null);
+        if(!target) return;
+        bool critical=result.collider.name=="SensorHead";
+        damage=squad.Hit(target,critical,t);
+        hit=t+.19f;
+        RangeFX.Sound(critical?"crit":"ping",transform.position,.4f,false);
+        ended=squad.Score>=5;
     }
 
     void LateUpdate()
     {
-        if(weapon.vex.Showing) return;
-        bool active=!ended && Cursor.lockState==CursorLockMode.Locked;
-        weapon.Animate(elapsed,reload,active && Input.GetMouseButton(1));
+        if(!weapon.vex.Showing) weapon.Animate(elapsed,reload,focus,stride,gait,sway);
+    }
+
+    static void Bar(float x,float y,float width,float height,Color color)
+    {
+        GUI.color=color;
+        GUI.DrawTexture(new Rect(x,y,width,height),Texture2D.whiteTexture);
+        GUI.color=Color.white;
     }
 
     void OnGUI()
     {
-        var style=new GUIStyle(GUI.skin.label){fontSize=18,alignment=TextAnchor.MiddleCenter};
-        style.normal.textColor=Color.white;
         float w=Screen.width,h=Screen.height;
-        style.fontSize=Mathf.Clamp(Screen.width/55,12,22);
+        float scale=Mathf.Min(w/1200,h/675);
+        var style=new GUIStyle(GUI.skin.label){alignment=TextAnchor.MiddleCenter,fontStyle=FontStyle.Bold};
+        Color mint=new Color(.27f,.98f,.89f);
+        Color dark=new Color(.018f,.06f,.11f,.88f);
+        Color coral=new Color(1,.36f,.18f);
+        void Text(float x,float y,string label,int size,Color color) {
+            style.fontSize=Mathf.Max(10,Mathf.RoundToInt(size*scale));
+            style.normal.textColor=color;
+            GUI.Label(new Rect(x-310*scale,y-24*scale,620*scale,48*scale),label,style);
+        }
         if(weapon.vex.Showing) {
-            GUI.Label(new Rect(0,0,w,48),"VEX    /    DUELLANT",style);
-            GUI.Label(new Rect(0,h-50,w,46),"A / D   Drehen      V   Zurück",style);
+            Text(w/2,36*scale,"VEX    /    DUELLANT",24,mint);
+            Text(w/2,h-36*scale,"A / D   Drehen      V   Zurück",18,Color.white);
             return;
         }
-        GUI.color=elapsed<hurt?Color.red:Color.black;
-        GUI.DrawTexture(new Rect(0,0,w,46),Texture2D.whiteTexture);
-        GUI.DrawTexture(new Rect(0,h-46,w,46),Texture2D.whiteTexture);
-        GUI.color=Color.white;
-        GUI.Label(new Rect(0,0,w,46),
-            explore ? "NEO HARBOR   /   Erkundung     •     F zum Gefecht" : $"NEO HARBOR   /   {score} von 5     •     {Mathf.Max(0,Mathf.CeilToInt(60-elapsed))} s     •     Relay {hp} LP",style);
-        GUI.Label(new Rect(0,h-46,w,46),
-            $"{health} LP     {(reload>0?"Lade ...":"VESPER 72   "+ammo+" / 24")}     E Dash {Cooldown(ready)}     Q Heilung {Cooldown(healAt)}",style);
+        string Cd(float until)=>until<=elapsed?"bereit":Mathf.CeilToInt(until-elapsed)+" s";
+        string stance=!body.isGrounded?"LUFT":crouch?"GEDUCKT":ads?"VISIER":speed<.1f?"STAND":sprint?"SPRINT":"GEHEN";
+        Bar(24*scale,22*scale,256*scale,40*scale,dark);
+        Text(152*scale,42*scale,"NEO HARBOR    /    07",17,mint);
+        Bar(w/2-153*scale,22*scale,306*scale,40*scale,dark);
+        Text(w/2,42*scale,explore?"ERKUNDUNG     F  Gefecht":$"RELAY   {squad.Score} / 5      {Mathf.Max(0,Mathf.CeilToInt(60-elapsed))} s",18,Color.white);
+        Bar(24*scale,h-82*scale,268*scale,60*scale,elapsed<hurt?Color.red:dark);
+        Text(91*scale,h-58*scale,$"VEX   {health}",19,Color.white);
+        Text(206*scale,h-58*scale,stance,14,mint);
+        for(int i=0;i<5;i++) Bar((249+i*7)*scale,h-(50+3*i)*scale,4*scale,(5+i*3)*scale,noise>i*.2f?coral:Color.gray);
+        Bar(38*scale,h-38*scale,236*scale*health/200,6*scale,mint);
+        Bar(w-288*scale,h-82*scale,264*scale,60*scale,dark);
+        Text(w-203*scale,h-52*scale,reload>0?"LADEN":"VESPER 72",17,mint);
+        Text(w-83*scale,h-52*scale,$"{ammo:00} / {profile.magazine}",21,Color.white);
+        if(reload>0) Bar(w-280*scale,h-32*scale,248*scale*Mathf.Clamp01(1-(reload-elapsed)/1.4f),4*scale,mint);
+        Bar(w/2-162*scale,h-68*scale,324*scale,38*scale,dark);
+        Text(w/2,h-49*scale,$"E   Dash {Cd(ready)}     Q   Heilung {Cd(healAt)}",15,Color.white);
+        float x=w/2,y=h/2;
         if(ended || Cursor.lockState!=CursorLockMode.Locked) {
-            GUI.Box(new Rect(w/2-180,h/2-45,360,90),"");
-            string title=explore?"Neo Harbor":score>=5?"Sektor gesichert":"Mission gescheitert";
-            GUI.Label(new Rect(0,h/2-40,w,80),explore?"Klick zum Erkunden":ended?title+"\nT zum Neustart":"Klick zum Start   /   V für VEX\n5 Drohnen in 60 s   /   F erkunden",style);
+            Bar(x-240*scale,y-61*scale,480*scale,122*scale,dark);
+            Text(x,y-20*scale,ended?(squad.Score>=5?"SEKTOR GESICHERT":"MISSION GESCHEITERT"):"KLICK ZUM START",25,mint);
+            Text(x,y+21*scale,ended?"T   Neustart     F   Modus wechseln":"F   Modus wechseln     V   VEX ansehen",17,Color.white);
             return;
         }
-        GUI.Label(new Rect(w/2-20,h/2-20,40,40),elapsed<hit?"×":"+",style);
-        if(aiming) GUI.Label(new Rect(0,h*.65f,w,40),"AUSWEICHEN",style);
+        float gap=Mathf.Max(5,Mathf.Tan(cone*Mathf.Deg2Rad)*h*.5f/Mathf.Tan(eye.fieldOfView*.5f*Mathf.Deg2Rad));
+        if(focus<.96f) for(int i=-1;i<=1;i+=2) {
+            Bar(x+i*gap-4,y-1,8,2,Color.white);
+            Bar(x-1,y+i*gap-4,2,8,Color.white);
+        }
+        Bar(x-2,y-2,4,4,focus>.5f?mint:Color.white);
+        if(elapsed<hit) {
+            Text(x,y,"×",31,damage==50?coral:Color.white);
+            Text(x+42*scale,y-30*scale,damage.ToString(),19,damage==50?coral:Color.white);
+        }
+        if(!explore && squad.Warning) {
+            Bar(x-92*scale,h*.67f-17*scale,184*scale,34*scale,dark);
+            Text(x,h*.67f,"AUSWEICHEN",17,coral);
+        }
     }
-
-    string Cooldown(float until) => until<=elapsed?"bereit":Mathf.CeilToInt(until-elapsed)+" s";
 }

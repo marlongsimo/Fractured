@@ -1,4 +1,4 @@
-FRACTURE  /  Erde 2080  /  Trainingsplatz 0.6
+FRACTURE  /  Erde 2080  /  Trainingsplatz 0.7
 In Unity Hub den entpackten Ordner Fracture als lokales Projekt hinzufügen.
 Eine aktuelle Unity 6 LTS für Apple Silicon verwenden. Projektversion bei Bedarf aktualisieren.
 Im Editor die leere Standardszene behalten und Play drücken. Der Platz entsteht erst im Spiel.
@@ -6,12 +6,27 @@ Falls Unity nach der Eingabe fragt, Active Input Handling auf Both oder Input Ma
 Ins Game-Fenster klicken. WASD bewegt, Maus zielt, Linksklick feuert, R lädt nach,
 Leertaste springt, E beschleunigt in Laufrichtung, Esc gibt die Maus frei.
 Zerstöre 5 Drohnen in 60 Sekunden. Pro Drohne 8 Körper- oder 4 Sensortreffer.
-Roter Laser = binnen 0,8 Sekunden seitlich ausweichen. Ein Treffer kostet 35 LP.
+Roter Laser = binnen 0,8 Sekunden seitlich ausweichen. Ein Treffer kostet 25 LP.
 Q heilt bis zu 65 LP alle 10 Sekunden. E hat 5 Sekunden Abklingzeit.
 T startet jederzeit neu. Esc pausiert, Klick setzt fort.
 Lokaler Prototyp mit Vesper72, Relay und Neo Harbor. Noch kein Test im Unity-Editor.
-Rechte Maustaste halten zum Fokussieren. R nach einem Schuss zeigt den Magazinwechsel. Die Datei in Source ist eine Reserve und wird nicht zusätzlich importiert.
+Rechte Maustaste halten zum Anvisieren. R nach einem Schuss zeigt den Magazinwechsel. Die Datei in Source ist eine Reserve und wird nicht zusätzlich importiert.
 Relay erscheint automatisch beim Start. Tools > Fractured > Create Relay ist nur für ein separates Prefab gedacht. Die Originalanleitung in Source bezieht sich auf die Einzellieferung.
 V öffnet und schließt die VEX-Vorschau. A/D dreht den Helden. Der Rundenzeitgeber pausiert. Die Ego-Arme sind aus dem Körpermodell abgeleitet. Feste Griffpose mit bewegter Stützhand, keine animierten Finger. Tools > Fractured > Create Vex ist optional für ein separates Humanoid-Prefab.
 Neo Harbor wird beim Start automatisch aufgebaut. F wechselt zwischen Erkundung ohne Gegner und Gefecht und setzt die Runde zurück. T startet den aktuellen Modus neu.
 Die Originalszene für Blender liegt unter Source/NeoHarbor. Die dortige README beschreibt das ursprüngliche Einzelpaket. Das optionale Menü Tools > Fractured > Create NeoHarbor erzeugt zusätzliche Prefabs, die für Play nicht benötigt werden.
+
+Version 0.7 · Neo Harbor
+WASD folgt der horizontalen Mausdrehung. Gehen 4 m/s, linke Umschalttaste zum Sprinten 7 m/s.
+C oder linke Strg-Taste halten zum Ducken. Geduckt und mit gehaltener rechter Maustaste jeweils 1,8 m/s.
+Das Visier fährt in 0,24 s hoch. Beim Nachladen senkt es sich. Die Zielgeschwindigkeit gilt sofort.
+Die fünf Balken bei VEX zeigen Bewegungsgeräusche. Sprung und Landung sind laut. Die Drohnen reagieren auf Sichtlinien und feuern zeitversetzt. Sie hören keine Schritte.
+Drei Drohnen gleichzeitig, erneuter Einstieg nach 1,5 s. E-Dash ist ein kurzer Geschwindigkeitsbonus, auch beim Zielen.
+Assets/Resources/Weapons/Vesper72.json enthält das erste Waffenprofil. Streuung als Kegelhalbwinkel in Grad, Bewegung nach gemessener horizontaler Geschwindigkeit. Dauerfeuer erhöht Streuung und Rückstoß. Neues Profil für weitere Waffen vorsehen.
+Alle 11 WAV-Effekte sind synthetische Prototyp-Sounds. Schritte, Einschläge und Drohnen werden räumlich ausgegeben. Eigene Schüsse, Hitmarker und Nachladen sind direkt hörbar.
+
+Kurztest im Editor
+1. F für Erkundung, ins Game-Fenster klicken. Vorwärts gehen und die Maus seitlich drehen. Mit Shift, C und rechter Maustaste Tempo vergleichen.
+2. Hinter einer niedrigen Deckung ducken. Unter Decken mit wenig Platz bleibt VEX geduckt. C loslassen und ins Freie gehen.
+3. Im Stand die Wand anvisieren. Auf die Mitte des Visiers und den Unterschied zwischen Einzelschuss und Dauerfeuer achten. R lädt nach.
+4. F für Gefecht. Die drei Warnstrahlen sollten an Deckung enden. Bei einem Sensortreffer erscheinen 50, beim Körper 25 Schaden.

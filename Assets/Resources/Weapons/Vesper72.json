@@ -1,0 +1,5 @@
+{
+ "hip":1.65, "aimed":0.065, "motion":0.26, "airborne":1.2,
+ "bloom":0.11, "rise":0.68, "drift":0.29, "recovery":4.3,
+ "aimSeconds":0.24, "interval":0.1, "magazine":24
+}
