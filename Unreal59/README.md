@@ -9,6 +9,8 @@ Dieser Entwicklungsstand enthält das lokale Spiel für einen Menschen und fünf
 3. Das Fenster offen lassen. Beim ersten Start werden das Spielmodul kompiliert, die gelieferten Dateien importiert und die Karte erstellt. Unreal startet im Spielfenster. Für weitere Starts wird der abgeschlossene Import wiederverwendet. Für einen neuen Import bei geschlossenem Editor die Datei Tide/Saved/TideReady.txt entfernen.
 4. Zum Erstellen einer lokalen Test-DMG denselben Ablauf mit **DMG.command** wiederholen. Die Ausgabe liegt in Builds/Fractured-UE-0.13.0-arm64.dmg. Die lokale Signatur ist für den eigenen Mac gedacht. Für eine öffentliche, notarisierte Ausgabe benötigt der separate Schalter `--release` ein Developer-ID-Zertifikat und ein eingerichtetes Notary-Profil.
 
+Der Starter wählt automatisch ein natives ARM64-Python, auch wenn Terminal über Rosetta läuft. Bei einer älteren Ausgabe genügt es, Start.command im entpackten Ordner zu ersetzen.
+
 Bei Problemen die letzten Fehlermeldungen aus **Builds/Build.log** und gegebenenfalls Tide/Saved/Logs/Tide.log prüfen. Falls Metal fehlt, in Xcode unter Settings → Components die Metal Toolchain installieren. Die Engine selbst ist im Download nicht enthalten. Unity und Blender werden zum Spielen nicht benötigt.
 
 ## Erste Runde
