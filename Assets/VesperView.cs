@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class VesperView : MonoBehaviour
 {
+    public VexView vex;
     Camera world, overlay;
     Transform rig, magazine, bolt;
     Vector3 magHome, boltHome;
@@ -44,6 +45,8 @@ public class VesperView : MonoBehaviour
         overlay.cullingMask=1<<30;
         overlay.nearClipPlane=.015f;
         overlay.farClipPlane=2;
+        vex=gameObject.AddComponent<VexView>();
+        vex.Setup(rig);
         ResetPose();
     }
 
@@ -64,6 +67,7 @@ public class VesperView : MonoBehaviour
         rig.localPosition=Vector3.Lerp(new Vector3(.163f,-.193f,.54f),new Vector3(0,-.128f,.52f),focus)
                           +new Vector3(-.055f,.065f,.06f)*tilt-Vector3.forward*.024f*kick;
         rig.localRotation=Quaternion.Euler(-2*kick-12*tilt,-5*(1-focus)-26*tilt,52*tilt);
+        vex.Reload(rig,phase,drop);
         magazine.localPosition=magHome;
         magazine.position-=rig.up*(.22f*drop);
         bolt.localPosition=boltHome;

@@ -1,0 +1,10 @@
+FRACTURED   /   VEX
+Duellant · 27 Jahre · 1,85 m inklusive Haaren und Stiefeln
+
+Den Assets-Ordner in das Unity-Projekt übernehmen. Nach dem Kompilieren Tools > Fractured > Create Vex wählen. Das Editor-Skript richtet den Humanoid-Import ein, legt die Texturen auf einem Material ab und erzeugt ein Prefab. Es ist für URP und Built-in vorgesehen. Den Import in Unity konnte ich nicht testen.
+
+Die FBX enthält eine A-Pose mit leeren Händen. Unter Rig > Configure die automatisch zugewiesenen Knochen überprüfen. Für die Avatar-Kalibrierung bei Bedarf Pose > Enforce T-Pose verwenden. Besonders Schultern, Daumen und Finger vor dem Retargeting prüfen. Das Skelett enthält 52 Knochen, davon 30 Fingerknochen. Die Knochen LeftHand und RightHand können als Eltern für Griffpunkte dienen.
+
+Die fünf eingebetteten 2K-Texturen teilen sich einen Materialatlas mit wiederverwendeten UV-Flächen. MetalSmooth liegt zusätzlich als PNG für Unity bei. Rot enthält den Metallanteil, Alpha die Glätte. Für individuelle Abzeichen an einzelnen Stellen sind separate Decals sinnvoll.
+
+Die Rüstung besteht aus mehreren geometrischen Teilen in einem gemeinsamen Skinned Mesh. Bei extremen Posen können sich die Panzerplatten überschneiden. Der Gesichtsausdruck ist statisch. Keine Animationen oder separate Ego-Arme enthalten.

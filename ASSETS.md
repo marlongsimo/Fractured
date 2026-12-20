@@ -1,11 +1,11 @@
-# FRACTURE 0.4 · Art-Briefing
+# FRACTURE 0.5 · Art-Briefing
 Erde 2080, Trainingsdeck über einer Küstenstadt. Große, kantige Farbflächen mit leicht abgerundeten Kanten. Helle Keramik, dunkelblaues Metall (#172E47), Cyan für den Spieler, Koralle für Gegner, Gelb für Schwachstellen. Wenig Kratzer. Silhouetten müssen auf 14 m lesbar bleiben. Eigene Entwürfe ohne fremde Logos.
 
 ## 1 · Relay (vorhanden)
 Modell und Texturen unter Assets/Resources/Relay. SensorHead zählt doppelt. Der Körper und beide Triebwerke zählen einfach. Der Emitter gehört zum Körper.
 
 ## 2 · Vesper72 (vorhanden)
-Gewehr mit eingebautem Magazin. Weiterhin benötigt werden passende Ego-Unterarme mit Handschuhen.
+Gewehr mit eingebautem Magazin. VEX-Unterarme aus dem Ganzkörpermodell abgeleitet. Für feinere Bewegungen fehlen noch animierte Griffposen.
 
 ## 3 · Trainingsdeck
 Je ein Bodenfeld 2 × 0,15 × 2 m, Wand 4 × 4 × 1 m, Deckungsblock 2 × 2 × 1 m und Frachtkiste 3 × 2 × 3 m. Ursprung unten mittig, Bodenfeld oben mittig. Weiße Paneele, eingelassene dunkle Fugen, cyanfarbene Randstreifen. Gemeinsamer 2048er Texturatlas. Keine fest eingebauten Schatten.

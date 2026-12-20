@@ -119,6 +119,15 @@ public class Range2080 : MonoBehaviour
 
     void Update()
     {
+        if(Input.GetKeyDown(KeyCode.V)) {
+            weapon.vex.Toggle();
+            return;
+        }
+        if(weapon.vex.Showing) {
+            if(Input.GetKeyDown(KeyCode.Escape)) weapon.vex.Toggle();
+            else weapon.vex.RotateHero();
+            return;
+        }
         if(Input.GetKeyDown(KeyCode.T)) ResetRound();
         if(ended) return;
         if(Input.GetKeyDown(KeyCode.Escape)) { Cursor.lockState=CursorLockMode.None; return; }
@@ -177,6 +186,7 @@ public class Range2080 : MonoBehaviour
 
     void LateUpdate()
     {
+        if(weapon.vex.Showing) return;
         bool active=!ended && Cursor.lockState==CursorLockMode.Locked;
         weapon.Animate(elapsed,reload,active && Input.GetMouseButton(1));
     }
@@ -187,6 +197,11 @@ public class Range2080 : MonoBehaviour
         style.normal.textColor=Color.white;
         float w=Screen.width,h=Screen.height;
         style.fontSize=Mathf.Clamp(Screen.width/55,12,22);
+        if(weapon.vex.Showing) {
+            GUI.Label(new Rect(0,0,w,48),"VEX    /    DUELLANT",style);
+            GUI.Label(new Rect(0,h-50,w,46),"A / D   Drehen      V   Zurück",style);
+            return;
+        }
         GUI.color=elapsed<hurt?Color.red:Color.black;
         GUI.DrawTexture(new Rect(0,0,w,46),Texture2D.whiteTexture);
         GUI.DrawTexture(new Rect(0,h-46,w,46),Texture2D.whiteTexture);
@@ -198,7 +213,7 @@ public class Range2080 : MonoBehaviour
         if(ended || Cursor.lockState!=CursorLockMode.Locked) {
             GUI.Box(new Rect(w/2-180,h/2-45,360,90),"");
             string title=score>=5?"Sektor gesichert":"Mission gescheitert";
-            GUI.Label(new Rect(0,h/2-40,w,80),ended?title+"\nT zum Neustart":"Klicken zum Starten\n5 Drohnen in 60 Sekunden",style);
+            GUI.Label(new Rect(0,h/2-40,w,80),ended?title+"\nT zum Neustart":"Klick zum Start   /   V für VEX\n5 Drohnen in 60 Sekunden",style);
             return;
         }
         GUI.Label(new Rect(w/2-20,h/2-20,40,40),elapsed<hit?"×":"+",style);
