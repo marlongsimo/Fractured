@@ -1,0 +1,57 @@
+name: Fractured UE · GitHub Mac
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/unreal-github-mac.yml', 'Unreal/Mac/github-mac.sh']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            Unreal
+            Media/Fractured-UE-0.1.0-Mac-Build.zip
+          sparse-checkout-cone-mode: false
+      - name: Measure host, compile rules, check assets and test disk images
+        run: bash Unreal/Mac/github-mac.sh
+      - name: Check for UE 5.5 and attempt game build
+        env:
+          UE55_MAC_ZIP_URL: ${{ secrets.UE55_MAC_ZIP_URL }}
+          UE55_MAC_ZIP_SHA256: ${{ secrets.UE55_MAC_ZIP_SHA256 }}
+        run: |
+          set -euo pipefail
+          export UE_ROOT="/Users/Shared/Epic Games/UE_5.5"
+          if [[ ! -f "$UE_ROOT/Engine/Build/Build.version" ]]; then
+            if [[ -z "$UE55_MAC_ZIP_URL" || -z "$UE55_MAC_ZIP_SHA256" ]]; then
+              echo "::error::UE 5.5 unavailable. No preinstalled engine or configured private Mac engine archive."
+              echo "Spiel-Build blockiert. Unreal Engine 5.5 fehlt." >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+            [[ "$UE55_MAC_ZIP_URL" == https://* && "$UE55_MAC_ZIP_SHA256" =~ ^[0-9a-fA-F]{64}$ ]]
+            export UE_ROOT="$RUNNER_TEMP/UE_5.5"
+            cd "$RUNNER_TEMP"
+            curl --proto '=https' --proto-redir '=https' -fsL --retry 2 -o engine.zip "$UE55_MAC_ZIP_URL"
+            printf '%s  engine.zip\n' "$UE55_MAC_ZIP_SHA256" | shasum -a 256 -c -
+            ditto -x -k engine.zip "$UE_ROOT"
+            rm engine.zip
+            cd "$GITHUB_WORKSPACE"
+          fi
+          unset UE55_MAC_ZIP_URL UE55_MAC_ZIP_SHA256
+          bash Unreal/Mac/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Fractured-UE-0.1.0-arm64
+          path: |
+            Builds/UnrealMac/*.dmg
+            Builds/UnrealMac/*.sha256
+          if-no-files-found: error
+          retention-days: 1
