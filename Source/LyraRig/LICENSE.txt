@@ -1,0 +1,1 @@
+Originalentwurf für FRACTURED auf Basis der bestehenden Projektgeometrie von Vex und prozedural erzeugter Materialien. Bearbeitung und öffentliche Weitergabe der hier erstellten Rohdaten im Projekt sind vorgesehen. Rechte an bestehendem Projektmaterial bleiben unberührt. Keine zugekauften Modelle oder Texturbibliotheken.

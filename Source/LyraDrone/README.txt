@@ -1,0 +1,7 @@
+FRACTURED   /   LYRA   /   HEILUNGSDROHNE   /   09
+Unity 6 Built-in • Blender 4.3.2 • 1 Einheit = 1 m
+
+Lyra_Drone.fbx ist geöffnet (38 × 24 × 16 cm, B × T × H). Lyra_Drone_Folded.fbx ist eingeklappt (23,8 × 24 × 19,95 cm). Je 4.792 Dreiecke, sieben Meshes. Beide sind alternative Stellungen desselben Geräts. In der Blender-Datei entsprechen Frame 1 und 16 den beiden Stellungen. Die FBX-Dateien enthalten je eine statische Pose.
+Body ist der Rumpf. Wing_L und Wing_R schwenken gegenläufig um jeweils 76° an der seitlichen Aufnahme. Rotor_L und Rotor_R sitzen im Mittelpunkt der jeweiligen Ringöffnung und folgen dem Flügel. Lens und HealEmitter bleiben separat. BeamOrigin unter der Linse markiert den Strahlaustritt. Der Ursprung liegt im Rumpfzentrum. Der DroneSocket auf Lyra ist der Bezugspunkt für die schwebende Begleiterin. Für die ausgeklappten Flügel in Bewegung den Abstand zur Schulter dynamisch erhöhen. Flug, Rotation, Heilstrahl und Zielauswahl gehören in Unity.
+Den Ordner Assets ins Projekt übernehmen. Tools > Fractured > Create Lyra Drone legt Material und zwei Prefabs an. 1024², BaseColor und Emission sRGB, Normal als Normal Map, MetalSmooth linear (R Metall, A Glätte). Unity-Editor nicht getestet.
+Range10m zeigt Lyra links neben dem vorhandenen Relay aus 10 m mit 90° horizontalem Sichtfeld. Detail zeigt denselben Abstand mit engerem Bildwinkel. Die beiden Modelle unterscheiden sich in Farbe, Größe und Umriss. Das ist ein Sichttest, kein Spieltest. Relay ist nur eine Größenreferenz.

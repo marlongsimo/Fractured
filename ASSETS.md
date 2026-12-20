@@ -38,7 +38,7 @@ mono /tmp/check95.exe
 
 Die Schriften Barlow SemiBold und Barlow Condensed Bold stammen aus dem Google-Fonts-Repository (SIL Open Font License, Source/Hud/OFL.txt). Source/Hud/RenderWeapons.py erzeugt die transparenten Kartenbilder aus den drei FBX-Modellen in Blender. Source/Hud/Icons.sh erzeugt die Symbole mit Inkscape. Alle Laufzeitdateien liegen unter Assets/Resources/Hud.
 
-Source/Hud/CheckHud.cs prüft die Layoutgrenzen und exportiert HTML mit Beispieldaten. Der Test verwendet die Profile aus Source/CheckWeapons.py mit CheckHud.Run als Einstieg. Die HTML-Vorschau benötigt die HUD-Dateien, NeoHarbor.png und ein First-Person-Rendering als Harbor96.png im gleichen Verzeichnis. Die Fragmente #shop, #game und #plant zeigen die drei Ansichten.
+Source/Hud/CheckHud.cs prüft die Layoutgrenzen und exportiert HTML mit Beispieldaten. Der Test verwendet die Profile aus Source/CheckWeapons.py mit CheckHud.Run als Einstieg. Die HTML-Vorschau benötigt die HUD-Dateien, NeoHarbor.png und ein First-Person-Rendering als Lyra-Grip.png im gleichen Verzeichnis. Die Fragmente #shop, #game und #plant zeigen die drei Ansichten.
 
 ## 0.9.7 · VEX FP, Site Plate und Site Sign
 
@@ -55,4 +55,17 @@ Für die drei Blender-Prüfbilder aus dem Projektordner mit Blender 4.3 ausführ
 ```sh
 blender -b Source/NeoHarbor/NeoHarbor.blend -P Source/Preview097/Rift.py
 blender -b Source/NeoHarbor/NeoHarbor.blend -P Source/Preview097/Panel.py
+```
+
+## 0.9.8 · Lyra
+
+Assets/Resources/LyraRig enthält den Körper in drei Detailstufen, beide FP-Modelle, den 2K-Atlas und die Teammaske. Die Vorschau verwendet die Mint-Variante des Materials. Die Maske steht für spätere Teamfarben bereit. Die 36 FP-Knochen und die Clipgrenzen stimmen mit VEX überein. Das Spiel verwendet Lyras eigene Bewegungsdatei mit dem gemeinsamen Zeitablauf. Die V-Vorschau zeigt das Körpermodell mit Schild und Drohne in der Ausgangspose. Laufanimationen für eine Third-Person-Spielfigur sind nicht enthalten.
+
+Assets/Resources/LyraDrone enthält die offene und geschlossene Variante. Das Spiel schwenkt die Flügel am offenen Modell um 76 Grad und führt den Heilstrahl vom BeamOrigin aus. Das Gerät ist ein Begleiter ohne eigene Trefferpunkte. Die Wahl des Heilziels basiert auf der Sichtlinie des Spielers. Bei Hindernissen kann der visuelle Strahl ausgeblendet werden. Beim nächsten Unity-Test den Humanoid-Avatar, die LOD-Wechsel, die Schulterposition, den Heilstrahl in Deckung und das Nachladen aller Waffen prüfen.
+
+Source/LyraRig und Source/LyraDrone enthalten Blender-Quellen, Lizenzen, zusätzliche Texturen und die ursprünglichen Editor-Helfer. Für Play genügt der automatische Import. Die Blender-Prüfbilder verwenden die Aktion Grip_Rift und die Ego-Zeitleiste. Sie zeigen keine laufende Unity-Szene. Die HUD-Ansichten verwenden Beispieldaten.
+
+```sh
+blender -b Source/NeoHarbor/NeoHarbor.blend -P Source/Preview098/Lyra.py
+blender -b Source/NeoHarbor/NeoHarbor.blend -P Source/Preview098/Arms.py
 ```

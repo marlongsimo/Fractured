@@ -5,7 +5,7 @@ using UnityEngine;
 // animated empties that sit beside the skeleton. No independent animator clock.
 public sealed class VexArms
 {
-    const string Path="Vex_FP/Models/Vex_FP_Arms_Motion";
+    public void Show(bool value)=>axes.gameObject.SetActive(value);
     readonly GameObject model;
     readonly AnimationClip take;
     readonly Transform socket,target,axes,right,left,index,grip,hand;
@@ -15,20 +15,21 @@ public sealed class VexArms
     readonly Vector3[] magHome=new Vector3[3];
     // Grip, aim start/end and reload start/end from Source/Vex_FP/Clips.csv.
     static readonly int[,] frames={{15,20,26,27,75},{76,81,87,88,142},{143,148,155,156,216}};
-    public static VexArms Load(Transform view)
+    public static VexArms Load(Transform view,bool lyra=false)
     {
-        var clip=Resources.LoadAll<AnimationClip>(Path).FirstOrDefault(c=>!c.name.StartsWith("__preview__") && c.length>=7.19f);
-        if(clip) return new VexArms(view,clip);
-        Debug.LogWarning("Vex FP timeline missing. Using static grips.");
+        string path=lyra?"LyraRig/Models/Lyra_FP_Arms_Motion":"Vex_FP/Models/Vex_FP_Arms_Motion";
+        var clip=Resources.LoadAll<AnimationClip>(path).FirstOrDefault(c=>!c.name.StartsWith("__preview__") && c.length>=7.19f);
+        if(clip) return new VexArms(view,clip,path,lyra);
+        Debug.LogWarning("Missing arm animation: "+path);
         return null;
     }
 
-    VexArms(Transform view,AnimationClip clip)
+    VexArms(Transform view,AnimationClip clip,string path,bool lyra)
     {
         take=clip;
-        axes=new GameObject("VEX motion axes").transform;
+        axes=new GameObject(lyra?"Lyra motion axes":"VEX motion axes").transform;
         axes.SetParent(view,false);
-        model=Object.Instantiate(Resources.Load<GameObject>(Path),axes,false);
+        model=Object.Instantiate(Resources.Load<GameObject>(path),axes,false);
         var animator=model.GetComponent<Animator>();
         if(animator) { animator.applyRootMotion=false; animator.enabled=false; }
         var bones=model.GetComponentsInChildren<Transform>(true);
@@ -37,7 +38,7 @@ public sealed class VexArms
         right=Find("RightLowerArm");left=Find("LeftLowerArm");grip=Find("LeftHand");hand=Find("RightHand");
         finger=new[]{Find("RightIndexProximal"),Find("RightIndexIntermediate"),Find("RightIndexDistal")};
         index=finger[2];
-        var mat=AtlasMaterial.Create("Vex_FP/Textures/Vex_FP_Arms",1.08f);
+        var mat=lyra?AtlasMaterial.Create("LyraRig/Textures/Lyra",1.55f):AtlasMaterial.Create("Vex_FP/Textures/Vex_FP_Arms",1.08f);
         foreach(var part in bones) part.gameObject.layer=30;
         foreach(var r in model.GetComponentsInChildren<Renderer>(true)) {
             r.sharedMaterial=mat;

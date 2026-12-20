@@ -65,9 +65,10 @@ public partial class Range2080
         if(hud==null) hud=new CombatHud();
         var u=hud;
         u.Begin();
+        u.Lyra=lyra;
         float x=u.W/2,y=u.H/2;
         if(weapon.vex.Showing) {
-            u.Brand("VEX    /    DUELLANT");
+            u.Brand(lyra?"LYRA    /    SUPPORT":"VEX    /    DUELLANT");
             u.Objective("A / D   DREHEN       V   ZURÜCK",-1,Mint);
             return;
         }
@@ -112,6 +113,8 @@ public partial class Range2080
                 return;
             }
         } else {
+            u.Box(u.W-251,25,221,42,Panel);
+            u.Txt(u.W-140,46,"H   Held wechseln",16,Mint,1);
             u.Brand(explore?"ERKUNDUNG":"TRAINING");
             u.Box(x-165,25,330,50,Panel);
             u.Title(x,49,explore?"F    /    CORE BREAK":$"RELAY   {squad.Score} / 5      {Mathf.Max(0,Mathf.CeilToInt(60-elapsed))} s",23,White,1);
@@ -125,6 +128,11 @@ public partial class Range2080
         int penalty=Mathf.RoundToInt(100*Penalty(elapsed));
         if(penalty>0 && elapsed>=dashEnd) stance+="     TEMPO -"+penalty+" %";
         u.Vitals(health,core?match.ShieldTier:0,core?match.units[0].shield:0,core && elapsed<breakUntil,elapsed<hurt,stance,noise,ready-elapsed,healAt-elapsed);
+        if(lyra && (!core || match.User!=0)) {
+            if(elapsed<feedbackUntil) u.HealHint(feedback);
+            else if(healCandidate>=0) u.HealHint("Q    "+(healCandidate==0?"Lyra":"Relay "+healCandidate)
+                +"    /    "+match.units[healCandidate].hp+" LP");
+        }
         u.Ammo(core?match.Gun:practiceGun,gun,elapsed);
         if(core && match.User==0) return;
         float gap=Mathf.Max(6,Mathf.Tan(cone*Mathf.Deg2Rad)*y/Mathf.Tan(eye.fieldOfView*.5f*Mathf.Deg2Rad));

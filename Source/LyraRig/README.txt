@@ -1,0 +1,18 @@
+FRACTURED   /   LYRA   /   RIG-ABNAHME
+Blender 4.3.2 • Unity 6 Built-in • 1 Einheit = 1 m
+Dieser Stand ersetzt die statischen Entwürfe. Der neue Ordner LyraRig kann neben der bisherigen Version Lyra liegen.
+
+Unity
+Assets ins Projekt übernehmen. Tools > Fractured > Create Lyra Rig erstellt das gemeinsame Standard-Material, ein Humanoid-Prefab mit LODGroup sowie einen separaten Generic-Controller und ein Prefab für die Ego-Arme. Unter Rig > Configure Zuordnung von Schultern, Fingern und Daumen prüfen, bei Bedarf Pose > Enforce T-Pose. Root Motion aus. Der Editor-Code wurde nicht in Unity ausgeführt. Avatar-Validierung, LOD-Wechsel, Fingerkontakte und Übergänge im Spiel stehen aus.
+Die drei Körper-FBX nutzen dieselbe Hierarchie mit 52 Knochen. Lyra.fbx 37.608 Dreiecke und 1,730 m. Lyra_LOD1.fbx 20.674, Lyra_LOD2.fbx 9.390 Dreiecke. Der Helfer setzt die Schaltschwellen bei 42 %, 18 % und 0,8 % relativer Bildschirmhöhe. Die vereinfachten Meshes sind für größere Entfernungen vorgesehen.
+Body, Hair, Jacket, Injector_L/R und Battery_L/R bleiben getrennt. Batterien am Hips-Knochen, Injektoren am LowerArm. Tip_L/R folgen den Unterarmen. ShieldSocket und DroneSocket folgen UpperChest. Die Schild- und Drohnenmodelle bleiben separat. In Lyra.blend stehen die Prüfposen als Aktionen A_Pose, T_Pose und Grip_Rift im Action Editor zur Verfügung. Beim Wechsel Frame 1 verwenden. Rift im Prüfbild liegt bei (-0.066, -0.313, 1.215) m und ist um 180° um Blender-Z gedreht. Körperbewegungen folgen nach Rigfreigabe gemäß Produktionsplan.
+
+Ego-Arme
+Lyra_FP_Arms.fbx ist die offene Ausgangsstellung, Lyra_FP_Arms_Motion.fbx enthält alle 12 Abschnitte aus Clips.csv, jeweils 36 Knochen und 15.472 Dreiecke. 30 fps. In der Blender-Datei die Zeitleiste mit Markern verwenden. Einzelaktionen beginnen bei 0. Bei Einzelwahl die beiden Ankeraktionen mit Präfix WeaponSocket_ und MagazineTarget_ ebenfalls umschalten.
+Prefab direkt unter eine Viewmodel-Kamera, lokale Position und Rotation null, Skalierung eins. +Z vorwärts und +Y oben. Kamera 16:9 mit vertikal 45,7° und Near Clip 0,01 m. Geprüft in Blender für Frames 15 bis 216. Bei größerem Sichtfeld können Armabschlüsse sichtbar werden. Die neutralen Hände dienen der Modellansicht.
+Der Controller startet in Grip_Rift. Open, Fist und MagazineGrip sind die übrigen Basisposen. Je Waffe Grip_, Aim_ und Reload_ gefolgt von Spark, Rift oder Vesper72. Aim hält die Endhaltung. Zurück in Grip überblenden. Übergänge, Waffenlogik und Munition steuert der Spielcode. Die Dauer von Aim / Reload in Sekunden ist 0,20 / 1,60 für Spark, 0,20 / 1,80 für Rift und 0,233 / 2,00 für Vesper72.
+WeaponSocket führt die Waffe. MagazineTarget führt das separate Magazin während ungefähr 20–81 % der Nachladezeit mit Montageversatz. Spark und Rift mit Grip_R am WeaponSocket ausrichten. Vesper72 im Blender-Raum lokal um Z +90° drehen und (0, 0.116, 0.073) m versetzen. Grips.csv liefert die aus Vex abgeleiteten Referenzpositionen. Die Waffen sind ausschließlich in den Prüfbildern enthalten. Bei schnellen Bewegungen und geänderten Offsets sind lokale Überschneidungen möglich.
+
+Material und Prüfung
+Gemeinsamer 2048²-Atlas mit UV-Wiederverwendung. BaseColor und Emission sRGB. Normal als Normal Map. MetalSmooth linear (Metall in R, Glätte in A), Metallic und Roughness zusätzlich separat. TeamMask linear. Weiß markiert die wechselbaren Flächen, ein eigener Shader kann dort die Teamfarbe einsetzen. Das Standard-Material zeigt Mint.
+FBX in Blender reimportiert. Knochen, Maße, Skinning, UV-Layer, geschlossene Kanten und Waffenanker stichprobenweise geprüft. Die Pose- und Waffenbilder sind Blender-Renderings.

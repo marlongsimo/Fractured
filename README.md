@@ -1,6 +1,6 @@
-# Fractured 0.9.7 · Core Break
+# Fractured 0.9.8 · Core Break
 
-Lokaler 3v3-Hero-Shooter auf Neo Harbor für Unity 6. VEX spielt mit zwei türkisfarbenen Relay-Bots gegen drei rote Drohnen. Wer zuerst sieben Runden gewinnt, gewinnt das Match. Nach sechs Runden tauschen beide Seiten die Rollen.
+Lokaler 3v3-Hero-Shooter auf Neo Harbor für Unity 6. VEX oder Lyra spielt mit zwei türkisfarbenen Relay-Bots gegen drei rote Drohnen. Wer zuerst sieben Runden gewinnt, gewinnt das Match. Nach sechs Runden tauschen beide Seiten die Rollen.
 
 [Steuerung und Start](START.txt) · [Vorschau mit Ton](Media/CoreBreak-0.9.mp4) · [Waffenwerte und Tests](WAFFEN.md) · [Assets](ASSETS.md)
 
@@ -8,7 +8,9 @@ Lokaler 3v3-Hero-Shooter auf Neo Harbor für Unity 6. VEX spielt mit zwei türki
 
 Blender-Prüfansichten für die Handposen ohne HUD und neue Schilder. Die Bedienfeldansicht verwendet den statischen Kern.
 
-![Kaufmenü](Media/Hud-shop.png)
+![Lyra mit Heilungsdrohne](Media/Lyra.png)
+
+[Heldenwahl](Media/Lyra-Hud-shop.png) · [Heilziel im HUD](Media/Lyra-Hud-game.png) · [Lyra lädt nach](Media/Lyra-Reload.png)
 
 [HUD im Gefecht](Media/Hud-game.png) · [Kern platzieren](Media/Hud-plant.png)
 
@@ -18,6 +20,7 @@ Die UI-Vorschauen zeigen den gemeinsamen Layoutcode mit Beispieldaten über Blen
 
 Den entpackten Projektordner in Unity Hub hinzufügen, eine leere 3D-Szene im Built-in Renderer öffnen und Play drücken. Im Game-Fenster klicken. Die Umgebung entsteht zur Laufzeit. Für die Eingabe unter Player Settings **Input Manager (Old)** oder **Both** verwenden.
 
+- Im Kaufmenü VEX oder Lyra anklicken oder mit H wechseln. V öffnet die drehbare Vorschau. Q heilt bei Lyra vorrangig einen sichtbaren verletzten Verbündeten im Umkreis von 12 m. Sind beide unverletzt, außer Sicht oder zu weit entfernt, heilt sie sich bei Bedarf selbst.
 - Waffe, Schild und Teamziel lassen sich direkt anklicken. Bereit startet die Runde. Esc pausiert und setzt fort.
 - In der Kaufphase mit 1, 2 oder 3 die Waffe auswählen, mit 4, 5 oder 6 ohne, mit leichtem oder mit schwerem Schild spielen, als Angreifer mit A oder B das Teamziel festlegen und mit Enter starten.
 - Mit B im Gefecht zwischen Automatik und Dreiersalve der Vesper72 wechseln. R füllt das Magazin aus der begrenzten Reserve auf.
@@ -26,7 +29,7 @@ Den entpackten Projektordner in Unity Hub hinzufügen, eine leere 3D-Szene im Bu
 
 ## Entwicklung
 
-[Teamablauf und Zuständigkeiten](AGENTS.md) · Mit Python 3 und Mono prüft `bash Source/check.sh` die Gegner-KI, Core Break, Schilde, Core-Animationstiming, Waffen und das HUD-Layout. [Befunde des ersten Teamlaufs](Source/Teamcheck-0.9.6.md)
+[Teamablauf und Zuständigkeiten](AGENTS.md) · Mit Python 3 und Mono prüft `bash Source/check.sh` die Gegner-KI, Core Break, Lyras Heilung, Schilde, Core-Animationstiming, Waffen und das HUD-Layout. [Befunde des ersten Teamlaufs](Source/Teamcheck-0.9.6.md)
 
 Spark hat ein eigenes Modell mit beweglichem Magazin und Schlitten. Rift hat ein eigenes Modell mit beweglichem Verschluss und Magazin. Das Core Device folgt dem Fortschritt beim Platzieren und Entschärfen. Relay-Bots bewegen sich auf einem ebenen Raster. Ein Spieltest im Unity-Editor steht aus.
 

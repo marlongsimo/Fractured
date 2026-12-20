@@ -73,6 +73,7 @@ public partial class Range2080 : MonoBehaviour
         health=200;
         slow.Clear();
         squad.Reset(!core && !explore);
+        ResetDrone();
         RoundSpawn();
         Pointer(Buying);
     }
@@ -172,6 +173,10 @@ public partial class Range2080 : MonoBehaviour
             return;
         }
         if(paused) return;
+        if(!core && Input.GetKeyDown(KeyCode.H)) {
+            ChooseHero(!lyra);
+            return;
+        }
         if(core && Input.GetKeyDown(KeyCode.T) && match.State==CoreBreak.Phase.Complete) {
             NewMatch();return;
         }
@@ -192,10 +197,7 @@ public partial class Range2080 : MonoBehaviour
         }
         float dt=Time.deltaTime, t=elapsed+=dt;
         if(core) { UpdateCore(dt);return; }
-        if(Input.GetKeyDown(KeyCode.Q) && t>=healAt && health<200) {
-            health=Mathf.Min(200,health+65);
-            healAt=t+10;
-        }
+        Heal();
         Move(t,dt);
         Physics.SyncTransforms();
         if(!explore) {
@@ -279,7 +281,9 @@ public partial class Range2080 : MonoBehaviour
 
     void LateUpdate()
     {
-        if(weapon.vex.Showing || (core && !match.Alive(0))) return;
+        if(weapon.vex.Showing) return;
+        FlyDrone();
+        if(core && !match.Alive(0)) return;
         bool usingCore=core && match.User==0;
         bool defuse=usingCore && match.State==CoreBreak.Phase.Armed;
         float progress=usingCore?match.Progress/(defuse?CoreBreak.Defuse:CoreBreak.Plant):0;

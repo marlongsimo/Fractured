@@ -1,4 +1,4 @@
-FRACTURED  /  Erde 2080  /  Core Break 0.9.7
+FRACTURED  /  Erde 2080  /  Core Break 0.9.8
 In Unity Hub den entpackten Ordner Fractured als lokales Projekt hinzufügen.
 Eine aktuelle Unity 6 LTS für Apple Silicon verwenden. Projektversion bei Bedarf aktualisieren.
 Im Editor die leere Standardszene behalten und Play drücken. Der Platz entsteht erst im Spiel.
@@ -10,7 +10,7 @@ Spark feuert einmal pro Klick, Rift bei gedrückter Maustaste. B schaltet die Ve
 Im Training und in der Erkundung starten 1, 2 und 3 den Modus mit der gewählten Waffe neu. Alle Werte stehen in WAFFEN.md.
 
 CORE BREAK · Standardmodus
-Du spielst VEX mit zwei türkisfarbenen Bots gegen drei rote Gegner. Pro Runde hat jede Figur ein Leben. Teamfarben bleiben beim Seitenwechsel erhalten.
+Du spielst VEX oder Lyra mit zwei türkisfarbenen Bots gegen drei rote Gegner. Pro Runde hat jede Figur ein Leben. Teamfarben bleiben beim Seitenwechsel erhalten.
 15 s Kaufzeit. Waffe, Schild und Teamziel anklicken und mit Bereit starten. Alternativ die Tastatur verwenden. 1 = Spark (Pistole, gratis), 2 = Rift (MP, 900 CR), 3 = Vesper 72 (Sturmgewehr, 1500 CR). Alle drei Waffen verwenden eigene Modelle. Die Auswahl ist bis zum Rundenstart änderbar. Mit Enter starten oder warten.
 4 = ohne Schild, 5 = leicht (25 Punkte, 300 CR), 6 = schwer (50 Punkte, 700 CR). Bei zu wenig Guthaben zuerst die Waffe oder den Schild abwählen. Die Summe wird zum Rundenstart abgezogen.
 V und A/D zeigen VEX von hinten mit der aktuellen Ausrüstung. Schildpunkte verfallen am Rundenende. Q heilt nur Lebenspunkte. Restschaden geht durch. Solange vor einem Treffer Schildpunkte übrig sind, wird die Stärke der Verlangsamung halbiert. Das gilt auch beim Bruch.
@@ -31,7 +31,7 @@ T startet jederzeit neu. Esc pausiert. Esc oder ein Klick auf Weiterspielen setz
 Lokaler Prototyp mit Vesper72, Relay und Neo Harbor. Noch kein Test im Unity-Editor.
 Rechte Maustaste halten zum Anvisieren. R nach einem Schuss zeigt den Magazinwechsel. Die Datei in Source ist eine Reserve und wird nicht zusätzlich importiert.
 Relay erscheint automatisch beim Start. Tools > Fractured > Create Relay ist nur für ein separates Prefab gedacht. Die Originalanleitung in Source bezieht sich auf die Einzellieferung.
-V öffnet und schließt die VEX-Vorschau. A/D dreht den Helden. Der Rundenzeitgeber pausiert. Die neuen FP-Arme verwenden eigene Griff-, Ziel- und Nachladeposen je Waffe. Tools > Fractured > Create Vex ist optional für ein separates Humanoid-Prefab.
+V öffnet und schließt die Heldenvorschau. A/D dreht den Helden. Der Rundenzeitgeber pausiert. Die neuen FP-Arme verwenden eigene Griff-, Ziel- und Nachladeposen je Waffe. Tools > Fractured > Create Vex ist optional für ein separates Humanoid-Prefab.
 Neo Harbor wird beim Start automatisch aufgebaut. F wechselt den Modus in der oben genannten Reihenfolge. T startet den aktuellen Modus neu.
 Die Originalszene für Blender liegt unter Source/NeoHarbor. Die dortige README beschreibt das ursprüngliche Einzelpaket. Das optionale Menü Tools > Fractured > Create NeoHarbor erzeugt zusätzliche Prefabs, die für Play nicht benötigt werden.
 
@@ -79,3 +79,8 @@ In Core Break im Zielring G halten. Beim frühen Loslassen klappt der Kern wiede
 0.9.7 · VEX First Person und Zielpunkte
 In der Kaufphase 2 und Enter drücken. Mit der rechten Maustaste ins Visier wechseln. Kurz feuern und mit R nachladen. Das Magazin folgt der Stützhand. Im Training mit 1, 2 und 3 alle Waffen vergleichen. Die Ziel- und Ladezeiten richten sich weiterhin nach dem jeweiligen Waffenprofil.
 Den A/B-Wegweisern folgen, im Leuchtring stehen bleiben und G halten. VEX duckt sich und bedient das Core Device. Die Maus bleibt mit verringerter Empfindlichkeit aktiv. Das Startsignal ist für Bots hörbar. Loslassen oder Fortbewegen bricht ab. Die Waffe ist nach 0,35 s wieder einsatzbereit. Die Bodenplatte des aktiven Kerns pulsiert.
+
+0.9.8 · Lyra und ihre Heilungsdrohne
+In der Kaufphase VEX oder LYRA anklicken oder H drücken. Die Wahl bleibt für die nächste Runde erhalten. Ein laufendes Gefecht in Core Break sperrt die Heldenwahl. In Training und Erkundung startet H den Modus mit dem anderen Helden neu. V zeigt die gewählte Figur, A und D drehen sie.
+Lyra behält vorerst den Dash auf E. Für Q zeigt das HUD den verwundeten Verbündeten mit den wenigsten LP in Sichtweite bis 12 m an. Bei Gleichstand zählt die kürzere Distanz. Ohne geeignetes Teamziel ist Selbstheilung möglich. Q heilt sofort bis zu 65 LP, maximal auf 200. Schilde bleiben unverändert. Ohne Heilziel wird keine Abklingzeit verbraucht. Nach erfolgreicher Heilung ist Q für 10 s gesperrt. Im Training ist nur Selbstheilung möglich.
+Beim Platzieren und Entschärfen klappt die Drohne ihre Flügel ein. Bei der Bedienung des Kerns und während der anschließenden Waffenaufnahme ist die Heilung gesperrt.

@@ -3,7 +3,17 @@ using UnityEngine;
 public sealed class VexView : MonoBehaviour
 {
     Material suit;
-    Transform support, hero, hand;
+    Transform support, hero, hand, fallbackGrips;
+    bool lyra;
+    readonly Transform[] previews=new Transform[2];
+    readonly ShieldCells[] shields=new ShieldCells[2];
+    LyraDroneView companion;
+    Transform dock;
+    public void SelectHero(bool supportHero)
+    {
+        lyra=supportHero;
+        if(fallbackGrips) fallbackGrips.gameObject.SetActive(!lyra);
+    }
     Vector3 handHome;
     Vector3 home;
     Camera portrait;
@@ -26,6 +36,7 @@ public sealed class VexView : MonoBehaviour
 
         if(!fallback) return;
         var grips=Instantiate(Resources.Load<GameObject>("Vex/Grips"),rig,false).transform;
+        fallbackGrips=grips;
         var front=grips.Find("FrontRef");
         var right=grips.Find("RightRef");
         grips.rotation=Quaternion.FromToRotation(front.position-grips.position,rig.forward)*grips.rotation;
@@ -81,38 +92,85 @@ public sealed class VexView : MonoBehaviour
         cells.gameObject.SetActive(tier>0);
         cells.SetPoints(points);
     }
+    void BuildPreview(int slot)
+    {
+        var root=new GameObject(lyra?"Lyra":"VEX").transform;
+        root.position=new Vector3(0,100,0);
+        previews[slot]=root;
+        var material=lyra?AtlasMaterial.Create("LyraRig/Textures/Lyra",1.55f):suit;
+        var levels=new LOD[lyra?3:1];
+        float[] cutoffs={.42f,.18f,.008f};
+        for(int i=0;i<levels.Length;i++) {
+            var path=lyra?"LyraRig/Models/Lyra"+(i==0?"":"_LOD"+i):"Vex/Vex";
+            var model=Instantiate(Resources.Load<GameObject>(path),root,false).transform;
+            var animator=model.GetComponent<Animator>();
+            if(animator) { animator.applyRootMotion=false; animator.enabled=false; }
+            var parts=model.GetComponentsInChildren<Transform>(true);
+            Transform Find(string name)=>System.Array.Find(parts,t=>t.name==name);
+            var foot=Find("LeftFoot");
+            var toes=Find("LeftToes");
+            var socket=Find("ShieldSocket");
+            Vector3 back=socket?socket.position-model.position:foot && toes?foot.position-toes.position:Vector3.forward;
+            model.rotation=Quaternion.FromToRotation(Vector3.ProjectOnPlane(back,Vector3.up),Vector3.forward)*model.rotation;
+            var meshes=model.GetComponentsInChildren<Renderer>(true);
+            foreach(var r in meshes) {
+                r.gameObject.layer=29;
+                r.sharedMaterial=material;
+                r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            levels[i]=new LOD(cutoffs[i],meshes);
+            if(i!=0) continue;
+            var chest=Find("UpperChest");
+            shields[slot]=ShieldMount.Attach(socket?socket:chest?chest:model,
+                socket?socket.position:root.position+new Vector3(0,1.389f,.184588f),Vector3.forward,29);
+            if(lyra) dock=Find("DroneSocket");
+        }
+        if(lyra) {
+            var group=root.gameObject.AddComponent<LODGroup>();
+            group.SetLODs(levels);
+            group.RecalculateBounds();
+            companion=new LyraDroneView(root,29);
+        }
+    }
+
     public void Toggle()
     {
-        if(!portrait) {
-            hero=Instantiate(Resources.Load<GameObject>("Vex/Vex")).transform;
-            hero.position=new Vector3(0,100,0);
-            Apply(hero,29);
-            Transform foot=null,toes=null;
-            foreach(var bone in hero.GetComponentsInChildren<Transform>()) {
-                if(bone.name=="LeftFoot") foot=bone;
-                if(bone.name=="LeftToes") toes=bone;
-            }
-            if(foot && toes)
-                hero.rotation=Quaternion.FromToRotation(Vector3.ProjectOnPlane(toes.position-foot.position,Vector3.up),Vector3.back)*hero.rotation;
-            Transform chest=hero;
-            foreach(var bone in hero.GetComponentsInChildren<Transform>())
-                if(bone.name=="UpperChest") chest=bone;
-            cells=ShieldMount.Attach(chest,hero.position+new Vector3(0,1.389f,.184588f),Vector3.forward,29);
-            portrait=new GameObject("VEX Preview").AddComponent<Camera>();
+        if(Showing) {
             portrait.enabled=false;
-            portrait.transform.position=hero.position+new Vector3(0,.93f,-3.1f);
+            hero.gameObject.SetActive(false);
+            return;
+        }
+        int slot=lyra?1:0;
+        if(!previews[slot]) BuildPreview(slot);
+        hero=previews[slot];
+        cells=shields[slot];
+        hero.gameObject.SetActive(true);
+        if(!portrait) {
+            portrait=new GameObject("Hero Preview").AddComponent<Camera>();
             portrait.fieldOfView=42;
             portrait.cullingMask=1<<29;
             portrait.clearFlags=CameraClearFlags.SolidColor;
             portrait.backgroundColor=new Color(.07f,.13f,.19f);
             portrait.depth=100;
         }
-        portrait.enabled=!portrait.enabled;
-        hero.gameObject.SetActive(portrait.enabled);
+        portrait.transform.position=hero.position+new Vector3(0,lyra?.87f:.93f,-3.1f);
+        portrait.enabled=true;
+        UpdateCompanion();
+    }
+
+    void UpdateCompanion()
+    {
+        if(!lyra) return;
+        var point=dock?dock.position:hero.TransformPoint(.357f,1.52f,.069f);
+        float side=Mathf.Sign(hero.InverseTransformPoint(point).x);
+        point+=hero.right*(.16f*side)+Vector3.up*(.08f+.024f*Mathf.Sin(Time.time*3));
+        companion.Show(true);
+        companion.Pose(point,hero.rotation*Quaternion.Euler(0,180,0),Time.time,false,null);
     }
 
     public void RotateHero()
     {
         hero.Rotate(Vector3.up,Input.GetAxisRaw("Horizontal")*100*Time.deltaTime,Space.World);
+        UpdateCompanion();
     }
 }

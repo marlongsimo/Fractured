@@ -8,7 +8,7 @@ for tool in mono mcs python3; do
 done
 out=$(mktemp -d "${TMPDIR:-/tmp}/fractured.XXXXXXXX")
 trap 'rm -rf "$out"' EXIT
-base=(Assets/HarborBrain.cs Assets/HitSlow.cs Assets/CoreBreak.cs)
+base=(Assets/LyraHeal.cs Assets/HarborBrain.cs Assets/HitSlow.cs Assets/CoreBreak.cs)
 weapons=(Assets/WeaponProfile.cs Assets/WeaponState.cs)
 
 run_check() {
@@ -32,10 +32,11 @@ for version in 8 9; do
     diff -u "$reference" "$out/Trace$version.txt"
 done
 run_check CoreEdges Source/CheckCoreEdges.cs
+run_check Lyra Source/CheckLyra.cs
 run_check Shield Source/CheckShield.cs
 run_check CoreTimeline Assets/CoreTimeline.cs Source/CheckCoreTimeline.cs
 python3 Source/CheckWeapons.py >"$out/Weapons.cs"
 run_check Weapons "${weapons[@]}" Source/CheckWeapons.cs "$out/Weapons.cs"
 python3 Source/CheckWeapons.py --hud >"$out/Hud.cs"
 run_check Hud "${weapons[@]}" Assets/HudLayout.cs Source/Hud/CheckHud.cs "$out/Hud.cs"
-echo "Alle sieben Prüfgruppen bestanden."
+echo "Alle acht Prüfgruppen bestanden."

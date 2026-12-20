@@ -8,7 +8,17 @@ public class VesperView : MonoBehaviour
     Vector3 magHome, boltHome;
     float lastFire;
     Transform flash,view;
-    VexArms arms;
+    VexArms arms,vexArms,lyraArms;
+    public bool SelectHero(bool lyra)
+    {
+        if(lyra && lyraArms==null) lyraArms=VexArms.Load(view,true);
+        if(lyra && lyraArms==null) return false;
+        arms=lyra?lyraArms:vexArms;
+        vexArms?.Show(!lyra);
+        lyraArms?.Show(lyra);
+        vex.SelectHero(lyra);
+        return true;
+    }
     GameObject rifle;
     CompactWeaponView spark,rift,compact;
     bool pistol;
@@ -73,7 +83,7 @@ public class VesperView : MonoBehaviour
             flare.transform.localRotation=Quaternion.Euler(0,0,45*i);
         }
         vex=gameObject.AddComponent<VexView>();
-        arms=VexArms.Load(view);
+        arms=vexArms=VexArms.Load(view);
         vex.Setup(rig,arms==null);
         ResetPose();
     }
