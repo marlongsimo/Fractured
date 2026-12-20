@@ -36,7 +36,7 @@ Die UI-Vorschauen zeigen den gemeinsamen Layoutcode mit Beispieldaten über Blen
 
 Den entpackten Projektordner in Unity Hub hinzufügen, eine leere 3D-Szene im Built-in Renderer öffnen und Play drücken. Im Game-Fenster klicken. Die Umgebung entsteht zur Laufzeit. Für die Eingabe unter Player Settings **Input Manager (Old)** oder **Both** verwenden.
 
-- Im Kaufmenü VEX, Lyra oder Pulse anklicken oder mit H wechseln. V öffnet die drehbare Vorschau. Q heilt bei Lyra vorrangig einen sichtbaren verletzten Verbündeten im Umkreis von 12 m. Sind beide unverletzt, außer Sicht oder zu weit entfernt, heilt sie sich bei Bedarf selbst.
+- Im Kaufmenü VEX, Lyra oder Pulse anklicken oder mit H wechseln. V öffnet die [drehbare Vorschau mit 13 Ganzkörperanimationen je Held](Source/BodyMotion/README.md). Im Editor vorher Tools → Fractured → Build Body Motion ausführen. Q heilt bei Lyra vorrangig einen sichtbaren verletzten Verbündeten im Umkreis von 12 m. Sind beide unverletzt, außer Sicht oder zu weit entfernt, heilt sie sich bei Bedarf selbst.
 - Waffe, Schild und Teamziel lassen sich direkt anklicken. Bereit startet die Runde. Esc pausiert und setzt fort.
 - In der Kaufphase mit 1, 2 oder 3 die Waffe auswählen, mit 4, 5 oder 6 ohne, mit leichtem oder mit schwerem Schild spielen, als Angreifer mit A oder B das Teamziel festlegen und mit Enter starten.
 - Mit B im Gefecht zwischen Automatik und Dreiersalve der Vesper72 wechseln. R füllt das Magazin aus der begrenzten Reserve auf.

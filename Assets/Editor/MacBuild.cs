@@ -47,6 +47,7 @@ public static class MacBuild
         PlayerSettings.SetIcons(NamedBuildTarget.Unknown,new[]{icon},IconKind.Any);
         int slots=PlayerSettings.GetIconSizes(standalone,IconKind.Any).Length;
         if(slots>0) PlayerSettings.SetIcons(standalone,Enumerable.Repeat(icon,slots).ToArray(),IconKind.Any);
+        FracturedMotionSetup.Build();
         EnsureStartup();
         IncludeRuntimeShaders();
         AssetDatabase.SaveAssets();

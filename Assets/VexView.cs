@@ -10,6 +10,9 @@ public sealed class VexView : MonoBehaviour
     readonly ShieldCells[] shields=new ShieldCells[3];
     LyraDroneView companion;
     Transform dock;
+    readonly BodyMotion[] motions=new BodyMotion[3];
+    BodyMotion CurrentMotion=>motions[(int)selected];
+    public string PoseName=>CurrentMotion?.Label ?? "Standbild";
     public void SelectHero(HeroId heroId)
     {
         selected=heroId;
@@ -101,12 +104,14 @@ public sealed class VexView : MonoBehaviour
         bool lod=selected!=HeroId.Vex;
         var material=lod?AtlasMaterial.Create($"{selected}Rig/Textures/{selected}",1.55f):suit;
         var levels=new LOD[lod?3:1];
+        var motion=new BodyMotion(selected);
+        motions[slot]=motion;
         float[] cutoffs={.42f,.18f,.008f};
         for(int i=0;i<levels.Length;i++) {
             var path=lod?$"{selected}Rig/Models/{selected}"+(i==0?"":"_LOD"+i):"Vex/Vex";
             var model=Instantiate(Resources.Load<GameObject>(path),root,false).transform;
             var animator=model.GetComponent<Animator>();
-            if(animator) { animator.applyRootMotion=false; animator.enabled=false; }
+            motion.Bind(animator);
             var parts=model.GetComponentsInChildren<Transform>(true);
             Transform Find(string name)=>System.Array.Find(parts,t=>t.name==name);
             var foot=Find("LeftFoot");
@@ -147,6 +152,7 @@ public sealed class VexView : MonoBehaviour
         hero=previews[slot];
         cells=shields[slot];
         hero.gameObject.SetActive(true);
+        CurrentMotion.Play(0);
         if(!portrait) {
             portrait=new GameObject("Hero Preview").AddComponent<Camera>();
             portrait.fieldOfView=42;
@@ -172,6 +178,7 @@ public sealed class VexView : MonoBehaviour
 
     public void RotateHero()
     {
+        CurrentMotion.HandleKeys();
         hero.Rotate(Vector3.up,Input.GetAxisRaw("Horizontal")*100*Time.deltaTime,Space.World);
         UpdateCompanion();
     }

@@ -77,7 +77,9 @@ public partial class Range2080
             u.Txt(u.W-12,14,Mathf.RoundToInt(1/frameSeconds)+" FPS",14,Mint,2);
         if(weapon.vex.Showing) {
             u.Brand(pulse?"PULSE    /    AUFKLÄRUNG":lyra?"LYRA    /    SUPPORT":"VEX    /    DUELLANT");
-            u.Objective("A / D   DREHEN       V   ZURÜCK",-1,Mint);
+            u.Box(x-340,u.H-85,680,68,Panel);
+            u.Title(x,u.H-66,weapon.vex.PoseName,23,Mint,1);
+            u.Txt(x,u.H-37,"A / D   Drehen       Pfeiltasten links / rechts   Clip       Leertaste   Wiederholen       V   Zurück",16,White,1);
             return;
         }
         if(paused || ended) {
