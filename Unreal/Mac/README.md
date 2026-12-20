@@ -79,3 +79,17 @@ actionlint .github/workflows/unreal-mac.yml
 ```
 
 Die Simulation ersetzt Apple- und Epic-Befehle durch lokale Testfunktionen. Sie prüft Ablauf, Pfade mit Leerzeichen, fehlende Inhalte, Architektur, Smoke-Marker, Prüfsummen und Fehler bei der Notarisierung. Sie erzeugt keine spielbare App. Ein echter Mac-Lauf ist für Aussagen über Xcode, Unreal, Metal, Signatur und Startverhalten erforderlich.
+
+## Kostenloser GitHub-Mac für den öffentlichen Hauptzweig
+
+[Erster Probelauf](https://github.com/marlongsimo/Fractured/actions/runs/50628998672) auf `macos-15` mit Apple Silicon, drei virtuellen CPU-Kernen, 7 GiB RAM, 43 GiB freiem Speicher und Xcode 16.4. Der freie Platz kann je Lauf schwanken. Metal-Gerät und Shader-Compiler waren verfügbar. Die C++-Regeln, die Inhaltsprüfung und sechs simulierte Pipeline-Tests bestanden. Auch das Anlegen und Verifizieren eines kleinen Testabbilds gelang. Dieses Abbild enthält nur eine Textdatei und wird gelöscht.
+
+Der Versuch endete vor dem Kompilieren des Unreal-Projekts. Der Runner hatte keine installierte Engine am erwarteten Pfad und kein vollständiges Paar von Archiv-Zugangsdaten. Speicherbedarf, Laufzeit, Spielstart und Mac-Kompatibilität von UE 5.5 mit diesem Xcode sind offen.
+
+Der Workflow [Fractured UE · GitHub Mac](https://github.com/marlongsimo/Fractured/actions/workflows/unreal-github-mac.yml) startet manuell auf `main` oder nach Änderungen an seinem YAML und Prüfshellskript. Er verwendet nur den öffentlichen Standard-Runner. Das separate Verfahren für einen privaten eigenen Mac bleibt erhalten.
+
+Für einen erneuten Versuch mit Engine kann der Repository-Inhaber ein von ihm rechtmäßig für diesen isolierten Build nutzbares privates Mac-ZIP von UE 5.5 bereitstellen. Es muss `Engine/Build/Build.version`, die ausführbaren Mac-Werkzeuge und alle benötigten Engine-Inhalte direkt unter `Engine/` enthalten. Das Fractured-Quellpaket und die ZIP-Datei des Epic-Quellcodes erfüllen diese Voraussetzung nicht.
+
+- In den Actions-Secrets des Repositorys `UE55_MAC_ZIP_URL` für einen kurzlebigen HTTPS-Leselink und `UE55_MAC_ZIP_SHA256` für die unabhängig ermittelte SHA-256-Prüfsumme eintragen. Das Archiv und der Link bleiben privat. Die Engine gehört weder ins öffentliche Repository noch in ein Artefakt.
+- Vor der Freigabe den aktuellen Stand von `main` und die Zugriffsrechte der Mitwirkenden prüfen. Der Download und die entpackte Engine müssen vorübergehend gleichzeitig auf den Runner passen. Ein weiterer Engpass kann der Platz für Shader und die Build-Ausgabe sein.
+- Nach erfolgreichem Build und Starttest enthält das GitHub-Artefakt für einen Tag die lokal signierte DMG und Prüfsumme. Eine Freigabe als Release, Apple-Notarisierung und automatischer Download in der Projektzentrale stehen noch aus.
