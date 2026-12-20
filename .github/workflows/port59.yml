@@ -1,0 +1,21 @@
+name: Unreal 5.9 portable checks
+on:
+  push:
+    branches: [main]
+    paths: ['Unreal59/**', '.github/workflows/port59.yml']
+  pull_request:
+    paths: ['Unreal59/**', '.github/workflows/port59.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Unreal59
+      - run: python3 -m pip install numpy scipy tree-sitter tree-sitter-cpp
+      - run: bash QA/check.sh
+        working-directory: Unreal59/Tide

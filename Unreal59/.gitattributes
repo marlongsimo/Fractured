@@ -1,0 +1,9 @@
+*.csv -text -diff
+*.fbx binary
+*.png binary
+*.blend binary
+*.wav binary
+*.cmd text eol=crlf
+*.svg -diff
+*.html -diff
+*.command text eol=lf
