@@ -26,3 +26,7 @@ Der Nutzer hat für Fractured die Arbeit mit Unteragenten unter zentraler Leitun
 Im Projektordner führt `bash Source/check.sh` elf Prüfgruppen mit Python 3 und Mono aus. Temporäre Ausgaben bleiben pro Aufruf getrennt. Bei Änderungen an Simulationen die Unterschiede zu den Referenzdaten erklären, bevor diese aktualisiert werden.
 
 Unity-spezifische Änderungen zusätzlich im Editor prüfen, sofern verfügbar. Für die Bedienung insbesondere Kauf per Maus und Tastatur, Pause, Mausfang, Zielwahl und Interaktionsabbruch testen. Fehlende Spieltests ausdrücklich angeben.
+
+## Projektzentrale
+
+Bei jeder Änderung am Entwicklungsstand von Fractured auch die bestehende private Site „Fractured · Projektzentrale“ aktualisieren und die Bereitstellung prüfen. Die Leitung pflegt Versionsstand, offene und erledigte Aufgaben, Modellbedarf und kopierbare Prompts. Eigene Aufgaben und Änderungen des Nutzers bewahren. Gelieferte Assets, Unity-Integration und Spieltest getrennt ausweisen. Nur tatsächlich verfügbare Mac-Pakete als Download führen. Bei fehlendem Zugriff die ausstehende Aktualisierung nennen.
