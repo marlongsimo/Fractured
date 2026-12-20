@@ -1,4 +1,4 @@
-# Fractured 0.9.3 · Core Break
+# Fractured 0.9.4 · Core Break
 
 Lokaler 3v3-Hero-Shooter auf Neo Harbor für Unity 6. VEX spielt mit zwei türkisfarbenen Relay-Bots gegen drei rote Drohnen. Wer zuerst sieben Runden gewinnt, gewinnt das Match. Nach sechs Runden tauschen beide Seiten die Rollen.
 

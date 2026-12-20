@@ -29,14 +29,14 @@
     60
   ],
   "damage": [
-    22,
-    22,
-    17,
-    15,
-    12,
-    10,
+    20,
+    20,
+    16,
+    14,
+    11,
     9,
-    9
+    8,
+    8
   ],
   "pattern": [
     0.1,
@@ -56,7 +56,7 @@
   "crateFactor": 0,
   "slowStrength": 0.18,
   "slowSeconds": 0.25,
-  "head": 2,
+  "head": 1.5,
   "abdomen": 1,
   "arm": 0.85,
   "leg": 0.75

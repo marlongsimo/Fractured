@@ -8,6 +8,28 @@ public static class CheckWeapons
     static void Near(float value,float expected,string name) {
         Check(Math.Abs(value-expected)<.0001f,name+" actual "+value);
     }
+    // Shoot at the three Core Break opponents in isolation, at maximum cadence.
+    static void CheckTtk(HarborGrid grid, WeaponProfile p, HitZone zone, int damage, params int[] shots)
+    {
+        var match=new CoreBreak(grid);
+        match.Start();
+        int hit=p.DamageAt(10,zone);
+        Check(hit==damage,"near damage "+p.Class+" "+zone);
+        for(int i=0;i<3;i++) {
+            int target=i+3;
+            Check(match.units[target].hp==200 && match.units[target].shield==25*i,"target durability");
+            var gun=new WeaponState(p);
+            float time=0;
+            for(int j=0;j<shots[i];j++) {
+                Check(match.Alive(target) && gun.Fire(time,true,true),"early kill or blocked shot");
+                match.Hit(0,target,hit,p.Class,p.slowStrength,p.slowSeconds);
+                if(match.Alive(target)) time=gun.Next;
+            }
+            Check(!match.Alive(target),"target survived");
+            Near(time,(shots[i]-1)*60f/p.rpm,"time to kill");
+            Console.WriteLine("{0} {1} {2} HP {3:F3}s",p.Class,zone,200+i*25,time);
+        }
+    }
     public static void Run(WeaponProfile spark,WeaponProfile rift,WeaponProfile rifle)
     {
         foreach(var p in new[]{spark,rift,rifle}) {
@@ -55,10 +77,17 @@ public static class CheckWeapons
                 Check(n==(p==rift?27:20),"cadence "+fps+" "+n);
             }
         }
-        Check(rifle.DamageAt(35,HitZone.Head)==47,"interpolate before rounding");
-        Check(rifle.DamageAt(10,HitZone.Body,rifle.crateFactor)==14,"crate");
-        Check(rifle.DamageAt(10,HitZone.Arm)==21 && rifle.DamageAt(10,HitZone.Leg)==19,"limbs");
-        Check(rift.DamageAt(10,HitZone.Body)==22 && rift.DamageAt(50,HitZone.Body)==9,"SMG balance");
+        Check(rifle.DamageAt(35,HitZone.Head)==38,"interpolate before rounding");
+        Check(rifle.DamageAt(10,HitZone.Body,rifle.crateFactor)==13,"crate");
+        Check(rifle.DamageAt(10,HitZone.Arm)==20 && rifle.DamageAt(10,HitZone.Leg)==17,"limbs");
+        Check(rift.DamageAt(10,HitZone.Body)==20 && rift.DamageAt(50,HitZone.Body)==8,"SMG balance");
+        var grid=new HarborGrid(System.IO.File.ReadAllText("Assets/Resources/NeoHarbor/Obstacles.txt"));
+        CheckTtk(grid,spark,HitZone.Body,32,7,8,8);
+        CheckTtk(grid,spark,HitZone.Head,59,4,4,5);
+        CheckTtk(grid,rift,HitZone.Body,20,10,12,13);
+        CheckTtk(grid,rift,HitZone.Head,30,7,8,9);
+        CheckTtk(grid,rifle,HitZone.Body,23,9,10,11);
+        CheckTtk(grid,rifle,HitZone.Head,40,5,6,7);
         var shield=new HitSlow();
         shield.Apply(rifle.Class,0,true,rifle.slowStrength,rifle.slowSeconds);
         Near(shield.Reduction(0),.14f,"shield reduction");

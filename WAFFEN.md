@@ -1,32 +1,37 @@
-# Fractured 0.9.3 · Waffen auf Neo Harbor
+# Fractured 0.9.4 · Waffen auf Neo Harbor
 
 Mit **F** aus Core Break ins Training wechseln. Dabei geht der Matchstand verloren. **1**, **2** und **3** starten den Trainingslauf mit der gewählten Waffe neu. Rechtsklick halten zum Zielen, **R** zum Nachladen. Beim Magazinwechsel bleibt die Restmunition erhalten. Ist die Reserve leer, gibt es bis zum Neustart oder zur nächsten Runde keinen Nachschub.
 
 | Taste | Waffe | Feuerart | Schuss/min | Magazin + Reserve | Nachladen | Anvisieren |
 |---|---|---|---:|---:|---:|---:|
-| 1 | Spark | Halbautomatik | 215 | 12 + 36 | 1,4 s | 0,18 s |
-| 2 | Rift | Automatik | 800 | 32 + 96 | 1,8 s | 0,20 s |
-| 3 | Vesper72 | Automatik oder Dreiersalve | 600 | 24 + 72 | 2,1 s | 0,24 s |
+| 1 | Spark | 32 | 32 | 29 | 23 | 19 | 17 | 17 |
+| Rift | 20 | 16 | 14 | 11 | 9 | 8 | 8 |
+| Vesper72 | 23 | 23 | 23 | 23 | 20 | 18 | 17 |
 
-Mit **B** im Gefecht die Feuerart der Vesper72 wechseln. In der Kaufphase wählen Angreifer damit Ziel B. Ein Klick löst eine Salve aus, auch wenn du sofort loslässt. Die Schüsse kommen im Abstand von 0,10 s. Danach verlängert sich der normale Schussabstand um 0,18 s. Jede neue Salve braucht einen neuen Klick.
+Zwischen den Stützpunkten fällt der Schaden linear. Jenseits von 60 m gibt es keinen Treffer.
 
-## Körperschaden ohne Deckung
+## Zeit bis zur Eliminierung (TTK)
 
-| Waffe | 0–12 m | 15 m | 20 m | 30 m | 40 m | 50 m | 60 m |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Spark | 36 | 36 | 32 | 25 | 20 | 18 | 18 |
-| Rift | 22 | 17 | 15 | 12 | 10 | 9 | 9 |
-| Vesper72 | 25 | 25 | 25 | 25 | 22 | 20 | 18 |
+Alle starten mit 200 LP. Die Tabelle gilt auf 10 m ohne Deckung, vom ersten bis zum tödlichen Treffer bei maximaler Feuerrate. Jeder Schuss trifft dieselbe Zone. Die Vesper72 feuert automatisch. Alle Zeiten in Sekunden.
 
-Zwischen den Stützpunkten fällt der Schaden linear. Jenseits von 60 m gibt es keinen Treffer. Die Werte sind ein erster Entwurf für Neo Harbor.
+| Waffe | Zone | Schaden | Ohne Schild | +25 | +50 |
+|---|---|---:|---:|---:|---:|
+| Spark | Körper | 32 | 1,674 | 1,953 | 1,953 |
+| Spark | Kopf ×1,85 | 59 | 0,837 | 0,837 | 1,116 |
+| Rift | Körper | 20 | 0,675 | 0,825 | 0,900 |
+| Rift | Kopf ×1,50 | 30 | 0,450 | 0,525 | 0,600 |
+| Vesper72 | Körper | 23 | 0,800 | 0,900 | 1,000 |
+| Vesper72 | Kopf ×1,75 | 40 | 0,400 | 0,500 | 0,600 |
 
-**Balancing im Nahkampf.** Bei 100 LP ohne Schild braucht die Rift fünf Körpertreffer und die Vesper72 vier. Vom ersten bis zum letzten Treffer vergehen bei beiden idealerweise 0,30 s. Mit 25 Schildpunkten dauert es bei der Rift 0,375 s und bei der Vesper72 0,40 s. Ab 15 m braucht die Rift schon gegen 100 LP sechs Treffer. Im Spieltest prüfen, ob der Vorteil durch das schnellere Anvisieren der Rift im Nahkampf ausreicht.
+Die TTK ergibt sich aus (benötigte Treffer − 1) × 60 / Schuss pro Minute. Der erste Treffer zählt bei Sekunde null. Bei der Spark reichen acht Körpertreffer für beide Schildstufen, weil sie zusammen 256 Schaden verursachen.
+
+**Kopfschüsse einstellen.** In der jeweiligen Datei unter `Assets/Resources/Weapons/` den Wert `head` ändern, etwa `"head": 1.75` in `Vesper72.json`. Unity liest die Profile beim Start ein. Der Multiplikator gilt für Kopf und Sensor. Das Spiel rundet erst nach Anwendung von Distanz, Trefferzone und Deckung auf ganze Schadenspunkte.
 
 ## Präzision und Treffer
 
 - Im Stand durch das Visier ist die Streuung am kleinsten. Hüftfeuer, Bewegung, Sprünge und längere Feuerstöße vergrößern sie. Jede Waffe hat ein eigenes seitliches Rückstoßmuster.
 - Die Vesper72 reduziert das normale Bewegungstempo um 5 %. Gehen, Sprinten und geducktes Gehen bzw. Zielen ergeben damit 3,8 / 6,65 / 1,71 m/s.
-- Kopf oder Sensor zählt doppelt, Rumpf und Bauch einfach, Arme mit Faktor 0,85 und Beine mit 0,75. Relay nutzt seine vorhandenen Bauteile als Trefferzonen. Menschliche Gegner mit separaten Körperzonen stehen noch aus.
+- Rumpf und Bauch einfach, Arme mit Faktor 0,85 und Beine mit 0,75. Relay nutzt seine vorhandenen Bauteile als Trefferzonen. Menschliche Gegner mit separaten Körperzonen stehen noch aus.
 - Spark bremst um 12 % für 0,20 s, Rift um 18 % für 0,25 s und Vesper72 um 28 % für 0,35 s. Die Wirkung klingt in der zweiten Hälfte ab. Ein aktiver Schild halbiert die Stärke auch beim Treffer, der ihn zerstört. Bots feuern weiter ihren bisherigen Laser.
 - Durch ein markiertes Glaselement (Rail_2) bleiben 65 % bei Spark, 60 % bei Rift und 80 % bei Vesper72. Nur die Vesper72 durchschlägt die markierte Kiste (Crate_1) mit 55 % Restschaden. Ein zweites Hindernis, massive Wände und Container stoppen den Schuss. Die Entfernung zählt ab der Kamera.
 
@@ -42,7 +47,7 @@ Im Projektordner ausführen. Die Tests verwenden die aktuellen JSON-Werte. Bei �
 
 ```sh
 python3 Source/CheckWeapons.py > /tmp/WeaponRunner.cs
-mcs -out:/tmp/check93.exe Assets/HitSlow.cs Assets/WeaponProfile.cs Assets/WeaponState.cs Source/CheckWeapons.cs /tmp/WeaponRunner.cs
+mcs -r:System.Numerics Assets/HarborBrain.cs Assets/CoreBreak.cs -out:/tmp/check93.exe Assets/HitSlow.cs Assets/WeaponProfile.cs Assets/WeaponState.cs Source/CheckWeapons.cs /tmp/WeaponRunner.cs
 mono /tmp/check93.exe
 ```
 
