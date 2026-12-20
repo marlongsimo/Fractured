@@ -6,7 +6,10 @@ project="$PWD/Unreal/FracturedUE.uproject"
 df -h .
 case "$1" in
  tools)
-    bash "$tool" ShaderCompileWorker Mac Development -buildubt -architecture=arm64 -MaxParallelActions=2
+    # BuildUBT publishes the DLL. Mac/Build.sh -buildubt only compiles it in 5.9.
+    bash "$UE_ROOT/Engine/Build/BatchFiles/BuildUBT.sh"
+    test -s "$UE_ROOT/Engine/Binaries/DotNET/UnrealBuildTool/UnrealBuildTool.dll"
+    bash "$tool" ShaderCompileWorker Mac Development -architecture=arm64 -MaxParallelActions=2
     bash "$tool" UnrealPak Mac Development -architecture=arm64 -MaxParallelActions=2
     ;;
  editor)
