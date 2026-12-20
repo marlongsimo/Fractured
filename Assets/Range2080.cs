@@ -39,17 +39,7 @@ public class Range2080 : MonoBehaviour
             sun.type = LightType.Directional;
             sun.transform.rotation = Quaternion.Euler(48,35,0);
         }
-        var navy = new Color(.09f,.18f,.28f);
-        var coral = new Color(1,.22f,.09f);
-        Box(null,new Vector3(0,-.5f,7),new Vector3(26,1,30),navy);
-        foreach (int side in new[]{-1,1}) {
-            Box(null,new Vector3(side*13,2,7),new Vector3(1,4,30),Color.white);
-            Box(null,new Vector3(0,2,7+side*15),new Vector3(26,4,1),Color.white);
-            Box(null,new Vector3(side*4,.01f,7),new Vector3(.1f,.02f,29),Color.cyan);
-            Box(null,new Vector3(side*8,1,6),new Vector3(3,2,3),coral);
-            for(int i=0;i<8;i++)
-                Box(null,new Vector3(side*(18+i%3),0,i*6-7),new Vector3(5,14+i*7%13,5),navy);
-        }
+        NeoHarbor.Build();
         dummy=new GameObject("Relay").transform;
         relay=dummy.gameObject.AddComponent<RelayDrone>();
         relay.Setup();
@@ -60,8 +50,6 @@ public class Range2080 : MonoBehaviour
         body.radius = .35f;
         warning=Box(null,Vector3.zero,Vector3.one,Color.red).transform;
         warning.GetComponent<Collider>().enabled=false;
-        foreach(int side in new[]{-1,1})
-            Box(null,new Vector3(side*3,1,5),new Vector3(2,2,1),Color.white);
         ResetRound();
     }
 
@@ -71,11 +59,12 @@ public class Range2080 : MonoBehaviour
     int health;
     bool ended, aiming;
 
+    bool explore;
     void ResetRound()
     {
         weapon.ResetPose();
         body.enabled=false;
-        transform.SetPositionAndRotation(Vector3.zero,Quaternion.identity);
+        transform.SetPositionAndRotation(new Vector3(0,.04f,-9),Quaternion.identity);
         body.enabled=true;
         eye.transform.localRotation=Quaternion.identity;
         pitch=vertical=elapsed=shot=reload=ready=hit=dashEnd=healAt=hurt=0;
@@ -85,7 +74,8 @@ public class Range2080 : MonoBehaviour
         score=0;
         hp=health=200;
         ammo=24;
-        dummy.position=new Vector3(0,0,14);
+        dummy.gameObject.SetActive(!explore);
+        dummy.position=new Vector3(0,0,.5f);
         relay.Face(transform.position);
         relay.Flash(0);
         relay.Illuminate(0,false);
@@ -94,7 +84,7 @@ public class Range2080 : MonoBehaviour
     void Drone(float t)
     {
         if(!aiming) {
-            dummy.position=new Vector3(4*Mathf.Sin(t*(1+score*.12f)),0,14);
+            dummy.position=new Vector3(4*Mathf.Sin(t*(1+score*.12f)),0,.5f);
             relay.Face(transform.position);
             if(t<fireAt-.8f) return;
             aim=transform.position+Vector3.up*1.25f;
@@ -128,6 +118,7 @@ public class Range2080 : MonoBehaviour
             else weapon.vex.RotateHero();
             return;
         }
+        if(Input.GetKeyDown(KeyCode.F)) { explore=!explore; ResetRound(); }
         if(Input.GetKeyDown(KeyCode.T)) ResetRound();
         if(ended) return;
         if(Input.GetKeyDown(KeyCode.Escape)) { Cursor.lockState=CursorLockMode.None; return; }
@@ -153,9 +144,9 @@ public class Range2080 : MonoBehaviour
         vertical-=22*dt;
         body.Move(((t<dashEnd?dash*24:dir.normalized*6)+Vector3.up*vertical)*dt);
         Physics.SyncTransforms();
-        Drone(t);
+        if(!explore) Drone(t);
         relay.Illuminate(t,aiming);
-        if(health==0 || t>=60) { ended=true; return; }
+        if(!explore && (health==0 || t>=60)) { ended=true; return; }
         Physics.SyncTransforms();
         if(reload>0) {
             if(t<reload) return;
@@ -207,13 +198,13 @@ public class Range2080 : MonoBehaviour
         GUI.DrawTexture(new Rect(0,h-46,w,46),Texture2D.whiteTexture);
         GUI.color=Color.white;
         GUI.Label(new Rect(0,0,w,46),
-            $"FRACTURE   /   {score} von 5     •     {Mathf.Max(0,Mathf.CeilToInt(60-elapsed))} s     •     Relay {hp} LP",style);
+            explore ? "NEO HARBOR   /   Erkundung     •     F zum Gefecht" : $"NEO HARBOR   /   {score} von 5     •     {Mathf.Max(0,Mathf.CeilToInt(60-elapsed))} s     •     Relay {hp} LP",style);
         GUI.Label(new Rect(0,h-46,w,46),
             $"{health} LP     {(reload>0?"Lade ...":"VESPER 72   "+ammo+" / 24")}     E Dash {Cooldown(ready)}     Q Heilung {Cooldown(healAt)}",style);
         if(ended || Cursor.lockState!=CursorLockMode.Locked) {
             GUI.Box(new Rect(w/2-180,h/2-45,360,90),"");
-            string title=score>=5?"Sektor gesichert":"Mission gescheitert";
-            GUI.Label(new Rect(0,h/2-40,w,80),ended?title+"\nT zum Neustart":"Klick zum Start   /   V für VEX\n5 Drohnen in 60 Sekunden",style);
+            string title=explore?"Neo Harbor":score>=5?"Sektor gesichert":"Mission gescheitert";
+            GUI.Label(new Rect(0,h/2-40,w,80),explore?"Klick zum Erkunden":ended?title+"\nT zum Neustart":"Klick zum Start   /   V für VEX\n5 Drohnen in 60 s   /   F erkunden",style);
             return;
         }
         GUI.Label(new Rect(w/2-20,h/2-20,40,40),elapsed<hit?"×":"+",style);

@@ -1,4 +1,4 @@
-FRACTURE  /  Erde 2080  /  Trainingsplatz 0.5
+FRACTURE  /  Erde 2080  /  Trainingsplatz 0.6
 In Unity Hub den entpackten Ordner Fracture als lokales Projekt hinzufügen.
 Eine aktuelle Unity 6 LTS für Apple Silicon verwenden. Projektversion bei Bedarf aktualisieren.
 Im Editor die leere Standardszene behalten und Play drücken. Der Platz entsteht erst im Spiel.
@@ -9,7 +9,9 @@ Zerstöre 5 Drohnen in 60 Sekunden. Pro Drohne 8 Körper- oder 4 Sensortreffer.
 Roter Laser = binnen 0,8 Sekunden seitlich ausweichen. Ein Treffer kostet 35 LP.
 Q heilt bis zu 65 LP alle 10 Sekunden. E hat 5 Sekunden Abklingzeit.
 T startet jederzeit neu. Esc pausiert, Klick setzt fort.
-Lokaler Prototyp mit Vesper72, Relay und einer Platzhalterarena. Noch kein Test im Unity-Editor.
+Lokaler Prototyp mit Vesper72, Relay und Neo Harbor. Noch kein Test im Unity-Editor.
 Rechte Maustaste halten zum Fokussieren. R nach einem Schuss zeigt den Magazinwechsel. Die Datei in Source ist eine Reserve und wird nicht zusätzlich importiert.
 Relay erscheint automatisch beim Start. Tools > Fractured > Create Relay ist nur für ein separates Prefab gedacht. Die Originalanleitung in Source bezieht sich auf die Einzellieferung.
 V öffnet und schließt die VEX-Vorschau. A/D dreht den Helden. Der Rundenzeitgeber pausiert. Die Ego-Arme sind aus dem Körpermodell abgeleitet. Feste Griffpose mit bewegter Stützhand, keine animierten Finger. Tools > Fractured > Create Vex ist optional für ein separates Humanoid-Prefab.
+Neo Harbor wird beim Start automatisch aufgebaut. F wechselt zwischen Erkundung ohne Gegner und Gefecht und setzt die Runde zurück. T startet den aktuellen Modus neu.
+Die Originalszene für Blender liegt unter Source/NeoHarbor. Die dortige README beschreibt das ursprüngliche Einzelpaket. Das optionale Menü Tools > Fractured > Create NeoHarbor erzeugt zusätzliche Prefabs, die für Play nicht benötigt werden.
