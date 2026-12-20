@@ -5,6 +5,18 @@ Im Editor die leere Standardszene behalten und Play drücken. Der Platz entsteht
 Falls Unity nach der Eingabe fragt, Active Input Handling auf Both oder Input Manager (Old) stellen.
 Ins Game-Fenster klicken. WASD bewegt, Maus zielt, Linksklick feuert, R lädt nach,
 Leertaste springt, E beschleunigt in Laufrichtung, Esc gibt die Maus frei.
+CORE BREAK · Standardmodus
+Du spielst VEX mit zwei türkisfarbenen Bots gegen drei rote Gegner. Pro Runde hat jede Figur ein Leben. Teamfarben bleiben beim Seitenwechsel erhalten.
+15 s Kaufzeit. 1 = Spark (Pistole, gratis), 2 = Rift (MP, 900 CR), 3 = Vesper 72 (Sturmgewehr, 1500 CR). Alle nutzen dasselbe Vesper-Modell. Die Auswahl ist bis zum Rundenstart änderbar. Mit Enter starten oder warten.
+Startkapital 1800 CR. Sieg bringt 1600 CR, Niederlage 1100 CR. Höchststand 5000 CR. Die Waffe wird pro Runde neu gekauft.
+Als Angreifer während des Kaufs mit A oder B den Bots das Ziel vorgeben. Im Spiel wieder WASD zum Bewegen. An beiden Punkten kann jeder Angreifer den gemeinsamen Kern platzieren.
+Angriff hat 90 s. Im Ring stillstehen, G 2 s halten. Nach dem Platzieren hat die Verteidigung 30 s, um am aktiven Punkt G 4 s zu halten. Loslassen oder Fortbewegen unterbricht die Aktion. Bots können übernehmen.
+Ohne Kern gewinnt die Verteidigung bei Zeitablauf oder Ausschalten des Angriffsteams. Nach dem Platzieren muss sie auch dann entschärfen, wenn alle Angreifer tot sind. Angriff gewinnt durch Detonation oder Ausschalten aller Verteidiger.
+Nach dem Tod mit Tab zwischen überlebenden Verbündeten wechseln. Ohne Verbündete zeigt die Kamera den Kern. Nach sechs Runden wechseln die Seiten, sieben Siege entscheiden. T startet nach Matchende neu.
+F wechselt von Core Break zu Training, dann zur Erkundung und wieder zu einem neuen Match. Der alte Matchstand geht dabei verloren.
+Esc pausiert, Klick setzt fort. Die bisherigen VEX-Fähigkeiten bleiben verfügbar.
+
+TRAINING UND ERKUNDUNG
 Zerstöre 5 Drohnen in 60 Sekunden. Pro Drohne 8 Körper- oder 4 Sensortreffer.
 Roter Laser = binnen 0,8 Sekunden seitlich ausweichen. Ein Treffer kostet 25 LP.
 Q heilt bis zu 65 LP alle 10 Sekunden. E hat 5 Sekunden Abklingzeit.
@@ -13,7 +25,7 @@ Lokaler Prototyp mit Vesper72, Relay und Neo Harbor. Noch kein Test im Unity-Edi
 Rechte Maustaste halten zum Anvisieren. R nach einem Schuss zeigt den Magazinwechsel. Die Datei in Source ist eine Reserve und wird nicht zusätzlich importiert.
 Relay erscheint automatisch beim Start. Tools > Fractured > Create Relay ist nur für ein separates Prefab gedacht. Die Originalanleitung in Source bezieht sich auf die Einzellieferung.
 V öffnet und schließt die VEX-Vorschau. A/D dreht den Helden. Der Rundenzeitgeber pausiert. Die Ego-Arme sind aus dem Körpermodell abgeleitet. Feste Griffpose mit bewegter Stützhand, keine animierten Finger. Tools > Fractured > Create Vex ist optional für ein separates Humanoid-Prefab.
-Neo Harbor wird beim Start automatisch aufgebaut. F wechselt zwischen Erkundung ohne Gegner und Gefecht und setzt die Runde zurück. T startet den aktuellen Modus neu.
+Neo Harbor wird beim Start automatisch aufgebaut. F wechselt den Modus in der oben genannten Reihenfolge. T startet den aktuellen Modus neu.
 Die Originalszene für Blender liegt unter Source/NeoHarbor. Die dortige README beschreibt das ursprüngliche Einzelpaket. Das optionale Menü Tools > Fractured > Create NeoHarbor erzeugt zusätzliche Prefabs, die für Play nicht benötigt werden.
 
 Version 0.7 · Neo Harbor
@@ -39,7 +51,7 @@ In der zweiten Hälfte klingt die Wirkung linear ab. Pro Klasse erneuert ein Tre
 Tuning in Assets/HitSlow.cs, Vesper72-Klasse in Assets/Resources/Weapons/Vesper72.json. Test im Editor unter Tools > Fractured > Test Hit Slow.
 
 Version 0.8 · Relay-KI
-F3 (ggf. Fn + F3) blendet im Gefecht den Zustand jeder Drohne ein. R1 links, R2 Mitte und R3 rechts vom Spawn aus gesehen. F schaltet weiterhin zur Erkundung ohne Gegner.
+F3 (ggf. Fn + F3) blendet im Gefecht den Zustand jeder Drohne ein. R1 links, R2 Mitte und R3 rechts vom Spawn aus gesehen. Im Training führt F zur Erkundung.
 Test 1 · Vom Startpunkt kurz geduckt vorgehen, dann sprinten. Die Wachen erkennen Ziele bis 7 m, nach Alarm bis 22 m. Nach Sichtverlust suchen sie vier Sekunden lang den letzten bekannten Ort auf. Dann kehren sie zurück.
 Test 2 · Sprinten oder schießen. Die äußeren Drohnen nehmen bei Sichtkontakt aus über 5 m seitliche Wege, während die mittlere auf etwa 4,5 m aufschließt. Eine Warnung gibt 0,8 s zum Ausweichen.
 Test 3 · Eine Drohne treffen. Wenn erreichbar, wählt sie per Wegsuche eine verdeckte Position. Die Deckungsphase dauert höchstens 3,6 s inklusive Anflug. Sie kann frühestens nach 6 s wieder ausgelöst werden.

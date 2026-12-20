@@ -58,6 +58,7 @@ public class VesperView : MonoBehaviour
 
     Texture2D Map(string id) => Resources.Load<Texture2D>("Vesper/"+id);
     public void ResetPose() { lastFire=-1; Animate(0,0,0,0,0,Vector2.zero); }
+    public void Show(bool value) { overlay.enabled=value; rig.gameObject.SetActive(value); }
     public void Fire(float time) => lastFire=time;
 
     public void Animate(float time,float reloadEnd,float focus,float stride,float gait,Vector2 sway)

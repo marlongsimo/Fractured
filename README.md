@@ -1,7 +1,42 @@
-# Fractured
+# Fractured 0.9 · Core Break
 
-Unity-6-Prototyp eines taktischen Hero-Shooters auf Neo Harbor.
+Lokaler 3v3-Hero-Shooter auf Neo Harbor für Unity 6. VEX spielt mit zwei türkisfarbenen Relay-Bots gegen drei rote Drohnen. Wer zuerst sieben Runden gewinnt, gewinnt das Match. Nach sechs Runden tauschen beide Seiten die Rollen.
 
-Den Repo-Ordner in Unity Hub als lokales Projekt hinzufügen und im Editor Play drücken. [Startanleitung und Steuerung](START.txt) · [Assets](ASSETS.md) · [Vorschau](Media/NeoHarbor-0.8.mp4)
+[Steuerung und Start](START.txt) · [Vorschau mit Ton](Media/CoreBreak-0.9.mp4) · [Assets](ASSETS.md)
 
-Die Tags v0.1 bis v0.8 enthalten die aus den Projektarchiven übernommenen Entwicklungsstände. Unter Media liegen die gerenderten Vorschauen. Version 0.8 verwendet aufgezeichnete KI-Flugbahnen. Ein Spieltest im Unity-Editor steht noch aus.
+![Core Break auf Neo Harbor](Media/CoreBreak-0.9.gif)
+
+## Einstieg
+
+Den entpackten Projektordner in Unity Hub hinzufügen, eine leere 3D-Szene im Built-in Renderer öffnen und Play drücken. Im Game-Fenster klicken. Die Umgebung entsteht zur Laufzeit. Für die Eingabe unter Player Settings **Input Manager (Old)** oder **Both** verwenden.
+
+- In der Kaufphase mit 1, 2 oder 3 die Waffe auswählen, als Angreifer mit A oder B das Teamziel festlegen und mit Enter starten.
+- Im gelben Ring stehen bleiben und G zum Platzieren oder Entschärfen halten. Die Bots können beide Aufgaben übernehmen.
+- Nach dem Tod mit Tab zwischen lebenden Verbündeten wechseln. F wechselt den Modus und verwirft den aktuellen Matchstand.
+
+## Entwicklung
+
+Der aktuelle Stand nutzt ein gemeinsames Waffenmodell für drei Schussprofile. Relay-Bots bewegen sich auf einem ebenen Raster. Ein Spieltest im Unity-Editor steht aus.
+
+Der Matchtest läuft ohne Unity mit Mono aus dem Projektordner.
+
+```sh
+mcs -r:System.Numerics -out:Check9.exe Assets/HarborBrain.cs Assets/HitSlow.cs Assets/CoreBreak.cs Source/Check9.cs
+mono Check9.exe
+```
+
+Der Test prüft unter anderem die Seitenwechsel, Kaufregeln, den Zuschauermodus, beide Zielpunkte und Siegbedingungen. Er gibt anschließend die Simulationsdaten eines Beispiels mit vorgegebenen Bewegungen und Treffern aus. Die Referenz liegt in Source/Trace9.txt. Jede Zeile enthält Zeit, Phase, Ziel, ausführende Figur, Fortschritt und pro Figur X, Z, Lebenspunkte und Ziel-ID.
+
+## Vorschau reproduzieren
+
+Die Vorschau verwendet die Simulationsdaten und Blender. Kamera, HUD, Ton und Schnitt wurden für das Video erstellt. Es handelt sich um eine Visualisierung, die vom Unity-Spiel abweichen kann.
+
+Für Blender 4.3, Python mit Pillow und NumPy, DejaVu Sans und FFmpeg aus dem Projektordner ausführen.
+
+```sh
+export FRAMES="$(mktemp -d)"
+blender -b --disable-autoexec Source/NeoHarbor/NeoHarbor.blend -P Source/Preview09/render.py
+python3 Source/Preview09/compose.py
+```
+
+Die Tags v0.1 bis v0.8 enthalten die aus Projektarchiven übernommenen Entwicklungsstände. Ab v0.9 wird direkt im Repository entwickelt.

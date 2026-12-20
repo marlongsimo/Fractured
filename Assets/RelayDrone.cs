@@ -5,6 +5,8 @@ public class RelayDrone : MonoBehaviour
     Transform emitter;
     Material surface;
     float flashUntil;
+    public bool Ally;
+    Material friendly;
     public Vector3 Muzzle => emitter.position + transform.forward*.17f;
 
     static Texture2D Map(string id) => Resources.Load<Texture2D>("Relay/Relay_"+id);
@@ -21,8 +23,14 @@ public class RelayDrone : MonoBehaviour
         surface.EnableKeyword("_METALLICGLOSSMAP");
         surface.SetTexture("_EmissionMap",Map("Emission"));
         surface.EnableKeyword("_EMISSION");
+        if(Ally) {
+            friendly=new Material(Shader.Find("Standard"));
+            friendly.color=new Color(.02f,.87f,.95f);
+            friendly.EnableKeyword("_EMISSION");
+            friendly.SetColor("_EmissionColor",new Color(0,.35f,.48f));
+        }
         foreach(var mesh in model.GetComponentsInChildren<MeshFilter>(true)) {
-            mesh.GetComponent<Renderer>().sharedMaterial=surface;
+            mesh.GetComponent<Renderer>().sharedMaterial=Ally && (mesh.name=="Torso" || mesh.name.StartsWith("Hover")) ? friendly : surface;
             if(mesh.name=="Emitter") {
                 emitter=mesh.transform;
                 continue;
@@ -50,5 +58,5 @@ public class RelayDrone : MonoBehaviour
         surface.color=time<flashUntil?new Color(2f,.45f,.35f):Color.white;
     }
 
-    void OnDestroy() { if(surface) Destroy(surface); }
+    void OnDestroy() { if(surface) Destroy(surface); if(friendly) Destroy(friendly); }
 }
