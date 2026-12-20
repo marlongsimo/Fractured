@@ -1,0 +1,205 @@
+MODEL Vex FP 41 (0.5772, 0.6199, 0.1728)
+CLIP Vex FP Aim_Rift 6
+CLIP Vex FP Aim_Spark 6
+CLIP Vex FP Aim_Vesper72 7
+CLIP Vex FP Dash_Rift 6
+CLIP Vex FP Dash_Spark 6
+CLIP Vex FP Dash_Vesper72 6
+CLIP Vex FP Fire_Rift 5
+CLIP Vex FP Fire_Spark 5
+CLIP Vex FP Fire_Vesper72 5
+CLIP Vex FP Fist 4
+WS <Vector (0.1080, 0.3130, -0.1930)> wrist <Vector (0.1530, 0.2580, -0.2010)>
+WS <Vector (0.1080, 0.3130, -0.1930)> wrist <Vector (0.1530, 0.2580, -0.2010)>
+WS <Vector (0.1080, 0.3130, -0.1930)> wrist <Vector (0.1530, 0.2580, -0.2010)>
+CLIP Vex FP Grip_Rift 4
+CLIP Vex FP Grip_Spark 4
+CLIP Vex FP Grip_Vesper72 4
+CLIP Vex FP MagazineGrip 4
+CLIP Vex FP Open 4
+CLIP Vex FP Reload_Rift 54
+CLIP Vex FP Reload_Spark 48
+CLIP Vex FP Reload_Vesper72 60
+CLIP Vex FP SelfHeal_Rift 36
+CLIP Vex FP SelfHeal_Spark 36
+CLIP Vex FP SelfHeal_Vesper72 36
+MODEL Vex Body 53 (1.2911, 0.3989, 1.85)
+CLIP Vex Body Aim 12
+CLIP Vex Body AirLoop 18
+CLIP Vex Body Crouch 24
+CLIP Vex Body CrouchIdle 60
+CLIP Vex Body CrouchWalk 42
+CLIP Vex Body Dash 6
+CLIP Vex Body Death 45
+CLIP Vex Body Defuse 120
+CLIP Vex Body Fire 9
+CLIP Vex Body Grip_Rift 2
+CLIP Vex Body Grip_Spark 2
+CLIP Vex Body Grip_Vesper72 2
+CLIP Vex Body Hit 18
+CLIP Vex Body Idle 90
+CLIP Vex Body Jump 18
+CLIP Vex Body Land 18
+CLIP Vex Body Plant 60
+CLIP Vex Body Reload 54
+CLIP Vex Body SelfHeal 36
+CLIP Vex Body Sprint 22
+CLIP Vex Body StrafeLeft 30
+CLIP Vex Body StrafeRight 30
+CLIP Vex Body Walk 32
+CLIP Vex Body WalkBackward 30
+MODEL Lyra FP 43 (0.595, 0.6166, 0.1557)
+CLIP Lyra FP Aim_Rift 6
+CLIP Lyra FP Aim_Spark 6
+CLIP Lyra FP Aim_Vesper72 7
+CLIP Lyra FP Fire_Rift 5
+CLIP Lyra FP Fire_Spark 5
+CLIP Lyra FP Fire_Vesper72 5
+CLIP Lyra FP Fist 4
+WS <Vector (0.1080, 0.3130, -0.1930)> wrist <Vector (0.1530, 0.2580, -0.2010)>
+WS <Vector (0.1080, 0.3130, -0.1930)> wrist <Vector (0.1530, 0.2580, -0.2010)>
+WS <Vector (0.1080, 0.3130, -0.1930)> wrist <Vector (0.1530, 0.2580, -0.2010)>
+CLIP Lyra FP Grip_Rift 4
+CLIP Lyra FP Grip_Spark 4
+CLIP Lyra FP Grip_Vesper72 4
+CLIP Lyra FP Guard_Pulse_Rift 18
+CLIP Lyra FP Guard_Pulse_Spark 18
+CLIP Lyra FP Guard_Pulse_Vesper72 18
+CLIP Lyra FP Heal_Send_Rift 24
+CLIP Lyra FP Heal_Send_Spark 24
+CLIP Lyra FP Heal_Send_Vesper72 24
+CLIP Lyra FP MagazineGrip 4
+CLIP Lyra FP Open 4
+CLIP Lyra FP Reload_Rift 54
+CLIP Lyra FP Reload_Spark 48
+CLIP Lyra FP Reload_Vesper72 60
+MODEL Lyra Body 56 (1.1752, 0.3702, 1.73)
+CLIP Lyra Body AirLoop 18
+CLIP Lyra Body Body01_Aim 12
+CLIP Lyra Body Body01_Crouch 24
+CLIP Lyra Body Body01_Death 45
+CLIP Lyra Body Body01_Defuse 120
+CLIP Lyra Body Body01_Fire 9
+CLIP Lyra Body Body01_Hit 18
+CLIP Lyra Body Body01_Idle 90
+CLIP Lyra Body Body01_Jump 18
+CLIP Lyra Body Body01_Land 18
+CLIP Lyra Body Body01_Plant 60
+CLIP Lyra Body Body01_Reload 54
+CLIP Lyra Body Body01_Sprint 22
+CLIP Lyra Body Body01_Walk 32
+CLIP Lyra Body CrouchIdle 60
+CLIP Lyra Body CrouchWalk 42
+CLIP Lyra Body Grip_Rift 2
+CLIP Lyra Body Grip_Spark 2
+CLIP Lyra Body Grip_Vesper72 2
+CLIP Lyra Body Guard_Pulse 18
+CLIP Lyra Body Heal_Send 24
+CLIP Lyra Body Idle 60
+CLIP Lyra Body JumpStart 7
+CLIP Lyra Body Land 9
+CLIP Lyra Body Sprint 21
+CLIP Lyra Body StrafeLeft 30
+CLIP Lyra Body StrafeRight 30
+CLIP Lyra Body WalkBackward 30
+CLIP Lyra Body WalkForward 30
+MODEL Pulse FP 42 (0.5716, 0.6166, 0.1719)
+CLIP Pulse FP Aim_Rift 6
+CLIP Pulse FP Aim_Spark 6
+CLIP Pulse FP Aim_Vesper72 7
+CLIP Pulse FP Fire_Rift 5
+CLIP Pulse FP Fire_Spark 5
+CLIP Pulse FP Fire_Vesper72 5
+CLIP Pulse FP Fist 4
+WS <Vector (0.1080, 0.3130, -0.1930)> wrist <Vector (0.1530, 0.2580, -0.2010)>
+WS <Vector (0.1080, 0.3130, -0.1930)> wrist <Vector (0.1530, 0.2580, -0.2010)>
+WS <Vector (0.1080, 0.3130, -0.1930)> wrist <Vector (0.1530, 0.2580, -0.2010)>
+CLIP Pulse FP Grip_Rift 4
+CLIP Pulse FP Grip_Spark 4
+CLIP Pulse FP Grip_Vesper72 4
+CLIP Pulse FP MagazineGrip 4
+CLIP Pulse FP Open 4
+CLIP Pulse FP Probe_Fire_Rift 17
+CLIP Pulse FP Probe_Fire_Spark 17
+CLIP Pulse FP Probe_Fire_Vesper72 17
+CLIP Pulse FP Reload_Rift 54
+CLIP Pulse FP Reload_Spark 48
+CLIP Pulse FP Reload_Vesper72 60
+CLIP Pulse FP Sensor_Place_Rift 33
+CLIP Pulse FP Sensor_Place_Spark 33
+CLIP Pulse FP Sensor_Place_Vesper72 33
+MODEL Pulse Body 55 (1.2579, 0.4787, 1.82)
+CLIP Pulse Body AirLoop 18
+CLIP Pulse Body Body01_Aim 12
+CLIP Pulse Body Body01_Crouch 24
+CLIP Pulse Body Body01_Death 45
+CLIP Pulse Body Body01_Defuse 120
+CLIP Pulse Body Body01_Fire 9
+CLIP Pulse Body Body01_Hit 18
+CLIP Pulse Body Body01_Idle 90
+CLIP Pulse Body Body01_Jump 18
+CLIP Pulse Body Body01_Land 18
+CLIP Pulse Body Body01_Plant 60
+CLIP Pulse Body Body01_Reload 54
+CLIP Pulse Body Body01_Sprint 22
+CLIP Pulse Body Body01_Walk 32
+CLIP Pulse Body CrouchIdle 60
+CLIP Pulse Body CrouchWalk 42
+CLIP Pulse Body Grip_Rift 2
+CLIP Pulse Body Grip_Spark 2
+CLIP Pulse Body Grip_Vesper72 2
+CLIP Pulse Body Idle 60
+CLIP Pulse Body JumpStart 7
+CLIP Pulse Body Land 9
+CLIP Pulse Body Probe_Fire 17
+CLIP Pulse Body Sensor_Place 33
+CLIP Pulse Body Sprint 21
+CLIP Pulse Body StrafeLeft 30
+CLIP Pulse Body StrafeRight 30
+CLIP Pulse Body WalkBackward 30
+CLIP Pulse Body WalkForward 30
+GEAR SM_Drone (0.24, 0.38, 0.16) (0.0, 0.0, 0.0)
+GEAR SM_Spark_Mag (0.0717, 0.036, 0.085) (0.0, 0.0, 0.0)
+GEAR SM_Rift (0.48, 0.07, 0.216) (0.0, 0.0, 0.0)
+GEAR SM_Spark (0.22, 0.038, 0.14) (0.0, 0.0, 0.0)
+GEAR SM_Vesper72 (0.72, 0.0867, 0.2598) (0.0, 0.0, 0.0)
+GEAR SM_Shield (0.05, 0.18, 0.14) (0.0, 0.0, 0.0)
+GEAR SM_Probe (0.16, 0.04, 0.04) (0.0, 0.0, 0.0)
+GEAR SM_Vesper72_Mag (0.1183, 0.0472, 0.1701) (0.0, 0.0, 0.0)
+GEAR SM_Rift_Mag (0.073, 0.0449, 0.121) (0.0, 0.0, 0.0)
+GEAR SM_Sensor (0.22, 0.22, 0.14) (0.0, 0.0, 0.0)
+CLIP Vex FP Grip_Surge 4
+CLIP Vex FP Fire_Surge 6
+CLIP Vex FP Aim_Surge 7
+CLIP Vex FP Pump_Surge 16
+CLIP Vex FP Insert_Surge 18
+CLIP Lyra FP Grip_Surge 4
+CLIP Lyra FP Fire_Surge 6
+CLIP Lyra FP Aim_Surge 7
+CLIP Lyra FP Pump_Surge 16
+CLIP Lyra FP Insert_Surge 18
+CLIP Pulse FP Grip_Surge 4
+CLIP Pulse FP Fire_Surge 6
+CLIP Pulse FP Aim_Surge 7
+CLIP Pulse FP Pump_Surge 16
+CLIP Pulse FP Insert_Surge 18
+GEAR SM_Surge_Shell (0.0665, 0.023, 0.023)
+GEAR SM_Surge_Pump (0.1673, 0.085, 0.062)
+GEAR SM_Surge (0.822, 0.078, 0.255)
+CLIP Vex FP ScopedFire_Orion 7
+CLIP Vex FP Fire_Orion 7
+CLIP Vex FP Reload_Orion 66
+CLIP Vex FP Grip_Orion 4
+CLIP Vex FP Aim_Orion 9
+CLIP Lyra FP ScopedFire_Orion 7
+CLIP Lyra FP Fire_Orion 7
+CLIP Lyra FP Reload_Orion 66
+CLIP Lyra FP Grip_Orion 4
+CLIP Lyra FP Aim_Orion 9
+CLIP Pulse FP ScopedFire_Orion 7
+CLIP Pulse FP Fire_Orion 7
+CLIP Pulse FP Reload_Orion 66
+CLIP Pulse FP Grip_Orion 4
+CLIP Pulse FP Aim_Orion 9
+GEAR SM_Orion_Mag (0.0943, 0.053, 0.1586)
+GEAR SM_Orion (1.0597, 0.087, 0.3044)

@@ -1,0 +1,13 @@
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+Content/
+*.xcworkspace/
+*.xcodeproj/
+__pycache__/
+Builds/
+*.log
+.vscode/
+.DS_Store
+!QA/Roundtrip.log

@@ -1,0 +1,10 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert'),html=fs.readFileSync('Preview/Tide.html','utf-8')
+const els={},parts=Array.from(html.matchAll(/class="frag"/g),()=>({style:{}})),btn=['Crane','Gate','Bridge','paths','frag','reset'].map(k=>({dataset:{k},getAttribute(){return this.on},setAttribute(n,v){this.on=String(v)}}))
+const document={getElementById(k){return els[k]??={style:{}}},querySelectorAll(k){return k=='button'?btn:parts}}
+vm.runInNewContext(html.split('<script>')[1].split('</script>')[0],{document})
+assert.equal(parts.length,111)
+btn.slice(0,5).forEach(b=>b.onclick())
+assert.equal(els.Crane.style.transform,'translateX(77px)')
+for(let k of ['Bridge','Gate','paths'])assert.equal(els[k].style.opacity,0.1)
+assert(parts.every(e=>e.style.opacity===.1))
+console.log('Plan ok')
