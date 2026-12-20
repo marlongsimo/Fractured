@@ -8,15 +8,16 @@ public class VesperView : MonoBehaviour
     Vector3 magHome, boltHome;
     float lastFire;
     Transform flash,view;
-    VexArms arms,vexArms,lyraArms;
-    public bool SelectHero(bool lyra)
+    VexArms arms;
+    readonly VexArms[] armSets=new VexArms[3];
+    public bool SelectHero(HeroId hero)
     {
-        if(lyra && lyraArms==null) lyraArms=VexArms.Load(view,true);
-        if(lyra && lyraArms==null) return false;
-        arms=lyra?lyraArms:vexArms;
-        vexArms?.Show(!lyra);
-        lyraArms?.Show(lyra);
-        vex.SelectHero(lyra);
+        int id=(int)hero;
+        if(armSets[id]==null) armSets[id]=VexArms.Load(view,hero);
+        if(armSets[id]==null && hero!=HeroId.Vex) return false;
+        arms=armSets[id];
+        for(int i=0;i<armSets.Length;i++) armSets[i]?.Show(i==id);
+        vex.SelectHero(hero);
         return true;
     }
     GameObject rifle;
@@ -83,7 +84,7 @@ public class VesperView : MonoBehaviour
             flare.transform.localRotation=Quaternion.Euler(0,0,45*i);
         }
         vex=gameObject.AddComponent<VexView>();
-        arms=vexArms=VexArms.Load(view);
+        arms=armSets[0]=VexArms.Load(view);
         vex.Setup(rig,arms==null);
         ResetPose();
     }

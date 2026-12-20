@@ -15,19 +15,19 @@ public sealed class VexArms
     readonly Vector3[] magHome=new Vector3[3];
     // Grip, aim start/end and reload start/end from Source/Vex_FP/Clips.csv.
     static readonly int[,] frames={{15,20,26,27,75},{76,81,87,88,142},{143,148,155,156,216}};
-    public static VexArms Load(Transform view,bool lyra=false)
+    public static VexArms Load(Transform view,HeroId hero=HeroId.Vex)
     {
-        string path=lyra?"LyraRig/Models/Lyra_FP_Arms_Motion":"Vex_FP/Models/Vex_FP_Arms_Motion";
+        string path=hero!=HeroId.Vex?$"{hero}Rig/Models/{hero}_FP_Arms_Motion":"Vex_FP/Models/Vex_FP_Arms_Motion";
         var clip=Resources.LoadAll<AnimationClip>(path).FirstOrDefault(c=>!c.name.StartsWith("__preview__") && c.length>=7.19f);
-        if(clip) return new VexArms(view,clip,path,lyra);
+        if(clip) return new VexArms(view,clip,path,hero);
         Debug.LogWarning("Missing arm animation: "+path);
         return null;
     }
 
-    VexArms(Transform view,AnimationClip clip,string path,bool lyra)
+    VexArms(Transform view,AnimationClip clip,string path,HeroId hero)
     {
         take=clip;
-        axes=new GameObject(lyra?"Lyra motion axes":"VEX motion axes").transform;
+        axes=new GameObject(hero+" motion axes").transform;
         axes.SetParent(view,false);
         model=Object.Instantiate(Resources.Load<GameObject>(path),axes,false);
         var animator=model.GetComponent<Animator>();
@@ -38,7 +38,7 @@ public sealed class VexArms
         right=Find("RightLowerArm");left=Find("LeftLowerArm");grip=Find("LeftHand");hand=Find("RightHand");
         finger=new[]{Find("RightIndexProximal"),Find("RightIndexIntermediate"),Find("RightIndexDistal")};
         index=finger[2];
-        var mat=lyra?AtlasMaterial.Create("LyraRig/Textures/Lyra",1.55f):AtlasMaterial.Create("Vex_FP/Textures/Vex_FP_Arms",1.08f);
+        var mat=hero!=HeroId.Vex?AtlasMaterial.Create($"{hero}Rig/Textures/{hero}",1.55f):AtlasMaterial.Create("Vex_FP/Textures/Vex_FP_Arms",1.08f);
         foreach(var part in bones) part.gameObject.layer=30;
         foreach(var r in model.GetComponentsInChildren<Renderer>(true)) {
             r.sharedMaterial=mat;

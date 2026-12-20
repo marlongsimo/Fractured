@@ -38,7 +38,7 @@ mono /tmp/check95.exe
 
 Die Schriften Barlow SemiBold und Barlow Condensed Bold stammen aus dem Google-Fonts-Repository (SIL Open Font License, Source/Hud/OFL.txt). Source/Hud/RenderWeapons.py erzeugt die transparenten Kartenbilder aus den drei FBX-Modellen in Blender. Source/Hud/Icons.sh erzeugt die Symbole mit Inkscape. Alle Laufzeitdateien liegen unter Assets/Resources/Hud.
 
-Source/Hud/CheckHud.cs prüft die Layoutgrenzen und exportiert HTML mit Beispieldaten. Der Test verwendet die Profile aus Source/CheckWeapons.py mit CheckHud.Run als Einstieg. Die HTML-Vorschau benötigt die HUD-Dateien, NeoHarbor.png und ein First-Person-Rendering als Lyra-Grip.png im gleichen Verzeichnis. Die Fragmente #shop, #game und #plant zeigen die drei Ansichten.
+Source/Hud/CheckHud.cs prüft die Layoutgrenzen und exportiert HTML mit Beispieldaten. Der Test verwendet die Profile aus Source/CheckWeapons.py mit CheckHud.Run als Einstieg. Die HTML-Vorschau benötigt die HUD-Dateien, NeoHarbor.png und ein First-Person-Rendering als Pulse-Grip.png im gleichen Verzeichnis. Die Fragmente #shop, #game und #plant zeigen die drei Ansichten.
 
 ## 0.9.7 · VEX FP, Site Plate und Site Sign
 
@@ -69,3 +69,16 @@ Source/LyraRig und Source/LyraDrone enthalten Blender-Quellen, Lizenzen, zusätz
 blender -b Source/NeoHarbor/NeoHarbor.blend -P Source/Preview098/Lyra.py
 blender -b Source/NeoHarbor/NeoHarbor.blend -P Source/Preview098/Arms.py
 ```
+
+## 0.9.9 · Pulse
+
+Die drei Körpermodelle, beide FP-Modelle und Texturen liegen in Assets/Resources/PulseRig. Die Animation der Arme nutzt die gleichen Clipgrenzen wie bei VEX. Assets/Resources/PulseGear enthält Sensor, Faltanimation und Scanprojektil. PulseGearView bewegt die Gelenke zur Laufzeit. Den separaten Faltclip nicht gleichzeitig abspielen. Die Codebeispiele, Lizenzen und Zusatzdateien liegen unter Source/PulseRig und Source/PulseGear. Das Gear-Paket enthält die beiden Blender-Quellen für die Geräte. Die Körperansicht wurde aus dem gelieferten FBX für die Vorschau separat posiert.
+
+Prüfbilder mit Blender 4.3 aus dem Projektordner erzeugen
+
+```sh
+FRAMES="$PWD/Media" blender -b Source/NeoHarbor/NeoHarbor.blend -P Source/Preview099/Pulse.py
+blender -b Source/NeoHarbor/NeoHarbor.blend -P Source/Preview099/Arms.py
+```
+
+Im Unity-Editor die drei Helden nacheinander auswählen, Waffengriffe, LOD-Wechsel und Sichtfeld prüfen. In Core Break Lyras Impuls mit und ohne Kaufschild testen. Für Pulse die Sensorplatzierung an Wänden, den Projektilflug und die Zielmarkierung bei unterbrochener Sicht prüfen.

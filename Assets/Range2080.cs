@@ -74,6 +74,8 @@ public partial class Range2080 : MonoBehaviour
         slow.Clear();
         squad.Reset(!core && !explore);
         ResetDrone();
+        ResetRecon();
+        practiceGuard=0;
         RoundSpawn();
         Pointer(Buying);
     }
@@ -117,11 +119,17 @@ public partial class Range2080 : MonoBehaviour
         sprint=!crouch && !ads && Input.GetKey(KeyCode.LeftShift);
         float rate=(ads||crouch?1.8f:sprint?7:4)*profile.moveScale*(1-Penalty(t));
         if(!working && (!core || elapsed>=equipAt) && Input.GetKeyDown(KeyCode.E) && t>=ready) {
-            dash=dir.sqrMagnitude>0?dir:transform.forward;
-            dashEnd=t+.16f;
-            ready=t+5;
-            Step("dash",.9f);
+            if(lyra) Protect();
+            else if(pulse) LaunchProbe();
+            else {
+                dash=dir.sqrMagnitude>0?dir:transform.forward;
+                dashEnd=t+.16f;
+                ready=t+5;
+                Step("dash",.9f);
+            }
         }
+        if(pulse && !working && (!core || elapsed>=equipAt) && Input.GetKeyDown(KeyCode.Q) && t>=healAt)
+            PlaceSensor();
         bool floor=body.isGrounded;
         if(floor) {
             vertical=-2;
@@ -174,7 +182,7 @@ public partial class Range2080 : MonoBehaviour
         }
         if(paused) return;
         if(!core && Input.GetKeyDown(KeyCode.H)) {
-            ChooseHero(!lyra);
+            ChooseHero(NextHero);
             return;
         }
         if(core && Input.GetKeyDown(KeyCode.T) && match.State==CoreBreak.Phase.Complete) {
@@ -197,11 +205,12 @@ public partial class Range2080 : MonoBehaviour
         }
         float dt=Time.deltaTime, t=elapsed+=dt;
         if(core) { UpdateCore(dt);return; }
-        Heal();
+        if(!pulse) Heal();
         Move(t,dt);
         Physics.SyncTransforms();
         if(!explore) {
-            int loss=squad.Tick(t,body,slow);
+            if(t>=practiceGuardEnd) practiceGuard=0;
+            int loss=squad.Tick(t,body,slow,ref practiceGuard);
             if(loss>0) { health=Mathf.Max(0,health-loss); hurt=t+.3f; }
             if(health==0 || t>=60) { ended=true; return; }
         }
@@ -283,6 +292,7 @@ public partial class Range2080 : MonoBehaviour
     {
         if(weapon.vex.Showing) return;
         FlyDrone();
+        if(pulse) UpdateRecon();
         if(core && !match.Alive(0)) return;
         bool usingCore=core && match.User==0;
         bool defuse=usingCore && match.State==CoreBreak.Phase.Armed;

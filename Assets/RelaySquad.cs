@@ -83,7 +83,9 @@ public class RelaySquad
         }
     }
 
-    public int Tick(float t,CharacterController player,HitSlow playerSlow)
+    public RelayDrone Drone(int i)=>bots[i].drone;
+
+    public int Tick(float t,CharacterController player,HitSlow playerSlow,ref int guard)
     {
         Warning=false;
         int damage=0;
@@ -126,8 +128,10 @@ public class RelaySquad
             b.fire=t+3.75f;
             RangeFX.Sound("laser",origin,.65f);
             if(found && contact.collider==player) {
-                damage+=25;
-                playerSlow.Apply(sources[i],t);
+                playerSlow.Apply(sources[i],t,guard>0);
+                int absorbed=Mathf.Min(25,guard);
+                guard-=absorbed;
+                damage+=25-absorbed;
             }
         }
         return damage;

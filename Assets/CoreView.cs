@@ -125,8 +125,8 @@ public partial class Range2080
         if(before==CoreBreak.Phase.Buy) {
             int click=hud==null?0:hud.click;
             if(hud!=null) hud.click=0;
-            if(click==11 || click==12) ChooseHero(click==12);
-            else if(Input.GetKeyDown(KeyCode.H)) ChooseHero(!lyra);
+            if(click>=11 && click<=13) ChooseHero((HeroId)(click-11));
+            else if(Input.GetKeyDown(KeyCode.H)) ChooseHero(NextHero);
             if(click==7 || Input.GetKeyDown(KeyCode.A)) match.ChooseSite(0);
             if(click==8 || Input.GetKeyDown(KeyCode.B)) match.ChooseSite(1);
             for(int k=0;k<3;k++) {
@@ -144,7 +144,7 @@ public partial class Range2080
         int previous=match.User;
         bool busy=previous==0 || elapsed<equipAt;
         if(before!=CoreBreak.Phase.Buy && match.Playing && match.Alive(0)) {
-            if(!busy && !(Input.GetKey(KeyCode.G) && match.Eligible(0))) Heal();
+            if(!pulse && !busy && !(Input.GetKey(KeyCode.G) && match.Eligible(0))) Heal();
             Move(elapsed,dt);
             match.units[0].pos=Flat(transform.position);
             Physics.SyncTransforms();

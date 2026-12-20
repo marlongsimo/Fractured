@@ -29,18 +29,18 @@ public class CheckHud : HudLayout {
         var m=new CoreBreak(new HarborGrid(File.ReadAllText("Assets/Resources/NeoHarbor/Obstacles.txt")));
         m.Select(1);m.SelectShield(1);m.Clock=12;
         var profiles=new[]{spark,rift,rifle};
-        var u=new CheckHud{Lyra=true};
-        Console.WriteLine("<!doctype html><meta charset=utf-8><base href='"+root+"'><style>@font-face{font-family:largeText;src:url(BarlowCondensed-Bold.ttf)}@font-face{font-family:baseText;src:url(Barlow-SemiBold.ttf)}body{margin:0;white-space:pre}section{position:relative;width:1280px;height:720px;overflow:hidden;background:center/cover url(Lyra-Grip.png)}#shop{background-image:url(NeoHarbor.png)}section:not(:target){display:none}</style><section id=shop>");
+        var u=new CheckHud{Hero=HeroId.Pulse};
+        Console.WriteLine("<!doctype html><meta charset=utf-8><base href='"+root+"'><style>@font-face{font-family:largeText;src:url(BarlowCondensed-Bold.ttf)}@font-face{font-family:baseText;src:url(Barlow-SemiBold.ttf)}body{margin:0;white-space:pre}section{position:relative;width:1280px;height:720px;overflow:hidden;background:center/cover url(Pulse-Grip.png)}#shop{background-image:url(NeoHarbor.png)}section:not(:target){display:none}</style><section id=shop>");
         u.Shop(m,profiles,false);
-        if(u.buttons.Count!=11 || !u.buttons.Contains(11) || !u.buttons.Contains(12)) throw new Exception("purchase controls");
+        if(u.buttons.Count!=12 || !u.buttons.Contains(13) || !u.buttons.Contains(11) || !u.buttons.Contains(12)) throw new Exception("purchase controls");
         Console.WriteLine("</section><section id=game>");
         m.Start();m.Clock=68;m.Wins=3;m.Losses=2;m.units[4].hp=0;
         var gun=new WeaponState(rift);
         for(int i=0;i<6;i++) gun.Fire(i*.2f,true,true);
         u.Score(m);
         u.Marker(569,223,0,6,false);u.Marker(1200,259,1,15,false);
-        u.Vitals(200,1,16,false,false,"GEHEN",.48f,0,0);
-        u.HealHint("Q    Relay 1    /    120 LP");
+        u.Vitals(200,1,16,false,false,"GEHEN",.48f,0,15);
+        u.HealHint("Sensor   /   9 s");
         u.Ammo(1,gun,2);
         u.Reticle(12,0,0,false);
         Console.WriteLine("</section><section id=plant>");
@@ -49,8 +49,10 @@ public class CheckHud : HudLayout {
         Console.WriteLine("</section>");
         Console.SetOut(TextWriter.Null);
         foreach(float width in new[]{1280f,1680f}) foreach(float height in new[]{720f,800f,960f}) {
-            u.Lyra=width==1280;u.W=width;u.H=height;u.buttons.Clear();
+            u.Hero=width==1280?HeroId.Lyra:HeroId.Vex;u.W=width;u.H=height;u.buttons.Clear();
             u.Shop(m,profiles,true);u.Score(m);u.Vitals(5,2,50,true,true,"SPRINT",1,5,10);
+            if(u.Hero==HeroId.Lyra) u.GuardBar(25);
+            u.Contact(400,350,10,1);
             u.Ammo(1,new WeaponState(rift),0);u.Objective("GEGNER / ENTSCHÄRFEN",.95f,Red);
         }
     }

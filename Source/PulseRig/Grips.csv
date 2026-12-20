@@ -1,0 +1,10 @@
+Weapon,VexFrame,Anchor,BlenderX_m,BlenderY_m,BlenderZ_m,UnityRight_m,UnityUp_m,UnityForward_m
+Spark,15,WeaponSocket,0.108,0.372,-0.151,0.108,-0.151,0.372
+Spark,15,RightHand,0.150,0.317,-0.159,0.150,-0.159,0.317
+Spark,15,LeftHand,0.035,0.328,-0.162,0.035,-0.162,0.328
+Rift,76,WeaponSocket,0.108,0.313,-0.193,0.108,-0.193,0.313
+Rift,76,RightHand,0.153,0.258,-0.201,0.153,-0.201,0.258
+Rift,76,LeftHand,0.076,0.468,-0.192,0.076,-0.192,0.468
+Vesper72,143,WeaponSocket,0.109,0.337,-0.208,0.109,-0.208,0.337
+Vesper72,143,RightHand,0.156,0.282,-0.216,0.156,-0.216,0.282
+Vesper72,143,LeftHand,0.081,0.608,-0.202,0.081,-0.202,0.608

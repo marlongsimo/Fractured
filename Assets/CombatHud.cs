@@ -65,10 +65,10 @@ public partial class Range2080
         if(hud==null) hud=new CombatHud();
         var u=hud;
         u.Begin();
-        u.Lyra=lyra;
+        u.Hero=selected;
         float x=u.W/2,y=u.H/2;
         if(weapon.vex.Showing) {
-            u.Brand(lyra?"LYRA    /    SUPPORT":"VEX    /    DUELLANT");
+            u.Brand(pulse?"PULSE    /    AUFKLÄRUNG":lyra?"LYRA    /    SUPPORT":"VEX    /    DUELLANT");
             u.Objective("A / D   DREHEN       V   ZURÜCK",-1,Mint);
             return;
         }
@@ -128,6 +128,8 @@ public partial class Range2080
         int penalty=Mathf.RoundToInt(100*Penalty(elapsed));
         if(penalty>0 && elapsed>=dashEnd) stance+="     TEMPO -"+penalty+" %";
         u.Vitals(health,core?match.ShieldTier:0,core?match.units[0].shield:0,core && elapsed<breakUntil,elapsed<hurt,stance,noise,ready-elapsed,healAt-elapsed);
+        if(pulse) ReconHud(u);
+        if(lyra && Protection>0) u.GuardBar(Protection);
         if(lyra && (!core || match.User!=0)) {
             if(elapsed<feedbackUntil) u.HealHint(feedback);
             else if(healCandidate>=0) u.HealHint("Q    "+(healCandidate==0?"Lyra":"Relay "+healCandidate)

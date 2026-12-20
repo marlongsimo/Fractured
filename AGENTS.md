@@ -23,6 +23,6 @@ Der Nutzer hat für Fractured die Arbeit mit Unteragenten unter zentraler Leitun
 
 ## Gemeinsame Prüfung
 
-Im Projektordner führt `bash Source/check.sh` acht Prüfgruppen mit Python 3 und Mono aus. Temporäre Ausgaben bleiben pro Aufruf getrennt. Bei Änderungen an Simulationen die Unterschiede zu den Referenzdaten erklären, bevor diese aktualisiert werden.
+Im Projektordner führt `bash Source/check.sh` zehn Prüfgruppen mit Python 3 und Mono aus. Temporäre Ausgaben bleiben pro Aufruf getrennt. Bei Änderungen an Simulationen die Unterschiede zu den Referenzdaten erklären, bevor diese aktualisiert werden.
 
 Unity-spezifische Änderungen zusätzlich im Editor prüfen, sofern verfügbar. Für die Bedienung insbesondere Kauf per Maus und Tastatur, Pause, Mausfang, Zielwahl und Interaktionsabbruch testen. Fehlende Spieltests ausdrücklich angeben.

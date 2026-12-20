@@ -2,16 +2,20 @@ using UnityEngine;
 
 public partial class Range2080
 {
-    bool lyra;
+    HeroId selected;
+    bool lyra=>selected==HeroId.Lyra;
+    bool pulse=>selected==HeroId.Pulse;
+    HeroId NextHero=>(HeroId)(((int)selected+1)%3);
     LyraDroneView drone;
     float beamUntil,feedbackUntil;
     int patient=-1,healCandidate=-1;
     string feedback;
 
-    void ChooseHero(bool support)
+    void ChooseHero(HeroId hero)
     {
-        if(lyra==support || !weapon.SelectHero(support)) return;
-        lyra=support;
+        if(selected==hero || !weapon.SelectHero(hero)) return;
+        selected=hero;
+        ResetRecon();
         if(lyra && drone==null) drone=new LyraDroneView(transform,0);
         ResetDrone();
         if(!core) ResetRound();

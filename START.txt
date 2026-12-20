@@ -1,19 +1,19 @@
-FRACTURED  /  Erde 2080  /  Core Break 0.9.8
+FRACTURED  /  Erde 2080  /  Core Break 0.9.9
 In Unity Hub den entpackten Ordner Fractured als lokales Projekt hinzufügen.
 Eine aktuelle Unity 6 LTS für Apple Silicon verwenden. Projektversion bei Bedarf aktualisieren.
 Im Editor die leere Standardszene behalten und Play drücken. Der Platz entsteht erst im Spiel.
 Falls Unity nach der Eingabe fragt, Active Input Handling auf Both oder Input Manager (Old) stellen.
 Ins Game-Fenster klicken. WASD bewegt, Maus zielt, Linksklick feuert, R lädt nach,
-Leertaste springt, E beschleunigt in Laufrichtung, Esc gibt die Maus frei.
+Leertaste springt, Q und E aktivieren Heldenfähigkeiten, Esc gibt die Maus frei.
 WAFFEN · Balance aus 0.9.4
 Spark feuert einmal pro Klick, Rift bei gedrückter Maustaste. B schaltet die Vesper72 im Gefecht zwischen Automatik und Dreiersalve um. Das HUD zeigt Magazin und Reserve.
 Im Training und in der Erkundung starten 1, 2 und 3 den Modus mit der gewählten Waffe neu. Alle Werte stehen in WAFFEN.md.
 
 CORE BREAK · Standardmodus
-Du spielst VEX oder Lyra mit zwei türkisfarbenen Bots gegen drei rote Gegner. Pro Runde hat jede Figur ein Leben. Teamfarben bleiben beim Seitenwechsel erhalten.
+Du spielst VEX, Lyra oder Pulse mit zwei türkisfarbenen Bots gegen drei rote Gegner. Pro Runde hat jede Figur ein Leben. Teamfarben bleiben beim Seitenwechsel erhalten.
 15 s Kaufzeit. Waffe, Schild und Teamziel anklicken und mit Bereit starten. Alternativ die Tastatur verwenden. 1 = Spark (Pistole, gratis), 2 = Rift (MP, 900 CR), 3 = Vesper 72 (Sturmgewehr, 1500 CR). Alle drei Waffen verwenden eigene Modelle. Die Auswahl ist bis zum Rundenstart änderbar. Mit Enter starten oder warten.
 4 = ohne Schild, 5 = leicht (25 Punkte, 300 CR), 6 = schwer (50 Punkte, 700 CR). Bei zu wenig Guthaben zuerst die Waffe oder den Schild abwählen. Die Summe wird zum Rundenstart abgezogen.
-V und A/D zeigen VEX von hinten mit der aktuellen Ausrüstung. Schildpunkte verfallen am Rundenende. Q heilt nur Lebenspunkte. Restschaden geht durch. Solange vor einem Treffer Schildpunkte übrig sind, wird die Stärke der Verlangsamung halbiert. Das gilt auch beim Bruch.
+V öffnet die Heldenansicht, A und D drehen die Figur. Schildpunkte verfallen am Rundenende. Heilung füllt nur Lebenspunkte auf. Restschaden geht durch. Solange vor einem Treffer Schildpunkte übrig sind, wird die Stärke der Verlangsamung halbiert. Das gilt auch beim Bruch.
 Core Break verwendet für die beiden Begleitbots jedes Teams feste leichte bzw. schwere Schilde. Der dritte gegnerische Bot bleibt ohne Schild. Die Trainingsdrohnen bleiben unverändert.
 Startkapital 1800 CR. Sieg bringt 1600 CR, Niederlage 1100 CR. Höchststand 5000 CR. Die Waffe wird pro Runde neu gekauft.
 Als Angreifer während des Kaufs mit A oder B den Bots das Ziel vorgeben. Im Spiel wieder WASD zum Bewegen. An beiden Punkten kann jeder Angreifer den gemeinsamen Kern platzieren.
@@ -26,7 +26,7 @@ Esc pausiert. Esc oder ein Klick auf Weiterspielen setzt fort. Die bisherigen VE
 TRAINING UND ERKUNDUNG
 Zerstöre 5 Drohnen in 60 Sekunden. Der Schaden hängt von Waffe, Entfernung, Deckung und Trefferzone ab.
 Roter Laser = binnen 0,8 Sekunden seitlich ausweichen. Ein Treffer kostet 25 LP.
-Q heilt bis zu 65 LP alle 10 Sekunden. E hat 5 Sekunden Abklingzeit.
+VEX heilt mit Q bis zu 65 LP alle 10 Sekunden. E hat 5 Sekunden Abklingzeit.
 T startet jederzeit neu. Esc pausiert. Esc oder ein Klick auf Weiterspielen setzt fort.
 Lokaler Prototyp mit Vesper72, Relay und Neo Harbor. Noch kein Test im Unity-Editor.
 Rechte Maustaste halten zum Anvisieren. R nach einem Schuss zeigt den Magazinwechsel. Die Datei in Source ist eine Reserve und wird nicht zusätzlich importiert.
@@ -81,6 +81,13 @@ In der Kaufphase 2 und Enter drücken. Mit der rechten Maustaste ins Visier wech
 Den A/B-Wegweisern folgen, im Leuchtring stehen bleiben und G halten. VEX duckt sich und bedient das Core Device. Die Maus bleibt mit verringerter Empfindlichkeit aktiv. Das Startsignal ist für Bots hörbar. Loslassen oder Fortbewegen bricht ab. Die Waffe ist nach 0,35 s wieder einsatzbereit. Die Bodenplatte des aktiven Kerns pulsiert.
 
 0.9.8 · Lyra und ihre Heilungsdrohne
-In der Kaufphase VEX oder LYRA anklicken oder H drücken. Die Wahl bleibt für die nächste Runde erhalten. Ein laufendes Gefecht in Core Break sperrt die Heldenwahl. In Training und Erkundung startet H den Modus mit dem anderen Helden neu. V zeigt die gewählte Figur, A und D drehen sie.
-Lyra behält vorerst den Dash auf E. Für Q zeigt das HUD den verwundeten Verbündeten mit den wenigsten LP in Sichtweite bis 12 m an. Bei Gleichstand zählt die kürzere Distanz. Ohne geeignetes Teamziel ist Selbstheilung möglich. Q heilt sofort bis zu 65 LP, maximal auf 200. Schilde bleiben unverändert. Ohne Heilziel wird keine Abklingzeit verbraucht. Nach erfolgreicher Heilung ist Q für 10 s gesperrt. Im Training ist nur Selbstheilung möglich.
+In der Kaufphase VEX, LYRA oder PULSE anklicken oder H drücken. Die Wahl bleibt für die nächste Runde erhalten. Ein laufendes Gefecht in Core Break sperrt die Heldenwahl. In Training und Erkundung startet H den Modus mit dem nächsten Helden neu. V zeigt die gewählte Figur, A und D drehen sie.
+Für Q zeigt das HUD den verwundeten Verbündeten mit den wenigsten LP in Sichtweite bis 12 m an. Bei Gleichstand zählt die kürzere Distanz. Ohne geeignetes Teamziel ist Selbstheilung möglich. Q heilt sofort bis zu 65 LP, maximal auf 200. Schilde bleiben unverändert. Ohne Heilziel wird keine Abklingzeit verbraucht. Nach erfolgreicher Heilung ist Q für 10 s gesperrt. Im Training ist nur Selbstheilung möglich.
 Beim Platzieren und Entschärfen klappt die Drohne ihre Flügel ein. Bei der Bedienung des Kerns und während der anschließenden Waffenaufnahme ist die Heilung gesperrt.
+
+0.9.9 · Schutz und Aufklärung
+Lyra E – Der Schutzimpuls gibt Lyra und sichtbaren lebenden Verbündeten im Umkreis von 8 m je 25 zusätzliche Schildpunkte für 5 s. Eingehende Treffer verbrauchen zuerst diesen Schutz, dann gekaufte Schildpunkte und zuletzt LP. Die Trefferverlangsamung bleibt bei aktivem Schutz halbiert. Abklingzeit 16 s.
+
+Pulse Q – Im Stand oder beim Gehen auf eine freie Stelle vor dir ausrichten. Der Melder steht 1,45 m vor Pulse, klappt innerhalb von 0,8 s auf und verschwindet 12 s nach dem Aufstellen. Bewegungen ab 0,35 m/s im Umkreis von 7 m lösen eine 1,5 s lange Markierung aus. Bei fortgesetzter Bewegung erneuert sie sich. Eine fehlgeschlagene Platzierung verbraucht die Fähigkeit nicht. Abklingzeit 18 s.
+Pulse E – Das Projektil fliegt mit 30 m/s bis zum ersten Treffer oder maximal 32 m weit. Der Scan erfasst auch stillstehende Gegner innerhalb von 10 m und markiert sie für 3 s. Abklingzeit 14 s.
+Beide Geräte brauchen zum Erfassen freie Sicht vom Gerät zum Gegner. Nach der Erfassung bleibt die Markierung bis zum Ablauf auch hinter Deckung sichtbar. Begleitbots ohne aktuelles Angriffsziel erhalten die zuletzt erkannte Position. Pulse hat keine Selbstheilung und keinen Dash.

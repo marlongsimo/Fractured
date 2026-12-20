@@ -4,15 +4,16 @@ public sealed class VexView : MonoBehaviour
 {
     Material suit;
     Transform support, hero, hand, fallbackGrips;
-    bool lyra;
-    readonly Transform[] previews=new Transform[2];
-    readonly ShieldCells[] shields=new ShieldCells[2];
+    HeroId selected;
+    bool lyra=>selected==HeroId.Lyra;
+    readonly Transform[] previews=new Transform[3];
+    readonly ShieldCells[] shields=new ShieldCells[3];
     LyraDroneView companion;
     Transform dock;
-    public void SelectHero(bool supportHero)
+    public void SelectHero(HeroId heroId)
     {
-        lyra=supportHero;
-        if(fallbackGrips) fallbackGrips.gameObject.SetActive(!lyra);
+        selected=heroId;
+        if(fallbackGrips) fallbackGrips.gameObject.SetActive(selected==HeroId.Vex);
     }
     Vector3 handHome;
     Vector3 home;
@@ -94,14 +95,15 @@ public sealed class VexView : MonoBehaviour
     }
     void BuildPreview(int slot)
     {
-        var root=new GameObject(lyra?"Lyra":"VEX").transform;
+        var root=new GameObject(selected.ToString()).transform;
         root.position=new Vector3(0,100,0);
         previews[slot]=root;
-        var material=lyra?AtlasMaterial.Create("LyraRig/Textures/Lyra",1.55f):suit;
-        var levels=new LOD[lyra?3:1];
+        bool lod=selected!=HeroId.Vex;
+        var material=lod?AtlasMaterial.Create($"{selected}Rig/Textures/{selected}",1.55f):suit;
+        var levels=new LOD[lod?3:1];
         float[] cutoffs={.42f,.18f,.008f};
         for(int i=0;i<levels.Length;i++) {
-            var path=lyra?"LyraRig/Models/Lyra"+(i==0?"":"_LOD"+i):"Vex/Vex";
+            var path=lod?$"{selected}Rig/Models/{selected}"+(i==0?"":"_LOD"+i):"Vex/Vex";
             var model=Instantiate(Resources.Load<GameObject>(path),root,false).transform;
             var animator=model.GetComponent<Animator>();
             if(animator) { animator.applyRootMotion=false; animator.enabled=false; }
@@ -125,11 +127,11 @@ public sealed class VexView : MonoBehaviour
                 socket?socket.position:root.position+new Vector3(0,1.389f,.184588f),Vector3.forward,29);
             if(lyra) dock=Find("DroneSocket");
         }
-        if(lyra) {
+        if(lod) {
             var group=root.gameObject.AddComponent<LODGroup>();
             group.SetLODs(levels);
             group.RecalculateBounds();
-            companion=new LyraDroneView(root,29);
+            if(lyra) companion=new LyraDroneView(root,29);
         }
     }
 
@@ -140,7 +142,7 @@ public sealed class VexView : MonoBehaviour
             hero.gameObject.SetActive(false);
             return;
         }
-        int slot=lyra?1:0;
+        int slot=(int)selected;
         if(!previews[slot]) BuildPreview(slot);
         hero=previews[slot];
         cells=shields[slot];

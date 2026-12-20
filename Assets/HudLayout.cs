@@ -6,7 +6,9 @@ public abstract class HudLayout
     protected abstract void Paint(float x,float y,float w,float h,string tint,string icon);
     protected abstract void Label(float x,float y,string value,int size,string tint,int align,bool display);
     protected abstract bool Target(int id,float x,float y,float w,float h);
-    public bool Lyra;
+    public HeroId Hero;
+    bool Lyra=>Hero==HeroId.Lyra;
+    bool Pulse=>Hero==HeroId.Pulse;
     public float W=1280,H=720;
     public const string White="F6FAFF", Mint="59F4CF", Red="FF716D", Sky="7BCBFF", Ink="071320", Fog="AEC3D3", Panel="091624EF", Line="3B5265", Lime="DEFF65";
     public void Box(float x,float y,float w,float h,string c,string icon=null) {
@@ -45,10 +47,11 @@ public abstract class HudLayout
         Title(l+1068,t+19,"RUNDE  "+m.Round+"    /    "+(m.Attack?"ANGRIFF":"VERTEIDIGUNG"),22,Mint,2);
         Box(l,t+59,1068,1,Line);
         Title(l,t+106,"AUSRÜSTUNG",52);
-        Button(11,l+285,t+81,140,"VEX",!Lyra);
-        Button(12,l+431,t+81,140,"LYRA",Lyra);
-        Txt(l+586,t+96,"H   Wechsel",14,Fog);
-        Txt(l+586,t+119,Lyra?"Q   Heildrohne":"Q   Selbstheilung",14,Mint);
+        Button(11,l+268,t+81,90,"VEX",Hero==HeroId.Vex);
+        Button(12,l+364,t+81,90,"LYRA",Lyra);
+        Button(13,l+460,t+81,90,"PULSE",Pulse);
+        Txt(l+565,t+96,Pulse?"E   Scanprojektil":Lyra?"E   Schutzimpuls":"E   Dash",14,Fog);
+        Txt(l+565,t+119,Pulse?"Q   Sensor":Lyra?"Q   Heildrohne":"Q   Selbstheilung",14,Mint);
         Txt(l+809,t+95,"GUTHABEN",14,Fog,2);
         Title(l+809,t+122,m.Credits+" CR",29,White,2);
         Box(l+834,t+85,1,54,Line);
@@ -94,7 +97,7 @@ public abstract class HudLayout
         Button(9,l+789,t+493,279,"BEREIT    /    ENTER",true);
         Box(l,t+571,1068,1,Line);
         Txt(l,t+598,m.Attack?"Im Zielring stehen bleiben und G zum Platzieren halten.":"Am aktiven Kern stehen bleiben und G zum Entschärfen halten.",17);
-        Txt(l+1068,t+598,"V   Held ansehen        Esc   Pause",16,Fog,2);
+        Txt(l+1068,t+598,"H   Wechsel      V   Ansicht      Esc   Pause",16,Fog,2);
     }
     public void Score(CoreBreak m) {
         float x=W/2;
@@ -142,6 +145,24 @@ public abstract class HudLayout
         Box(x,y+59,145,3,Line);
         Box(x,y+59,145*(1-Math.Max(0,remaining)/duration),3,c);
     }
+    public void Contact(float x,float y,int metres,float opacity) {
+        string c=opacity>.75f?Sky:opacity>.5f?"7BCBFFAA":opacity>.25f?"7BCBFF66":"7BCBFF33";
+        float half=Math.Max(16,Math.Min(64,330f/Math.Max(1,metres)));
+        for(int i=-1;i<=1;i+=2) for(int j=-1;j<=1;j+=2) {
+            Box(x+i*half-(i>0?10:0),y+j*half,12,2,c);
+            Box(x+i*half,y+j*half-(j>0?10:0),2,12,c);
+        }
+        if(opacity>.5f) {
+            Box(x-34,y-half-26,68,22,Panel);
+            Txt(x,y-half-15,metres+" m",15,Sky,1);
+        }
+    }
+    public void GuardBar(int guard) {
+        Box(30,H-164,198,33,Panel);
+        Box(41,H-158,20,20,Sky,"Guard");
+        Txt(70,H-148,"IMPULS    +"+guard,15,Sky);
+        Box(169,H-151,48f*guard/LyraGuard.Amount,7,Sky);
+    }
     public void HealHint(string text) {
         Box(W/2-118,H-134,236,34,Panel);
         Txt(W/2,H-117,text,17,Mint,1);
@@ -151,7 +172,7 @@ public abstract class HudLayout
         string c=hurt||hp<=50?Red:Mint;
         Box(30,y,308,95,Panel);
         Box(30,y,4,95,c);
-        Title(49,y+27,Lyra?"LYRA":"VEX",23,c);
+        Title(49,y+27,Hero.ToString().ToUpperInvariant(),Pulse?20:23,c);
         Title(111,y+26,hp.ToString(),39);
         Box(193,y+16,21,21,broken?Red:Sky,"Guard");
         Title(220,y+26,broken?"BRUCH":shield.ToString(),22,broken?Red:Sky);
@@ -166,8 +187,8 @@ public abstract class HudLayout
         }
         Txt(49,y+81,stance,13,Fog);
         Txt(320,y+81,sound>.65f?"LAUT":sound>.2f?"HÖRBAR":"LEISE",13,Fog,2);
-        Ability(W/2-149,"Boost","E","DASH",dash,5);
-        Ability(W/2+4,"Heal","Q",Lyra?"DROHNE":"HEILUNG",heal,10);
+        Ability(W/2-149,Pulse?"Probe":Lyra?"Guard":"Boost","E",Pulse?"SCAN":Lyra?"SCHUTZ":"DASH",dash,Pulse?ReconRules.ProbeCooldown:Lyra?(int)LyraGuard.Cooldown:5);
+        Ability(W/2+4,Pulse?"Sensor":"Heal","Q",Pulse?"SENSOR":Lyra?"DROHNE":"HEILUNG",heal,Pulse?ReconRules.SensorCooldown:10);
     }
     public void Ammo(int index,WeaponState gun,float now) {
         float x=W-338,y=H-126;
