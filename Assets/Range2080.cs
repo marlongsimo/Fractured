@@ -41,7 +41,7 @@ public partial class Range2080 : MonoBehaviour
         if(!FindFirstObjectByType<AudioListener>()) eye.gameObject.AddComponent<AudioListener>();
         SetupCore();
         profile=profiles[2];
-        squad=new RelaySquad();
+        squad=new RelaySquad { Incoming=Incoming };
         weapon=gameObject.AddComponent<VesperView>();
         weapon.Setup(eye);
         gameObject.layer=8;
@@ -58,6 +58,8 @@ public partial class Range2080 : MonoBehaviour
 
     void ResetRound()
     {
+        RangeFX.StopAudio();
+        RangeFX.Advance(float.MaxValue);
         paused=false;
         if(hud!=null) hud.click=0;
         weapon.ResetPose();
@@ -88,7 +90,8 @@ public partial class Range2080 : MonoBehaviour
         noise=volume;
         float radius=clip=="step"?(crouch?2f:sprint?16f:6f):clip=="dash"?17f:19f;
         Hear(elapsed,radius);
-        RangeFX.Sound(clip,transform.position,volume);
+        if(clip=="step") RangeFX.Footstep(transform.position,volume);
+        else RangeFX.Sound(clip,transform.position,volume);
     }
 
     float Penalty(float t)=>core?match.units[0].slow.Reduction(match.Time):slow.Reduction(t);
@@ -200,6 +203,7 @@ public partial class Range2080 : MonoBehaviour
             return;
         }
         float dt=Time.deltaTime, t=elapsed+=dt;
+        RangeFX.Advance(dt);
         if(core) { UpdateCore(dt);return; }
         if(!pulse) Heal();
         Move(t,dt);
@@ -229,7 +233,7 @@ public partial class Range2080 : MonoBehaviour
         if(waitForRelease || !gun.Fire(t,Input.GetMouseButtonDown(0),Input.GetMouseButton(0))) return;
         weapon.Fire(t);
         Hear(t,30);
-        RangeFX.Sound("shot",transform.position,.85f,false);
+        RangeFX.Shot(core?match.Gun:practiceGun,transform.position,false);
         var offset=Random.insideUnitCircle*Mathf.Tan(cone*Mathf.Deg2Rad);
         Vector3 direction=eye.transform.TransformDirection(new Vector3(offset.x,offset.y,1).normalized);
         float gain=Mathf.Lerp(1,.68f,focus)*(1+.065f*burst);
@@ -264,10 +268,14 @@ public partial class Range2080 : MonoBehaviour
         if(core) {
             int id=pawn.Id;
             if(id<3 || !match.Alive(id)) return;
+            var victim=match.units[id];
+            bool shielded=victim.shield+LyraGuard.Points(match,id)>0;
             match.Hit(0,id,amount,profile.Class,profile.slowStrength,profile.slowSeconds);
+            if(shielded && victim.shield+victim.GuardAt(match.Time)==0) crackUntil=t+.5f;
         } else squad.Hit(target,amount,t,profile,transform.position);
         damage=amount;
         critical=zone==HitZone.Head;
+        if(critical) headUntil=t+.36f;
         hit=t+.19f;
         RangeFX.Sound(critical?"crit":"ping",transform.position,.4f,false);
         ended=!core && squad.Score>=5;

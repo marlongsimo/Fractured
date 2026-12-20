@@ -11,7 +11,7 @@ case "$#:$*" in
     *) fail "Aufruf: bash Mac/package.sh [--release]" ;;
 esac
 [[ $(uname -s) == Darwin ]] || fail "Zum Verpacken ist macOS erforderlich."
-version=0.11.0
+version=0.12.0
 out="$PWD/Builds/macOS"
 app="$out/Fractured.app"
 name="Fractured-$version-arm64.dmg"

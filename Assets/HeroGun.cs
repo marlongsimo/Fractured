@@ -6,7 +6,10 @@ public sealed class HeroGun
 {
     static readonly Material[] finishes = new Material[3];
     readonly Transform grip, leftHand, leftKnuckle;
-    Transform model, magazine;
+    readonly WeaponEffects effects;
+    readonly Quaternion home;
+    Transform model, magazine, action;
+    Vector3 closed, port;
     Vector3 seated, centre, muzzle;
     int equipped = -1;
 
@@ -29,6 +32,23 @@ public sealed class HeroGun
         grip.gameObject.layer = rightHand.gameObject.layer;
         grip.SetPositionAndRotation(rightHand.position + aim * new Vector3(-.037f, 0, .058f), aim);
         grip.SetParent(rightHand, true); // Preserve metre units across FBX armature scales.
+        home = grip.localRotation;
+        effects = new WeaponEffects(grip,grip.gameObject.layer);
+    }
+
+    public void Shot()
+    {
+        if (equipped < 0 || !grip.gameObject.activeSelf) return;
+        effects.Shot(equipped,muzzle,port);
+        Recoil();
+    }
+
+    void Recoil()
+    {
+        float rise = equipped == 0 ? 6 : equipped == 1 ? 2 : 3.5f;
+        grip.localRotation = home * Quaternion.Euler(-rise * effects.Kick(equipped),0,0);
+        action.localPosition = closed;
+        action.position -= grip.forward * (.03f * effects.Slide);
     }
 
     void Equip(int gun)
@@ -58,6 +78,9 @@ public sealed class HeroGun
             model.localPosition -= Local("Grip_R");
             muzzle = Local("Muzzle");
         }
+        action = Part(gun==0 ? "Slide" : "Bolt");
+        closed = action.localPosition;
+        port = gun==0 ? new Vector3(.02f,.064f,.025f) : Local("Bolt") + Vector3.right*.04f;
         seated = magazine.localPosition;
         centre = magazine.GetComponent<MeshFilter>().sharedMesh.bounds.center;
         if (!finishes[gun]) {
@@ -71,12 +94,16 @@ public sealed class HeroGun
         equipped = gun;
     }
 
-    public void Sync(int gun, float reloadPhase, bool visible)
+    public void Sync(int gun, float reloadPhase, bool visible, float dt = -1)
     {
         bool show = visible && gun >= 0 && gun < finishes.Length;
         if (grip.gameObject.activeSelf != show) grip.gameObject.SetActive(show);
-        if (!show) return;
+        if (!show) { effects.Reset(); return; }
         if (gun != equipped) Equip(gun);
+        if (dt < 0) dt=Time.deltaTime;
+        effects.Tick(dt,gun);
+        Recoil();
+        effects.MoveCases(dt);
         magazine.localPosition = seated;
         // Match left-hand travel on the 54-frame Reload take, including interrupted reloads.
         if (reloadPhase <= .1f || reloadPhase >= .8f) return;

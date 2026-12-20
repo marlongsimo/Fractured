@@ -82,3 +82,11 @@ blender -b Source/NeoHarbor/NeoHarbor.blend -P Source/Preview099/Arms.py
 ```
 
 Im Unity-Editor die drei Helden nacheinander auswählen, Waffengriffe, LOD-Wechsel und Sichtfeld prüfen. In Core Break Lyras Impuls mit und ohne Kaufschild testen. Für Pulse die Sensorplatzierung an Wänden, den Projektilflug und die Zielmarkierung bei unterbrochener Sicht prüfen.
+
+## 0.12.0 · Combat & Movement
+
+Die [Neo-Harbor-Pakete](Source/NeoHarborHeroes/README.md) liefern die zusätzlichen Körperanimationen für Lyra und Pulse sowie VEX in drei Detailstufen. Der Shader TeamArmor liest die Maske bei VEX über den zweiten UV-Kanal, bei Lyra und Pulse über den ersten. HeroArmor teilt Skelett und Trefferkapseln zwischen allen Detailstufen. Bei einer relativen Bildschirmhöhe unter 44 % und 19 % wechselt das Modell, abhängig von der eingestellten Grafikqualität.
+
+Für den Geometrievergleich aus dem Projektordner `blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P Source/CheckArmor.py` ausführen. In Unity zuerst Tools → Fractured → Build Body Motion und anschließend Check Hero Combat ausführen. Beide laufen vor dem Mac-Export automatisch. Die 32 Zusatzclips liegen in den Controllern von Lyra und Pulse. JumpStart, AirLoop und Land sind für spätere KI-Sprünge vorbereitet. Der bisherige Vorschauzyklus mit V nutzt weiterhin 13 Clips pro Figur.
+
+[Die Audioquellen und die Hörprobe](Source/Audio/README.md) lassen sich mit Python erzeugen. Das Spiel verwendet bis zu 24 Audiokanäle, 64 kurzlebige Effekte und 20 Hülsen je Schütze.

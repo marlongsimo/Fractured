@@ -10,7 +10,7 @@ public abstract class HudLayout
     bool Lyra=>Hero==HeroId.Lyra;
     bool Pulse=>Hero==HeroId.Pulse;
     public float W=1280,H=720;
-    public const string White="F6FAFF", Mint="59F4CF", Red="FF716D", Sky="7BCBFF", Ink="071320", Fog="AEC3D3", Panel="091624EF", Line="3B5265", Lime="DEFF65";
+    public const string White="F6FAFF", Mint="59F4CF", Red="FF716D", Orange="FF8A43", Sky="7BCBFF", Ink="071320", Fog="AEC3D3", Panel="091624EF", Line="3B5265", Lime="DEFF65";
     public void Box(float x,float y,float w,float h,string c,string icon=null) {
         if(w>0 && h>0) Paint(x,y,w,h,c,icon);
     }
@@ -105,7 +105,7 @@ public abstract class HudLayout
         Brand("CORE BREAK    /    "+(m.Attack?"ANGRIFF":"VERTEIDIGUNG"));
         Box(x-191,22,382,56,Panel);
         for(int i=0;i<2;i++) {
-            string team=i==0?Mint:Red;
+            string team=i==0?Mint:Orange;
             float a=x+(i==0?-191:70);
             Box(a,22,121,3,team);
             for(int j=0;j<3;j++)
@@ -203,6 +203,15 @@ public abstract class HudLayout
         Box(x+17,y+60,273*(loading?1-(gun.ReloadEnd-now)/p.reloadSeconds:(float)gun.Ammo/p.magazine),4,loading?Lime:c==Red?Red:Mint);
         Title(x+17,y+78,CoreBreak.Names[index],18);
         Txt(x+289,y+78,loading?"NACHLADEN":gun.Ammo+gun.Reserve==0?"LEER":gun.Label+(p.modes.Length>1?"   [B]":""),14,loading?Lime:Fog,2);
+    }
+    public void ImpactLabel(bool head,bool broken) {
+        if(!head && !broken) return;
+        float x=W/2,y=H/2+57;
+        string message=head?(broken?"KOPF  /  SCHILDBRUCH":"KOPFTREFFER"):"SCHILDBRUCH";
+        float width=head && broken?188:132;
+        Box(x-width/2,y-14,width,28,Panel);
+        Box(x-width/2,y+12,width,2,broken?Sky:Orange);
+        Title(x,y,message,16,head?Orange:Sky,1);
     }
     public void Reticle(float gap,float focus,int damage,bool critical) {
         float x=W/2,y=H/2;

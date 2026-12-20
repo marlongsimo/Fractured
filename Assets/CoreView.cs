@@ -46,9 +46,8 @@ public partial class Range2080
             if(id!=0 && broken) {
                 for(int n=0;n<8;n++) {
                     var q=Quaternion.Euler(0,45*n,0);
-                    var arc=RangeFX.Spark(null,Aim(id)+q*Vector3.forward*.6f,new Vector3(.28f,.05f,.04f),Color.cyan);
+                    var arc=RangeFX.Burst(Aim(id)+q*Vector3.forward*.6f,new Vector3(.28f,.05f,.04f),id<3?Color.cyan:HeroArmor.Enemy,.18f);
                     arc.transform.rotation=q;
-                    Destroy(arc,.18f);
                 }
             }
         };
@@ -66,19 +65,18 @@ public partial class Range2080
             b+=(b-a).normalized*4;
         }
         if(Physics.Linecast(a,b,out var wall,Geometry)) b=wall.point;
-        Color tint=i<3?Color.cyan:new Color(1,.32f,.18f);
-        Destroy(RangeFX.Spark(null,a,Vector3.one*.095f,tint),.045f);
+        Color tint=i<3?Color.cyan:HeroArmor.Enemy;
         if((a-b).sqrMagnitude>.001f) {
-            var beam=RangeFX.Spark(null,(a+b)*.5f,new Vector3(.012f,.012f,Vector3.Distance(a,b)),tint);
+            var beam=RangeFX.Burst((a+b)*.5f,new Vector3(.012f,.012f,Vector3.Distance(a,b)),tint,.055f);
             beam.transform.forward=b-a;
-            Destroy(beam,.055f);
         }
-        RangeFX.Sound("shot",a,.43f);
-        if(landed && j==0) hurt=elapsed+.3f;
+        RangeFX.Shot(match.units[i].gun,a,true);
+        if(landed && j==0) Incoming(i,a);
     }
 
     void RoundSpawn()
     {
+        ResetFeedback();
         watch=-1;equipAt=beep=breakUntil=deniedUntil=0;
         eye.fieldOfView=65;
         weapon.Show(true);
@@ -95,7 +93,10 @@ public partial class Range2080
 
     void SyncCore(float dt)
     {
-        for(int i=1;i<6;i++) team[i].Sync(match,dt);
+        for(int i=1;i<6;i++) {
+            team[i].Sync(match,dt);
+            BotSteps(i,dt);
+        }
         TeamEffects();
         sites.Sync(match);
         device.Sync(match);
@@ -126,7 +127,7 @@ public partial class Range2080
     {
         var before=match.State;
         if(before==CoreBreak.Phase.Complete) {
-            for(int i=1;i<6;i++) if(!match.Alive(i)) team[i].Sync(match,dt);
+            for(int i=1;i<6;i++) team[i].Sync(match,dt);
             return;
         }
         if(before==CoreBreak.Phase.Buy) {
@@ -160,6 +161,7 @@ public partial class Range2080
                 speed<.25f && elapsed>=dashEnd && reload==0 && Mathf.Abs(transform.position.y)<.35f;
             if(!use && !busy) Shoot(elapsed,dt); else gun.Interrupt();
         }
+        match.units[0].reloadEnd=match.Time+Mathf.Max(0,gun.ReloadEnd-elapsed);
         match.Tick(dt,use);
         if(previous==0 && match.User!=0) equipAt=elapsed+.35f;
         if(match.User>=0 && match.User!=previous) {

@@ -263,6 +263,78 @@ public static class CheckHeroes
         Check(player.revealUntil<=m.Time && player.hp==200,"sensor mark timeout");
     }
 
+    static void MovementAndCover()
+    {
+        var m=Lane(5,1);
+        var bot=m.units[5];
+        bot.pos=new V(5,0);
+        bot.plan=0;
+        bot.abilityQ=100;
+        var start=bot.pos;
+        m.Tick(Step,false);
+        float speed=bot.velocity.Length();
+        Check(speed>0 && speed<1,"accelerate from rest");
+        Check(V.Distance(bot.velocity,(bot.pos-start)/Step)<.0001f,"velocity reflects displacement");
+        m.Tick(Step,false);
+        Check(bot.velocity.Length()>speed && bot.velocity.Length()<1,"gradual acceleration");
+        m.Tick(Step,false,false);
+        Check(bot.velocity==V.Zero,"idle bot velocity");
+
+        m=Lane(5,1);
+        bot=m.units[5];
+        bot.pos=new V(5,0);
+        bot.abilityQ=100;
+        m.units[0].pos=new V(-6,0);
+        m.Hit(0,5,150,WeaponClass.Rifle);
+        Check(!grid.Hidden(bot.pos,m.units[0].pos),"initially exposed");
+        m.Tick(Step,false);
+        Check(bot.cover>m.Time && grid.Hidden(bot.goal,m.units[0].pos),"retreat goal breaks sight");
+        for(int i=0;i<75;i++) {
+            m.Tick(Step,false);
+            Check(grid.Free(bot.pos),"retreat stays on navigation grid");
+        }
+        Check(grid.Hidden(bot.pos,m.units[0].pos) && bot.velocity==V.Zero,"hold behind cover");
+
+        m=Lane(5,1);
+        bot=m.units[5];
+        bot.pos=new V(7,3);
+        bot.plan=0;
+        start=bot.pos;
+        m.Tick(Step,false);
+        Check(bot.skill=="Sensor","sensor placement starts");
+        for(int i=0;i<64;i++) {
+            m.Tick(Step,false);
+            Check(bot.pos==start && bot.velocity==V.Zero && bot.firedAt<0,"stationary sensor placement");
+        }
+        for(int i=0;i<5;i++) m.Tick(Step,false);
+        Check(bot.pos!=start && bot.velocity.Length()>0,"resume route after sensor placement");
+    }
+
+    static void TeamSupport()
+    {
+        var m=Setup();
+        m.Start();
+        var player=m.units[0];
+        var lyra=m.units[1];
+        var pulse=m.units[2];
+        player.pos=new V(0,-7);
+        lyra.pos=new V(-3,-7);
+        pulse.pos=new V(6,-7);
+        m.units[3].pos=new V(0,0);
+        m.Sight=(i,j)=>i<3 && j<3;
+        m.Hit(3,0,45,WeaponClass.Rifle);
+        Check(lyra.memory>m.Time && pulse.last==m.units[3].pos,"damage shared with team");
+        m.Tick(Step,false);
+        Check(player.hp==200 && lyra.skill=="Heal","medic heals under fire");
+        for(int frame=0;frame<45;frame++) m.Tick(Step,false);
+        Check(lyra.skill=="Heal","medic gesture not interrupted by guard");
+        for(int frame=0;frame<6;frame++) m.Tick(Step,false);
+        Check(lyra.skill=="Guard" && player.GuardAt(m.Time)==25,"medic protects exposed teammate");
+        Check(lyra.goal.Y>player.pos.Y && V.Distance(lyra.goal,player.pos)<3,"nearest ally screens impact");
+        Check(V.Distance(pulse.goal,player.pos)>3,"second helper stays on objective");
+        Check(lyra.target<0 && pulse.target<0,"team report never replaces sight");
+    }
+
     // Diagnostic only. One inactive player makes this an asymmetric smoke test,
     // not a prediction of win rates with a human player.
     static void FullMatch(int difficulty)
@@ -293,6 +365,8 @@ public static class CheckHeroes
         Channel();
         Skills();
         Tactics();
+        MovementAndCover();
+        TeamSupport();
         for(int level=0;level<3;level++) {
             Engagement(level);
             FullMatch(level);

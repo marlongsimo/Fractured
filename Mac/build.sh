@@ -24,5 +24,5 @@ log="$out/Unity.log"
 echo "Unity baut Fractured. Fortschritt in $log"
 "$editor" -batchmode -quit -nographics -projectPath "$PWD" -buildTarget StandaloneOSX \
     -executeMethod MacBuild.Build -logFile "$log" || { tail -n 60 "$log" >&2; exit 1; }
-grep -Fq 'Fractured 0.11.0 für Apple Silicon erstellt.' "$log" || fail "Kein erfolgreicher Unity-Build im Protokoll."
+grep -Fq 'Fractured 0.12.0 für Apple Silicon erstellt.' "$log" || fail "Kein erfolgreicher Unity-Build im Protokoll."
 bash Mac/package.sh "$@"

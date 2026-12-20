@@ -5,6 +5,8 @@ public sealed class ShieldCells : MonoBehaviour
     [SerializeField] Renderer leftLens, rightLens;
     [SerializeField, Range(0,50)] int points = 50;
     MaterialPropertyBlock block;
+    Color glow=Color.white;
+    public void TeamColor(Color color) {glow=color;SetPoints(points);}
     public void Bind(Renderer left, Renderer right)
     {
         leftLens=left; rightLens=right; SetPoints(points);
@@ -21,7 +23,7 @@ public sealed class ShieldCells : MonoBehaviour
         if(!lens) return;
         if(block==null) block=new MaterialPropertyBlock();
         lens.GetPropertyBlock(block);
-        block.SetColor("_EmissionColor",on ? Color.white*3.3f : Color.black);
+        block.SetColor("_EmissionColor",on ? glow*3.3f : Color.black);
         lens.SetPropertyBlock(block);
     }
 }

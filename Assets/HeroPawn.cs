@@ -16,13 +16,26 @@ public sealed class HeroPawn : MonoBehaviour
     HeroGun gun;
     ShieldCells shield;
     Collider[] zones;
-    public bool Ready=>graph.IsValid() && zones.Length==13 && gun!=null && shield;
+    public bool Ready=>graph.IsValid() && (hero==HeroId.Vex || harbor) && zones.Length==13 && gun!=null && shield;
     bool dead;
 
-    // Indices follow BodyMotion.Names and the generated per-hero controller.
-    enum Pose { Idle,Walk,Sprint,Crouch,Jump,Land,Aim,Fire,Reload,Hit,Death,Plant,Defuse }
-    static readonly int[] hashes=System.Array.ConvertAll(BodyMotion.Names,
+    // Existing preview states stay addressable. New locomotion names that
+    // collide with the original clips have a Harbor_ prefix in the controller.
+    enum Pose {
+        Idle,Walk,Sprint,Crouch,Jump,Land,Aim,Fire,Reload,Hit,Death,Plant,Defuse,
+        Harbor_Idle,WalkForward,WalkBackward,StrafeLeft,StrafeRight,Harbor_Sprint,
+        CrouchIdle,CrouchWalk,JumpStart,AirLoop,Harbor_Land,Sensor_Place
+    }
+    static readonly int[] hashes=System.Array.ConvertAll(System.Enum.GetNames(typeof(Pose)),
         name=>Animator.StringToHash("Base Layer."+name));
+    static readonly int[] grips=System.Array.ConvertAll(new[]{"Grip_Spark","Grip_Rift","Grip_Vesper72"},
+        name=>Animator.StringToHash("AdditiveArms."+name));
+    static readonly int heal=Animator.StringToHash("UpperBody.Heal_Send");
+    static readonly int guard=Animator.StringToHash("UpperBody.Guard_Pulse");
+    static readonly int probe=Animator.StringToHash("UpperBody.Probe_Fire");
+    bool harbor;
+    int equipped=-1;
+    float gripWeight,lastShot=-100;
     PlayableGraph graph;
     AnimatorControllerPlayable motion;
     Pose pose;
@@ -49,8 +62,9 @@ public sealed class HeroPawn : MonoBehaviour
     void Build(HeroId next)
     {
         Release();
+        harbor=false;
         hero=next;
-        string path=hero==HeroId.Vex?"Vex/Vex":$"{hero}Rig/Models/{hero}";
+        string path=HeroArmor.Path(hero);
         model=Instantiate(Resources.Load<GameObject>(path),transform,false);
         var parts=model.GetComponentsInChildren<Transform>(true);
         foreach(var part in parts) part.gameObject.layer=HitLayer;
@@ -61,11 +75,7 @@ public sealed class HeroPawn : MonoBehaviour
         model.transform.rotation=Quaternion.AngleAxis(Vector3.SignedAngle(forward,transform.forward,Vector3.up),
             Vector3.up)*model.transform.rotation;
 
-        suit=AtlasMaterial.Create(hero==HeroId.Vex?path:$"{hero}Rig/Textures/{hero}",2);
-        foreach(var r in model.GetComponentsInChildren<Renderer>(true)) {
-            r.sharedMaterial=suit;
-            if(r is SkinnedMeshRenderer skin) skin.updateWhenOffscreen=true;
-        }
+        suit=HeroArmor.Bind(hero,model,Id<3);
 
         // Construct in metres from the rest pose, then preserve world scale when
         // parenting to a bone. Imported armatures can have a local scale of 100.
@@ -104,6 +114,7 @@ public sealed class HeroPawn : MonoBehaviour
         zones=model.GetComponentsInChildren<Collider>(true);
         var back=socket?socket.position:upper.position+up*.033f-transform.forward*.185f;
         shield=ShieldMount.Attach(socket?socket:upper,back,-transform.forward,HitLayer);
+        if(Id>=3) shield.TeamColor(HeroArmor.Enemy);
         gun=new HeroGun(Bone("RightHand"),Bone("LeftHand"));
 
         var animator=model.GetComponent<Animator>();
@@ -121,6 +132,30 @@ public sealed class HeroPawn : MonoBehaviour
         motion=AnimatorControllerPlayable.Create(graph,controller);
         AnimationPlayableOutput.Create(graph,"Body",animator).SetSourcePlayable(motion);
         graph.Play();
+        harbor=hero!=HeroId.Vex && motion.GetLayerCount()>=3;
+        if(hero!=HeroId.Vex && !harbor)
+            Debug.LogWarning("Harbor layers missing. Rebuild Body Motion for "+hero);
+    }
+
+    static bool Moving(Pose state)=>state==Pose.WalkForward || state==Pose.WalkBackward ||
+        state==Pose.StrafeLeft || state==Pose.StrafeRight || state==Pose.Harbor_Sprint || state==Pose.CrouchWalk;
+
+    Pose Locomotion(float now)
+    {
+        var velocity=actor.velocity;
+        float speed=velocity.Length();
+        bool moving=speed>.15f;
+        if(now<actor.cover) return moving?Pose.CrouchWalk:Pose.CrouchIdle;
+        if(!moving) return Pose.Harbor_Idle;
+
+        // CoreBreak's X/Y plane is Unity X/Z. Heading is independent of travel.
+        float forward=actor.facing.X*velocity.X+actor.facing.Y*velocity.Y;
+        float right=actor.facing.Y*velocity.X-actor.facing.X*velocity.Y;
+        bool strafe=pose==Pose.StrafeLeft || pose==Pose.StrafeRight;
+        if(Mathf.Abs(right)>Mathf.Abs(forward)*(strafe?.92f:1.08f))
+            return right<0?Pose.StrafeLeft:Pose.StrafeRight;
+        if(forward<0) return Pose.WalkBackward;
+        return speed>3 && actor.target<0?Pose.Harbor_Sprint:Pose.WalkForward;
     }
 
     Pose Choose(CoreBreak match,bool interacting,bool reloading)
@@ -128,13 +163,75 @@ public sealed class HeroPawn : MonoBehaviour
         float now=match.Time;
         if(dead) return Pose.Death;
         if(interacting) return match.State==CoreBreak.Phase.Armed?Pose.Defuse:Pose.Plant;
+        if(harbor && hero==HeroId.Pulse && actor.skill=="Sensor" &&
+           now-actor.skillAt<CoreBreak.SensorPlacement) return Pose.Sensor_Place;
         if(reloading) return Pose.Reload;
         if(now<actor.dashUntil) return Pose.Sprint;
         if(now-actor.hitAt<.28f && actor.hitAt>=actor.firedAt) return Pose.Hit;
+        if(harbor) {
+            var travel=Locomotion(now);
+            // The stationary legacy Fire take includes the aiming pose. In motion
+            // keep the feet cycling and let the equipped weapon supply the shot.
+            if(travel==Pose.Harbor_Idle && now-actor.firedAt<.3f) return Pose.Fire;
+            return travel;
+        }
         if(now-actor.firedAt<.30f) return Pose.Fire;
         if(actor.speed>.15f) return actor.speed>4.5f?Pose.Sprint:Pose.Walk;
         if(now<actor.cover) return Pose.Crouch;
         return actor.target>=0?Pose.Aim:Pose.Idle;
+    }
+
+    void HarborArms(Pose state,float now,float dt,bool reset)
+    {
+        if(reset || equipped!=actor.gun) {
+            equipped=actor.gun;
+            motion.Play(grips[equipped],1,0);
+        }
+        bool carrying=state==Pose.Harbor_Idle || state==Pose.CrouchIdle || Moving(state);
+        bool aiming=carrying && state!=Pose.Harbor_Sprint &&
+            (actor.target>=0 || now-actor.firedAt<.5f);
+        float weight=aiming?1:0;
+        gripWeight=reset?weight:Mathf.MoveTowards(gripWeight,weight,dt/.12f);
+        motion.SetLayerWeight(1,gripWeight);
+
+        // These are one-handed gestures. Their mask leaves the right-hand grip
+        // intact. Match age keeps the contact frames independent of gait speed.
+        float age=now-actor.skillAt;
+        int gesture=0;
+        float length=0;
+        if(hero==HeroId.Lyra && actor.skill=="Heal") { gesture=heal; length=.8f; }
+        if(hero==HeroId.Lyra && actor.skill=="Guard") { gesture=guard; length=.6f; }
+        if(hero==HeroId.Pulse && actor.skill=="Probe") { gesture=probe; length=.55f; }
+        float blend=0;
+        if(gesture!=0 && age>=0 && age<length && (carrying || state==Pose.Fire || state==Pose.Hit)) {
+            motion.Play(gesture,2,Mathf.Clamp01((age-dt)/length));
+            blend=Mathf.SmoothStep(0,1,Mathf.Min(age,length-age)/.08f);
+        }
+        motion.SetLayerWeight(2,blend);
+    }
+
+    void Animate(Pose state,float dt,float now,float duration,bool reset)
+    {
+        float stamp=state==Pose.Fire?actor.firedAt:state==Pose.Hit?actor.hitAt:
+            state==Pose.Sensor_Place?actor.skillAt:0;
+        if(reset) motion.Play(hashes[(int)state],0,0);
+        else if(state!=pose || poseStart!=stamp) {
+            bool gait=Moving(pose) && Moving(state);
+            float fade=gait?.16f:state==Pose.Fire?.035f:state==Pose.Hit?.055f:.1f;
+            float offset=0;
+            if(gait) {
+                var old=motion.IsInTransition(0)?motion.GetNextAnimatorStateInfo(0):motion.GetCurrentAnimatorStateInfo(0);
+                // All Harbor movement cycles put foot contacts at 0 and 50%.
+                float seconds=state==Pose.CrouchWalk?1.4f:state==Pose.Harbor_Sprint?.7f:1;
+                offset=Mathf.Repeat(old.normalizedTime,1)*seconds;
+            }
+            motion.CrossFadeInFixedTime(hashes[(int)state],fade,0,offset);
+        }
+        if(harbor) HarborArms(state,now,dt,reset);
+        pose=state;
+        poseStart=stamp;
+        motion.SetSpeed(state==Pose.Reload?1.8f/duration:1);
+        graph.Evaluate(dt);
     }
 
     public void Sync(CoreBreak match,float dt)
@@ -156,27 +253,18 @@ public sealed class HeroPawn : MonoBehaviour
         float reload=-1, duration=actor.weapon?.Profile.reloadSeconds??1.8f;
         if(!dead && actor.reloadEnd>now) reload=Mathf.Clamp01(1-(actor.reloadEnd-now)/duration);
         var state=Choose(match,interacting,reload>=0);
-        if(graph.IsValid()) {
-            float stamp=state==Pose.Fire?actor.firedAt:state==Pose.Hit?actor.hitAt:0;
-            if(reset) motion.Play(hashes[(int)state],0,0);
-            else if(state!=pose || poseStart!=stamp) {
-                float fade=state==Pose.Fire?.035f:state==Pose.Hit?.055f:.1f;
-                motion.CrossFadeInFixedTime(hashes[(int)state],fade,0,0f);
-            }
-            pose=state;
-            poseStart=stamp;
-            motion.SetSpeed(state==Pose.Reload?1.8f/duration:1);
-            graph.Evaluate(Mathf.Max(0,dt));
+        if(reset) { pose=Pose.Idle; lastShot=-100; }
+        if(graph.IsValid()) Animate(state,Mathf.Max(0,dt),now,duration,reset);
+        gun.Sync(actor.gun,reload,!dead && !interacting,dt);
+        if(actor.firedAt>=0 && actor.firedAt!=lastShot) {
+            lastShot=actor.firedAt;
+            if(!dead && !interacting) gun.Shot();
         }
-        gun.Sync(actor.gun,reload,!dead && !interacting);
         int points=dead?0:actor.shield+actor.GuardAt(now);
         if(shield.gameObject.activeSelf!=(points>0)) shield.gameObject.SetActive(points>0);
         shield.SetPoints(points);
         bool reveal=Id>=3 && now<actor.revealUntil;
         bool hit=!dead && now-actor.hitAt<.12f;
-        var team=Id<3?new Color(.25f,.96f,1):new Color(1,.26f,.19f);
-        var tint=reveal?new Color(1,.77f,.08f):team;
-        suit.color=dead?Color.gray:hit?Color.white*1.75f:Color.Lerp(Color.white,tint,.58f);
-        suit.SetColor("_EmissionColor",dead?Color.black:hit?Color.white*6:tint*(reveal?6:3));
+        HeroArmor.Tint(suit,dead,hit,reveal);
     }
 }

@@ -52,6 +52,7 @@ public class CheckHud : HudLayout {
             u.Hero=width==1280?HeroId.Lyra:HeroId.Vex;u.W=width;u.H=height;u.buttons.Clear();
             u.Shop(m,profiles,true);u.Score(m);u.Vitals(5,2,50,true,true,"SPRINT",1,5,10);
             if(u.Hero==HeroId.Lyra) u.GuardBar(25);
+            u.ImpactLabel(true,true);u.ImpactLabel(true,false);u.ImpactLabel(false,true);
             u.Contact(400,350,10,1);
             u.Ammo(1,new WeaponState(rift),0);u.Objective("GEGNER / ENTSCHÄRFEN",.95f,Red);
         }

@@ -4,6 +4,7 @@ using V=System.Numerics.Vector2;
 // Pure simulation for armed squads. Matches without EnableHeroes retain the Relay rules.
 public sealed partial class CoreBreak
 {
+    public const float SensorPlacement=1.1f;
     WeaponProfile[] heroProfiles;
     HeroId playerHero;
     int difficulty;
@@ -158,12 +159,9 @@ public sealed partial class CoreBreak
         a.reloadEnd=weapon.ReloadEnd;
     }
 
-    void UpdateSensors(float dt)
+    void UpdateSensors()
     {
-        foreach(var a in units) {
-            a.speed=dt>0?Math.Min(24,V.Distance(a.pos,a.previous)/dt):0;
-            a.previous=a.pos;
-        }
+        foreach(var a in units) a.speed=Math.Min(24,a.velocity.Length());
         for(int i=1;i<6;i++) {
             var a=units[i];
             float age=Time-a.sensorAt;
@@ -188,7 +186,10 @@ public sealed partial class CoreBreak
     void Support(int i)
     {
         var a=units[i];
+        // Let the free hand finish a gesture before starting another one.
+        if(a.hero==HeroId.Lyra && Time-a.skillAt<(a.skill=="Heal"?.8f:.6f)) return;
         if(a.hero==HeroId.Pulse) {
+            if(a.skill=="Probe" && Time-a.skillAt<.55f) return;
             if(Time>=a.abilityE && a.target>=0 && V.Distance(a.pos,a.last)<=ReconRules.Range) {
                 for(int j=3-Team(i);j<6-Team(i);j++) {
                     if(!Alive(j)) continue;
@@ -199,7 +200,8 @@ public sealed partial class CoreBreak
                 }
                 a.abilityE=Time+ReconRules.ProbeCooldown;
                 Skill(a,"Probe",a.target);
-            } else if(Time>=a.abilityQ && V.Distance(a.pos,Sites[Objective(i)])<5) {
+            } else if(Time>=a.abilityQ && a.target<0 && Time>=a.reloadEnd && a.hitAt<Time-.7f
+                      && State==Phase.Live && Clock>12 && V.Distance(a.pos,Sites[Objective(i)])<5) {
                 a.sensor=a.pos;
                 a.sensorAt=Time;
                 a.abilityQ=Time+ReconRules.SensorCooldown;
@@ -230,7 +232,14 @@ public sealed partial class CoreBreak
                 return;
             }
         }
-        if(!lyra || Time<a.abilityE || (a.target<0 && a.hitAt<Time-.5f)) return;
+        if(!lyra || Time<a.abilityE) return;
+        bool threatened=a.target>=0 || a.hitAt>=Time-.5f;
+        for(int j=Team(i);!threatened && j<Team(i)+3;j++) {
+            var ally=units[j];
+            if(Alive(j) && ally.hitAt>=Time-1f && V.Distance(a.pos,ally.pos)<=LyraGuard.Radius &&
+               Visible(i,j)) threatened=true;
+        }
+        if(!threatened) return;
         for(int j=Team(i);j<Team(i)+3;j++) {
             if(!Alive(j)) continue;
             var ally=units[j];
@@ -242,23 +251,71 @@ public sealed partial class CoreBreak
         Skill(a,"Guard",i);
     }
 
+    void Retreat(Actor a)
+    {
+        a.cooldown=Time+4;
+        map.Route(a.pos,a.last,true,a.route);
+        // Prefer a short route behind solid cover over crossing an entire open lane.
+        if(a.route.Count>12 || (a.route.Count==0 && !map.Hidden(a.pos,a.last))) {
+            V away=a.pos-a.last;
+            if(away.LengthSquared()>.01f) map.Route(a.pos,a.pos+V.Normalize(away)*4,false,a.route);
+        }
+        float length=0;
+        a.goal=a.pos;
+        foreach(V point in a.route) {
+            length+=V.Distance(a.goal,point);
+            a.goal=point;
+        }
+        a.cover=Time+Math.Min(3,.8f+length/3);
+        a.plan=Math.Max(a.cover,a.reloadEnd);
+    }
+
+    // One teammate screens the interacting, retreating or reloading ally.
+    // Other squad members remain free to flank or finish the objective.
+    bool Screen(int i,out V post)
+    {
+        var a=units[i];
+        post=a.pos;
+        if(a.hp<=100 || a.reloadEnd>Time) return false;
+        int patient=-1,priority=0;
+        for(int j=Team(i);j<Team(i)+3;j++) {
+            var ally=units[j];
+            if(j==i || !Alive(j) || V.Distance(a.pos,ally.pos)>12) continue;
+            int value=j==User?3:ally.cover>Time || ally.reloadEnd>Time?2:ally.hitAt>Time-.8f?1:0;
+            if(value>priority) {patient=j;priority=value;}
+        }
+        if(patient<0) return false;
+        var friend=units[patient];
+        float distance=V.DistanceSquared(a.pos,friend.pos);
+        for(int j=Math.Max(1,Team(i));j<Team(i)+3;j++) {
+            if(j==i || j==patient || !Alive(j) || units[j].hp<=100 || units[j].reloadEnd>Time) continue;
+            float other=V.DistanceSquared(units[j].pos,friend.pos);
+            if(other<distance || (other==distance && j<i)) return false;
+        }
+        V toward=friend.memory>Time?friend.last-friend.pos:a.memory>Time?a.last-friend.pos:a.facing;
+        if(toward.LengthSquared()<.01f) toward=a.facing;
+        toward=V.Normalize(toward);
+        V side=new V(-toward.Y,toward.X);
+        if(V.Dot(a.pos-friend.pos,side)<0) side=-side;
+        V anchor=friend.pos+toward*2;
+        post=anchor+side*1.5f;
+        if(!map.Free(post)) post=anchor-side*1.5f;
+        if(!map.Free(post)) post=anchor;
+        return map.Free(post);
+    }
+
     void Navigate(int i,float dt)
     {
         var a=units[i];
         bool approach=State==Phase.Armed?!Attacker(i):Attacker(i);
-        bool urgent=approach && (State==Phase.Armed || Clock<12);
+        bool urgent=approach && User<0 && (State==Phase.Armed || Clock<12);
         bool retreat=a.hp<=100 || a.reloadEnd>Time;
-        if(!urgent && retreat && a.memory>Time && Time>=a.cooldown) {
-            a.cooldown=Time+4;
-            a.cover=Time+1.6f;
-            a.plan=a.cover;
-            map.Route(a.pos,a.last,true,a.route);
-            // Without nearby solid cover retreat away from the contact.
-            if(a.route.Count==0 && !map.Hidden(a.pos,a.last)) {
-                V away=a.pos-a.last;
-                if(away.LengthSquared()>.01f) map.Route(a.pos,a.pos+V.Normalize(away)*4,false,a.route);
-            }
-            if(a.route.Count>0) a.goal=a.route.Peek();
+        if(!urgent && retreat && a.memory>Time && Time>=a.cooldown) Retreat(a);
+        if(urgent && a.cover>Time) a.cover=a.plan=0;
+        if(a.cover>Time && a.route.Count==0 && a.weapon.Ammo<a.weapon.Profile.magazine/2 &&
+           a.weapon.Reload(Time)) {
+            a.reloadEnd=a.weapon.ReloadEnd;
+            a.plan=a.cover=Math.Max(a.cover,a.reloadEnd);
         }
         if(Time>=a.plan) {
             V site=Sites[Objective(i)];
@@ -287,6 +344,7 @@ public sealed partial class CoreBreak
                     goal=offset.LengthSquared()>9?units[j].pos-V.Normalize(offset)*3:a.pos;
                 }
             }
+            if(!urgent && Screen(i,out V post)) goal=post;
             a.goal=goal;
             map.Route(a.pos,goal,false,a.route);
             a.plan=Time+.5f;
@@ -298,13 +356,46 @@ public sealed partial class CoreBreak
             Skill(a,"Dash",i);
             Hear(i,16);
         }
-        float travel=dt*(a.dashUntil>Time?24:3.35f*a.weapon.Profile.moveScale*(1-a.slow.Reduction(Time)));
+        MoveAlongRoute(i,dt);
+    }
+
+    // Round off short grid zigzags only if the intervening footprint is walkable.
+    void SmoothRoute(Actor a)
+    {
+        if(a.route.Count<2) return;
+        int skip=-1;
+        foreach(V point in a.route) {
+            if(V.DistanceSquared(a.pos,point)>1.2f*1.2f) break;
+            bool clear=true;
+            for(int n=1;n<9;n++) {
+                if(map.Free(V.Lerp(a.pos,point,n/9f))) continue;
+                clear=false;
+                break;
+            }
+            if(!clear) break;
+            skip++;
+        }
+        for(int n=0;n<skip;n++) a.route.Dequeue();
+    }
+
+    void MoveAlongRoute(int i,float dt)
+    {
+        var a=units[i];
+        SmoothRoute(a);
+        float desired=3.35f*a.weapon.Profile.moveScale*(1-a.slow.Reduction(Time));
+        if(a.cover<=Time && a.target>=0 && a.firedAt>Time-.18f) desired*=.65f;
+        // Brake near the endpoint and accelerate out of idle.
+        if(a.route.Count==1) desired=Math.Min(desired,(float)Math.Sqrt(24*V.Distance(a.pos,a.route.Peek())));
+        a.pace+=Math.Max(-dt*17,Math.Min(dt*14,desired-a.pace));
+        float dash=Math.Min(dt,Math.Max(0,a.dashUntil-Time));
+        float travel=dash*24+(dt-dash)*a.pace;
         while(a.route.Count>0 && travel>0) {
             V delta=a.route.Peek()-a.pos;
             float length=delta.Length();
             if(length<=travel) {a.pos=a.route.Dequeue();travel-=length;}
             else {a.pos+=delta*(travel/length);break;}
         }
+        if(a.route.Count==0) a.pace=0;
     }
 
     void HeroBot(int i,float dt)
@@ -312,7 +403,8 @@ public sealed partial class CoreBreak
         var a=units[i];
         a.weapon.Advance(Time);
         a.reloadEnd=a.weapon.ReloadEnd;
-        if(User==i || (Eligible(i) && User<0)) {
+        if(User==i || (Eligible(i) && User<0) || Time<a.sensorAt+SensorPlacement) {
+            a.pace=0;
             a.weapon.Interrupt();
             a.target=-1;
             return;
@@ -320,6 +412,11 @@ public sealed partial class CoreBreak
         Observe(i);
         Turn(a,dt);
         Support(i);
+        if(Time<a.sensorAt+SensorPlacement) {
+            a.pace=0;
+            a.weapon.Interrupt();
+            return;
+        }
         FireWeapon(i);
         if(Playing) Navigate(i,dt);
     }

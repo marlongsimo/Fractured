@@ -16,13 +16,13 @@ public sealed partial class CoreBreak
     public const float Radius=1.65f;
     public const float Plant=2, Defuse=4;
     public class Actor {
-        public V pos, goal, last, facing;
+        public V pos, goal, last, facing, velocity;
         public HeroId hero;
         public int gun,credits,skillTarget=-1;
         public WeaponState weapon;
         public string skill="";
         public float reloadEnd,firedAt=-100,hitAt=-100,dashUntil,revealUntil,skillAt=-100;
-        internal float abilityE,abilityQ,sensorAt=-100,speed,burstEnd;
+        internal float abilityE,abilityQ,sensorAt=-100,speed,burstEnd,pace;
         internal V sensor,previous;
         internal uint random;
         public float fire, plan, cover, cooldown, memory;
@@ -101,6 +101,7 @@ public sealed partial class CoreBreak
         Credits=Math.Min(5000,Credits+(won?1600:1100));
         if(heroProfiles!=null)
             for(int i=1;i<6;i++) wallets[i]=Math.Min(5000,units[i].credits+((i<3)==won?1600:1100));
+        foreach(var actor in units) actor.velocity=V.Zero;
         Result=(won?"Rundensieg":"Rundenverlust")+"  /  "+reason;
         State=Math.Max(Wins,Losses)>=7?Phase.Complete:Phase.Result;
         Clock=4;
@@ -145,6 +146,10 @@ public sealed partial class CoreBreak
         if(absorbed>0) ShieldHit?.Invoke(to,a.shield==0 && a.GuardAt(Time)==0);
         a.hitAt=Time;
         a.last=units[from].pos; a.memory=Time+4;
+        if(heroProfiles!=null) {
+            if(a.hp==0) a.velocity=V.Zero;
+            else ReportContact(to,from,1.8f);
+        }
         if(heroProfiles==null && to!=0 && a.hp>0 && a.hp<=100 && Time>a.cooldown && State==Phase.Live && !Eligible(to)) {
             a.cover=Time+1.6f;
             a.cooldown=Time+5;
@@ -215,9 +220,17 @@ public sealed partial class CoreBreak
         if(State==Phase.Result) {if(Clock<=0) Begin();return;}
         Time+=dt;
         // A bot may not move into the ring or shoot after the round deadline.
-        if(Clock>0 && bots) {
-            if(heroProfiles!=null) UpdateSensors(dt);
-            for(int i=1;i<6 && Playing;i++) if(Alive(i)) Bot(i,dt);
+        if(heroProfiles!=null) {
+            var player=units[0];
+            player.velocity=Alive(0) && dt>0?(player.pos-player.previous)/dt:V.Zero;
+            player.previous=player.pos;
+            if(Clock>0 && bots) UpdateSensors();
+        }
+        for(int i=1;i<6 && Playing;i++) {
+            var a=units[i];
+            V start=a.pos;
+            if(bots && Clock>0 && Alive(i)) Bot(i,dt);
+            a.velocity=Playing && dt>0?(a.pos-start)/dt:V.Zero;
         }
         if(!Playing) return;
         int next=interact && Eligible(0)?0:-1;

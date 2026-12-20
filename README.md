@@ -1,16 +1,29 @@
-# Fractured 0.11.0 · Hero Combat
+# Fractured 0.12.0 · Combat & Movement
 
-Lokaler 3v3-Hero-Shooter auf Neo Harbor für Unity 6. Beide Teams bestehen aus VEX, Lyra und Pulse. Du steuerst einen Helden, die KI die übrigen fünf. Dein Team ist türkis, das gegnerische rot. Im Training bleiben die Relay-Drohnen. Wer zuerst sieben Runden gewinnt, gewinnt das Match. Nach sechs Runden tauschen beide Seiten die Rollen.
+Lokaler 3v3-Hero-Shooter auf Neo Harbor für Unity 6. Beide Teams bestehen aus VEX, Lyra und Pulse. Du steuerst einen Helden, die KI die übrigen fünf. Dein Team ist türkis, das gegnerische orange. Im Training bleiben die Relay-Drohnen. Wer zuerst sieben Runden gewinnt, gewinnt das Match. Nach sechs Runden tauschen beide Seiten die Rollen.
 
 [Unity-Cloud-Build ohne lokale Installation](UNITY-CLOUD.md) · [Lokaler Mac-Build](MAC.md) · [Steuerung und Start](START.txt) · [Vorschau mit Ton](Media/CoreBreak-0.9.mp4) · [Waffenwerte und Tests](WAFFEN.md) · [Assets](ASSETS.md)
 
-## Neu in 0.11.0
+## Neu in 0.12.0
+
+![VEX, Lyra und Pulse in gegnerischer Rüstung, Blender-Prüfansicht](Media/Armor-0.12.0.png)
+
+Blender-Prüfansicht der Teamfarben. Beleuchtung und Materialien können im Unity-Spiel abweichen.
+
+- Gegner tragen orange Rüstung mit dunklen Gelenken. Das eigene Team bleibt türkis, auch nach dem Seitenwechsel. Drei Detailstufen teilen jeweils ein Skelett und einen Satz Trefferzonen.
+- Lyra und Pulse erhalten 16 zusätzliche Clips pro Figur. Je nach Laufrichtung blendet das Spiel zwischen Vorwärts-, Rückwärts- und Seitwärtsschritten über. In Deckung gehen die beiden in die Hocke. Griffposen und Gesten für die Fähigkeiten ergänzen die bisherigen Aktionen.
+- Die KI beschleunigt, bremst und sucht bei niedrigem Lebensstand Deckung. Ein Teammitglied kann einen Verwundeten, Nachladenden oder Spieler am Kern abschirmen. Pulse bleibt beim Setzen des Sensors 1,1 Sekunden stehen.
+- Funken, Mündungsfeuer, Verschlussbewegung, Rückstoß und ausgeworfene Hülsen zeigen den Schuss an. Ein Bogen am Fadenkreuz zeigt die Richtung eingehender Treffer. Kopftreffer und gegnerischer Schildbruch erhalten eigene Meldungen.
+- [Hörprobe](Source/Audio/NeoHarbor.wav) mit vier Bodenarten und drei Waffen. Die synthetische Stereomischung wurde außerhalb von Unity erstellt. Im Spiel werden Waffengeräusche der KI räumlich ausgegeben.
+- VEX nutzt die neuen Detailstufen und die Teammaske mit den bisherigen 13 Bewegungsclips. Der KI fehlen weiterhin Sprungphysik und die neuen VEX-Bewegungen. Retargeting, Materialdarstellung und Bildrate benötigen noch einen Unity-Spieltest auf dem Mac.
+
+## Hero Combat aus 0.11.0
 
 - H oder ein Klick wechselt deinen Helden während der Kaufphase. Die beiden Verbündeten übernehmen automatisch die freien Rollen. Im Gefecht siehst du ihre LP und ihren Schutz links oben.
 - VEX flankiert und nutzt Dash. Lyra begleitet Verletzte, heilt und schützt. Pulse überwacht die Zielpunkte mit Sensoren. „Geortet“ warnt dich vor einer gegnerischen Markierung. Die KI simuliert den Scan sofort, dein Projektil hat Flugzeit.
 - Leicht, Normal und Schwer verändern ab dem nächsten Match die Reaktion, Drehgeschwindigkeit und Präzision beider KI-Teams. Die Figuren kaufen mit eigenem Guthaben, laden nach und suchen Deckung.
 - Die fünf Figuren tragen Waffen und Schilde. Deine Schüsse treffen bewegliche Zonen für Kopf, Brust, Bauch, Arme und Beine. KI-Schüsse nutzen eine vereinfachte Kopf- und Körperberechnung mit Sichtprüfung.
-- Pro Held sind elf Ganzkörperzustände im Gefecht eingebunden. Sprung und Landung sind in der Vorschau verfügbar. Die KI bewegt sich auf einem ebenen Raster. Der visuelle Unity-Test für 0.11.0 steht noch aus.
+- Pro Held sind elf Ganzkörperzustände im Gefecht eingebunden. Sprung und Landung sind in der Vorschau verfügbar. Die KI bewegt sich auf einem ebenen Raster.
 
 ## Menü aus 0.10.0
 

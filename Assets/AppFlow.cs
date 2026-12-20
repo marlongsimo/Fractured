@@ -2,7 +2,7 @@ using UnityEngine;
 
 public partial class Range2080
 {
-    const string VersionLabel="0.11.0";
+    const string VersionLabel="0.12.0";
     readonly GameOptions options=new GameOptions();
     bool front,settings;
     float frameSeconds;
@@ -10,6 +10,8 @@ public partial class Range2080
 
     void EnterFront()
     {
+        RangeFX.StopAudio();
+        RangeFX.Advance(float.MaxValue);
         front=true;
         settings=paused=ended=false;
         frontHero=selected;

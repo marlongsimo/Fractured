@@ -129,7 +129,7 @@ public partial class Range2080
                 string action=armed?"ENTSCHÄRFEN":"PLATZIEREN";
                 int who=match.User;
                 u.Objective(who<0?"STILLSTEHEN    /    G HALTEN":(who==0?"":who<3?"TEAM    /    ":"GEGNER    /    ")+action,
-                    who<0?-1:match.Progress/(armed?CoreBreak.Defuse:CoreBreak.Plant),who>=3?Red:Lime);
+                    who<0?-1:match.Progress/(armed?CoreBreak.Defuse:CoreBreak.Plant),who>=3?Orange:Lime);
             }
             if(!match.Alive(0)) {
                 u.Box(x-200,u.H-94,400,54,Panel);
@@ -160,6 +160,7 @@ public partial class Range2080
                 +"    /    "+match.units[healCandidate].hp+" LP");
         }
         u.Ammo(core?match.Gun:practiceGun,gun,elapsed);
+        DrawFeedback(u);
         if(core && match.User==0) return;
         float gap=Mathf.Max(6,Mathf.Tan(cone*Mathf.Deg2Rad)*y/Mathf.Tan(eye.fieldOfView*.5f*Mathf.Deg2Rad));
         u.Reticle(gap,focus,elapsed<hit?damage:0,critical);

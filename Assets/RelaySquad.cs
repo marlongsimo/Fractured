@@ -17,6 +17,7 @@ public class RelaySquad
     // Left, centre and right emitters simulate distinct weapon classes.
     static readonly WeaponClass[] sources={WeaponClass.SMG,WeaponClass.Rifle,WeaponClass.Sniper};
     readonly Target[] bots=new Target[3];
+    public System.Action<int,Vector3> Incoming;
     public int Score {get; private set;}
     public bool Warning {get; private set;}
     public RelaySquad()
@@ -128,6 +129,7 @@ public class RelaySquad
             b.fire=t+3.75f;
             RangeFX.Sound("laser",origin,.65f);
             if(found && contact.collider==player) {
+                Incoming?.Invoke(i,origin);
                 playerSlow.Apply(sources[i],t,guard>0);
                 int absorbed=Mathf.Min(25,guard);
                 guard-=absorbed;

@@ -1,4 +1,4 @@
-# Fractured 0.11.0 aus Unity Cloud laden
+# Fractured 0.12.0 aus Unity Cloud laden
 
 Dieser Weg läuft vollständig im Browser. Das MacBook braucht weder Unity Hub noch Xcode. Verwendet wird das Unity-Projekt mit Neo Harbor, VEX, Lyra, Pulse, Spark, Rift und Vesper72. Der Build ist für Apple Silicon bestimmt.
 
@@ -29,7 +29,7 @@ Die Cloud ruft den Export selbst auf. Das Feld Post-export method bleibt leer. D
 
 ## Download
 
-Speichern und einmal **Build** wählen. In Build History nach erfolgreichem Lauf die Artefakte öffnen. Bei einem Player-ZIP liegt darin die Datei `Fractured-0.11.0-arm64.dmg` mit SHA-256-Prüfsumme. Wenn der Builder die App als Verzeichnis bereitstellt, schreibt das Skript die DMG separat ins Ausgabeverzeichnis. Ob Unity sie dort als eigenes Artefakt anzeigt, muss der erste Lauf bestätigen. Bei fehlender DMG die Ausgabe von Mac/cloud.sh prüfen. DMG öffnen und Fractured in Programme ziehen.
+Speichern und einmal **Build** wählen. In Build History nach erfolgreichem Lauf die Artefakte öffnen. Bei einem Player-ZIP liegt darin die Datei `Fractured-0.12.0-arm64.dmg` mit SHA-256-Prüfsumme. Wenn der Builder die App als Verzeichnis bereitstellt, schreibt das Skript die DMG separat ins Ausgabeverzeichnis. Ob Unity sie dort als eigenes Artefakt anzeigt, muss der erste Lauf bestätigen. Bei fehlender DMG die Ausgabe von Mac/cloud.sh prüfen. DMG öffnen und Fractured in Programme ziehen.
 
 ## Signatur für die Weitergabe
 

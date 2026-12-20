@@ -29,7 +29,7 @@ public static class MacBuild
         var standalone=NamedBuildTarget.Standalone;
         string id=Environment.GetEnvironmentVariable("FRACTURED_BUNDLE_ID");
         PlayerSettings.productName="Fractured";
-        PlayerSettings.bundleVersion="0.11.0";
+        PlayerSettings.bundleVersion="0.12.0";
         PlayerSettings.SetApplicationIdentifier(standalone,
             string.IsNullOrWhiteSpace(id)?"com.marlongsimo.fractured":id.Trim());
         PlayerSettings.SetScriptingBackend(standalone,ScriptingImplementation.Mono2x);
@@ -48,6 +48,7 @@ public static class MacBuild
         int slots=PlayerSettings.GetIconSizes(standalone,IconKind.Any).Length;
         if(slots>0) PlayerSettings.SetIcons(standalone,Enumerable.Repeat(icon,slots).ToArray(),IconKind.Any);
         FracturedMotionSetup.Build();
+        CombatBuildCheck.Validate();
         EnsureStartup();
         IncludeRuntimeShaders();
         AssetDatabase.SaveAssets();
@@ -69,7 +70,7 @@ public static class MacBuild
         if(report==null || report.summary.result!=BuildResult.Succeeded)
             throw new BuildFailedException("macOS-Build fehlgeschlagen. Details stehen im Unity-Log.");
         VerifyPlayer(Path.Combine(Output,"Contents","MacOS","Fractured"));
-        Debug.Log("Fractured 0.11.0 für Apple Silicon erstellt. "+Path.GetFullPath(Output));
+        Debug.Log("Fractured 0.12.0 für Apple Silicon erstellt. "+Path.GetFullPath(Output));
     }
 
     static void EnsureStartup()

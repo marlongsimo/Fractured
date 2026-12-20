@@ -31,7 +31,7 @@ public partial class Range2080
                     var pos=Aim(i)-root.right*.49f+Vector3.up*(.31f+.03f*Mathf.Sin(3*match.Time));
                     if(Physics.Linecast(Aim(i),pos,Geometry)) { view.Show(false);continue; }
                     Vector3? end=null;
-                    if(a.skill=="Heal" && match.Time-a.skillAt<1 && match.Alive(a.skillTarget)) {
+                    if(a.skill=="Heal" && match.Time-a.skillAt>=14f/30 && match.Time-a.skillAt<1 && match.Alive(a.skillTarget)) {
                         var target=Aim(a.skillTarget);
                         if(!Physics.Linecast(pos,target,Geometry)) end=target;
                     }
@@ -42,9 +42,12 @@ public partial class Range2080
                     scanner=true;
                     var view=scanners[side]??(scanners[side]=new PulseGearView(arena.transform));
                     float age=match.Time-a.sensorAt;
-                    view.Sensor(age>=0 && age<ReconRules.Lifetime,World(a.sensor),age);
+                    // Ground contact at frame 20. Unfold by the sensor activation time.
+                    float contact=20f/30;
+                    float open=age<ReconRules.Deploy?Mathf.InverseLerp(contact,ReconRules.Deploy,age)*ReconRules.Deploy:age;
+                    view.Sensor(age>=contact && age<ReconRules.Lifetime,World(a.sensor),open);
                     if(cast && a.skill=="Probe") scanCenter[side]=World(match.units[a.skillTarget].pos);
-                    view.Wave(scanCenter[side],match.Time-a.skillAt,a.skill=="Probe"?ReconRules.ProbeRadius:0);
+                    view.Wave(scanCenter[side],match.Time-a.skillAt-.3f,a.skill=="Probe"?ReconRules.ProbeRadius:0);
                 }
             }
             if(!medic) medics[side]?.Show(false);

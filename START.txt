@@ -1,4 +1,4 @@
-FRACTURED  /  Erde 2080  /  Core Break 0.11.0
+FRACTURED  /  Erde 2080  /  Core Break 0.12.0
 Mac-App und Pipeline siehe MAC.md.
 Hauptmenü · Links und rechts wählen den Helden, hoch und runter den Modus. Enter startet. Alternativ Held und Modus anklicken.
 Esc öffnet die Pause. Im Einstellungsmenü verwirft Esc Änderungen. Anwenden speichert lokal.
@@ -16,7 +16,8 @@ Spark feuert einmal pro Klick, Rift bei gedrückter Maustaste. B schaltet die Ve
 Im Training und in der Erkundung starten 1, 2 und 3 den Modus mit der gewählten Waffe neu. Alle Werte stehen in WAFFEN.md.
 
 CORE BREAK · Standardmodus
-Du spielst VEX, Lyra oder Pulse mit zwei türkisfarbenen Bots gegen drei rote Gegner. Pro Runde hat jede Figur ein Leben. Teamfarben bleiben beim Seitenwechsel erhalten.
+Du spielst VEX, Lyra oder Pulse mit zwei türkisfarbenen Bots gegen drei Gegner in oranger Rüstung. Pro Runde hat jede Figur ein Leben. Teamfarben bleiben beim Seitenwechsel erhalten.
+Der orange Bogen am Fadenkreuz zeigt, aus welcher Richtung du getroffen wurdest. Der Bogen dreht sich beim Umsehen mit. Eigene Kopftreffer und durchbrochene gegnerische Schilde erscheinen unter dem Fadenkreuz.
 15 s Kaufzeit. Waffe, Schild und Teamziel anklicken und mit Bereit starten. Alternativ die Tastatur verwenden. 1 = Spark (Pistole, gratis), 2 = Rift (MP, 900 CR), 3 = Vesper 72 (Sturmgewehr, 1500 CR). Alle drei Waffen verwenden eigene Modelle. Die Auswahl ist bis zum Rundenstart änderbar. Mit Enter starten oder warten.
 4 = ohne Schild, 5 = leicht (25 Punkte, 300 CR), 6 = schwer (50 Punkte, 700 CR). Bei zu wenig Guthaben zuerst die Waffe oder den Schild abwählen. Die Summe wird zum Rundenstart abgezogen.
 V öffnet die Heldenansicht, A und D drehen die Figur. Schildpunkte verfallen am Rundenende. Heilung füllt nur Lebenspunkte auf. Restschaden geht durch. Solange vor einem Treffer Schildpunkte übrig sind, wird die Stärke der Verlangsamung halbiert. Das gilt auch beim Bruch.
@@ -50,7 +51,7 @@ Das Visier fährt in 0,24 s hoch. Beim Nachladen senkt es sich. Die Zielgeschwin
 Die fünf Balken bei VEX zeigen Bewegungsgeräusche. Sprung und Landung sind laut. Die Drohnen reagieren auf Sichtlinien und feuern zeitversetzt. Sie hören Bewegungen gemäß den unten genannten Reichweiten.
 Drei Drohnen gleichzeitig, erneuter Einstieg nach 1,5 s. E-Dash ist ein kurzer Geschwindigkeitsbonus, auch beim Zielen.
 Assets/Resources/Weapons/Vesper72.json enthält das erste Waffenprofil. Streuung als Kegelhalbwinkel in Grad, Bewegung nach gemessener horizontaler Geschwindigkeit. Dauerfeuer erhöht Streuung und Rückstoß. Neues Profil für weitere Waffen vorsehen.
-Alle 11 WAV-Effekte sind synthetische Prototyp-Sounds. Schritte, Einschläge und Drohnen werden räumlich ausgegeben. Eigene Schüsse, Hitmarker und Nachladen sind direkt hörbar.
+Die WAV-Effekte sind synthetische Prototyp-Sounds. Schritte, Einschläge und Drohnen werden räumlich ausgegeben. Eigene Schüsse, Hitmarker und Nachladen sind direkt hörbar.
 
 Kurztest im Editor
 1. Zweimal F für Erkundung, ins Game-Fenster klicken. Vorwärts gehen und die Maus seitlich drehen. Mit Shift, C und rechter Maustaste Tempo vergleichen.
