@@ -38,7 +38,7 @@ run_check Recon Assets/ReconRules.cs Source/CheckRecon.cs
 run_check Shield Source/CheckShield.cs
 run_check CoreTimeline Assets/CoreTimeline.cs Source/CheckCoreTimeline.cs
 python3 Source/CheckWeapons.py >"$out/Weapons.cs"
-run_check Weapons "${weapons[@]}" Source/CheckWeapons.cs "$out/Weapons.cs"
+run_check Weapons Assets/ReloadMotion.cs "${weapons[@]}" Source/CheckWeapons.cs "$out/Weapons.cs"
 python3 Source/CheckWeapons.py --hud >"$out/Hud.cs"
 run_check Hud Assets/HeroId.cs Assets/ReconRules.cs Assets/LyraGuard.cs "${weapons[@]}" Assets/HudLayout.cs Source/Hud/CheckHud.cs "$out/Hud.cs"
 echo "Alle zehn Prüfgruppen bestanden."

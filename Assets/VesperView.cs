@@ -23,13 +23,16 @@ public class VesperView : MonoBehaviour
     GameObject rifle;
     CompactWeaponView spark,rift,compact;
     bool pistol;
+    MagazineSwap rifleSwap;
+    MagazineSwap Swap=>compact!=null?compact.swap:rifleSwap;
 
     public void Equip(WeaponClass type)
     {
+        Swap.Reset();
         pistol=type==WeaponClass.Pistol;
         bool smg=type==WeaponClass.SMG;
-        if(pistol && spark==null) spark=new CompactWeaponView(rig,false);
-        if(smg && rift==null) rift=new CompactWeaponView(rig,true);
+        if(pistol && spark==null) spark=new CompactWeaponView(rig,world.transform,false);
+        if(smg && rift==null) rift=new CompactWeaponView(rig,world.transform,true);
         compact=pistol?spark:smg?rift:null;
         rifle.SetActive(compact==null);
         spark?.Show(pistol);
@@ -69,6 +72,7 @@ public class VesperView : MonoBehaviour
             r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
         }
         magHome=magazine.localPosition;
+        rifleSwap=new MagazineSwap(magazine,eye.transform,2.7f);
         boltHome=bolt.localPosition;
         world.cullingMask &= ~(1<<30);
         overlay=new GameObject("Weapon Camera").AddComponent<Camera>();
@@ -96,7 +100,8 @@ public class VesperView : MonoBehaviour
 
     public void Animate(float time,float reloadEnd,float focus,float stride,float gait,Vector2 sway,float reloadSeconds=1.4f,CoreDeviceView device=null,float progress=0,bool defuse=false,float returnTime=0)
     {
-        float phase=reloadEnd>0?Mathf.Clamp01(1-(reloadEnd-time)/reloadSeconds):0;
+        float elapsedPhase=reloadEnd>0?Mathf.Clamp01(1-(reloadEnd-time)/reloadSeconds):0;
+        float phase=ReloadMotion.Clip(elapsedPhase);
         float tilt=Mathf.Sin(phase*Mathf.PI);
         float drop=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.12f,.4f,phase))*
                   (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.52f,.8f,phase)));
@@ -117,6 +122,7 @@ public class VesperView : MonoBehaviour
             bool panel=device!=null && seconds>=.14f;
             rig.gameObject.SetActive(!panel);
             if(panel) {
+                Swap.Reset();
                 float enter=Mathf.SmoothStep(0,1,(seconds-.14f)/.25f);
                 float exit=Mathf.SmoothStep(0,1,(1-progress)*duration/.22f);
                 view.localPosition=Vector3.down*(.92f*(1-enter*exit));
@@ -138,6 +144,7 @@ public class VesperView : MonoBehaviour
                 bolt.localPosition=boltHome;
                 bolt.position-=rig.forward*(.033f*kick);
             }
+            Swap.Animate(elapsedPhase,reloadSeconds,arms,vex);
             return;
         }
         var hip=smg?new Vector3(.138f,-.187f,.38f):pistol?new Vector3(.125f,-.115f,.355f):new Vector3(.153f,-.163f,.51f);
@@ -147,15 +154,14 @@ public class VesperView : MonoBehaviour
         rig.localRotation=Quaternion.Euler(pistol?-3*kick-10*tilt:-1.7f*kick-8*tilt,
             pistol?-10*(1-focus)-28*tilt:-9*(1-focus)-43*tilt,42*tilt);
         Vector3 pull=compact!=null?compact.Animate(rig,smg?Mathf.Clamp01(1-(time-lastFire)/.07f):kick,drop):Vector3.zero;
-        if(smg) {
-            vex.RiftGrip(rig,phase,rift.support,rift.socket,pull);
-            return;
+        if(smg) vex.RiftGrip(rig,phase,rift.support,rift.socket,pull);
+        else vex.Reload(rig,phase,drop,pistol,pull);
+        if(compact==null) {
+            magazine.localPosition=magHome;
+            magazine.position-=rig.up*(.22f*drop);
+            bolt.localPosition=boltHome;
+            bolt.position-=rig.forward*(.033f*kick);
         }
-        vex.Reload(rig,phase,drop,pistol,pull);
-        if(pistol) return;
-        magazine.localPosition=magHome;
-        magazine.position-=rig.up*(.22f*drop);
-        bolt.localPosition=boltHome;
-        bolt.position-=rig.forward*(.033f*kick);
+        Swap.Animate(elapsedPhase,reloadSeconds,null,vex);
     }
 }

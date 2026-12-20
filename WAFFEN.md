@@ -41,13 +41,21 @@ Die drei JSON-Dateien unter `Assets/Resources/Weapons/` bearbeiten und Play neu 
 
 `modes` enthält die verfügbaren Feuerarten. Für `Burst` steuern `burstSize` und `burstPause` die Salve. Für spätere Waffen sind `Bolt` mit Repetierzeit `cycleSeconds` und `Charge` mit Ladezeit `chargeSeconds` und maximalem Schadensfaktor `chargeFactor` vorbereitet. Beide sind bisher nur in Logiktests belegt.
 
+### Magazinwechsel in der Ego-Perspektive
+
+[Blender-Vorschau mit VEX und Rift](Media/Rift-Magazinwechsel.mp4)
+
+Bei Spark, Rift und Vesper72 löst die linke Hand das Magazin und wirft es nach links. Die Finger öffnen sich, die Hand greift unterhalb des Bildausschnitts zum Gürtel und führt das Ersatzmagazin zum Schacht. Der Flug ist ein visueller Effekt in der Waffenkamera. Am Boden bleiben keine Magazine liegen. Teilmagazine kosten weiterhin nur die nachgefüllten Patronen.
+
+Die Animation folgt der pausierbaren Spielzeit. Die Abwurfbewegung liegt bei 37 %, der Griff zum Ersatzmagazin bei 54 % der jeweiligen Nachladezeit. Im Training mit allen drei Helden prüfen, auch bei automatischem Nachladen, Rundenneustart und Pause.
+
 ### Logiktests mit Python 3 und Mono
 
 Im Projektordner ausführen. Die Tests verwenden die aktuellen JSON-Werte. Bei Änderungen am Balancing die erwarteten Ergebnisse in Source/CheckWeapons.cs mitprüfen.
 
 ```sh
 python3 Source/CheckWeapons.py > /tmp/WeaponRunner.cs
-mcs -r:System.Numerics Assets/HarborBrain.cs Assets/CoreBreak.cs -out:/tmp/check93.exe Assets/HitSlow.cs Assets/WeaponProfile.cs Assets/WeaponState.cs Source/CheckWeapons.cs /tmp/WeaponRunner.cs
+mcs -r:System.Numerics Assets/HarborBrain.cs Assets/CoreBreak.cs -out:/tmp/check93.exe Assets/HitSlow.cs Assets/WeaponProfile.cs Assets/WeaponState.cs Assets/ReloadMotion.cs Assets/LyraHeal.cs Source/CheckWeapons.cs /tmp/WeaponRunner.cs
 mono /tmp/check93.exe
 ```
 

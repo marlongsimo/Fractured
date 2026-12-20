@@ -4,6 +4,7 @@ public sealed class VexView : MonoBehaviour
 {
     Material suit;
     Transform support, hero, hand, fallbackGrips;
+    public Transform SupportWrist=>support;
     HeroId selected;
     bool lyra=>selected==HeroId.Lyra;
     readonly Transform[] previews=new Transform[3];

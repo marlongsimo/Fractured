@@ -11,6 +11,9 @@ public sealed class VexArms
     readonly Transform socket,target,axes,right,left,index,grip,hand;
     readonly Transform[] finger;
     readonly Quaternion[] open;
+    readonly Transform[] leftDigits;
+    readonly Quaternion[] relaxed;
+    public Transform SupportWrist=>grip;
     readonly Quaternion rest;
     readonly Vector3[] magHome=new Vector3[3];
     // Grip, aim start/end and reload start/end from Source/Vex_FP/Clips.csv.
@@ -46,6 +49,8 @@ public sealed class VexArms
             if(r is SkinnedMeshRenderer skin) skin.updateWhenOffscreen=true;
         }
         Sample(0);
+        leftDigits=bones.Where(b=>b!=grip && b.IsChildOf(grip)).ToArray();
+        relaxed=leftDigits.Select(b=>b.localRotation).ToArray();
         open=finger.Select(b=>b.localRotation).ToArray();
         Sample(frames[0,0]);
         // Account for handedness applied by the FBX importer. The authored
@@ -78,6 +83,15 @@ public sealed class VexArms
         return relative-magHome[i];
     }
 
+    public void ReachMagazine(Vector3 goal,Quaternion turn,float release,Vector3 pole,float weight)
+    {
+        Reach(left,grip,goal,pole,weight);
+        grip.rotation=turn*grip.rotation;
+        if(release<=0) return;
+        for(int i=0;i<leftDigits.Length;i++)
+            leftDigits[i].localRotation=Quaternion.Slerp(leftDigits[i].localRotation,relaxed[i],release);
+    }
+
     public void Panel(Transform view,float progress,bool defuse)
     {
         // MagazineGrip supplies bent elbows and a supporting left hand.
@@ -94,7 +108,7 @@ public sealed class VexArms
     }
 
     // Two-bone reach preserving the sampled elbow plane and palm orientation.
-    static void Reach(Transform elbow,Transform wrist,Vector3 goal)
+    static void Reach(Transform elbow,Transform wrist,Vector3 goal,Vector3 pole=default(Vector3),float weight=0)
     {
         Transform shoulder=elbow.parent;
         Quaternion palm=wrist.rotation;
@@ -104,6 +118,9 @@ public sealed class VexArms
         float d=Mathf.Clamp(ray.magnitude,Mathf.Abs(a-b)+.0001f,a+b-.0001f);
         float along=(d*d+a*a-b*b)/(2*d);
         Vector3 side=Vector3.ProjectOnPlane(upper,ray).normalized;
+        // The wrist crosses the sampled elbow line on the way to the belt.
+        // Steer the elbow out and down to avoid a sudden flip into the camera.
+        if(weight>0) side=Vector3.Slerp(side,Vector3.ProjectOnPlane(pole,ray).normalized,weight).normalized;
         Vector3 joint=ray.normalized*along+side*Mathf.Sqrt(Mathf.Max(0,a*a-along*along));
         shoulder.rotation=Quaternion.FromToRotation(upper,joint)*shoulder.rotation;
         elbow.rotation=Quaternion.FromToRotation(wrist.position-elbow.position,goal-elbow.position)*elbow.rotation;

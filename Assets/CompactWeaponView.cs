@@ -9,8 +9,9 @@ public sealed class CompactWeaponView
     readonly Quaternion triggerHome;
     public readonly Vector3 sight,muzzle,support,socket;
     readonly bool smg;
+    public readonly MagazineSwap swap;
 
-    public CompactWeaponView(Transform rig,bool smg)
+    public CompactWeaponView(Transform rig,Transform eye,bool smg)
     {
         this.smg=smg;
         string id=smg?"Rift":"Spark";
@@ -40,6 +41,7 @@ public sealed class CompactWeaponView
             r.sharedMaterial=mat;
             r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
         }
+        swap=new MagazineSwap(magazine,eye,smg?2.45f:2.2f);
     }
 
     public void Show(bool value)=>model.gameObject.SetActive(value);

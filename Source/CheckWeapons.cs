@@ -30,10 +30,43 @@ public static class CheckWeapons
             Console.WriteLine("{0} {1} {2} HP {3:F3}s",p.Class,zone,200+i*25,time);
         }
     }
+    static void CheckSwap(WeaponProfile p) {
+        Near(ReloadMotion.Clip(0),0,"ready");
+        Near(ReloadMotion.Clip(1),1,"reseated");
+        Near(ReloadMotion.Belt(ReloadMotion.Pickup),1,"pickup at belt");
+        Near(ReloadMotion.Open(ReloadMotion.Pickup),0,"closed grip on fresh magazine");
+        Near(ReloadMotion.Present(.65f),1,"lift beside receiver");
+        Near(ReloadMotion.Present(.76f),0,"clear for seating");
+        Near(ReloadMotion.Open(.42f),1,"open fingers after toss");
+        foreach(int fps in new[]{24,30,60,120,144}) {
+            bool held=true;
+            int throws=0, pickups=0;
+            float previous=0;
+            for(int i=0;i<=Math.Ceiling(p.reloadSeconds*fps);i++) {
+                float t=Math.Min(1,i/(fps*p.reloadSeconds));
+                float clip=ReloadMotion.Clip(t);
+                Check(clip>=previous && clip<=1,"continuous clip order");
+                previous=clip;
+                bool next=ReloadMotion.InHandOrGun(t);
+                if(held && !next) {
+                    throws++;
+                    Check(ReloadMotion.Flight(t,p.reloadSeconds)>=0 && ReloadMotion.Belt(t)==0,"release before hip");
+                }
+                if(!held && next) {
+                    pickups++;
+                    Check(ReloadMotion.Belt(t)>.83f,"pickup below the frame");
+                }
+                held=next;
+            }
+            Check(held && throws==1 && pickups==1,"one magazine exchange");
+        }
+    }
+
     public static void Run(WeaponProfile spark,WeaponProfile rift,WeaponProfile rifle)
     {
         foreach(var p in new[]{spark,rift,rifle}) {
             p.Validate();
+            CheckSwap(p);
             for(int i=0;i<p.metres.Length;i++)
                 Check(p.DamageAt(p.metres[i],HitZone.Body)==p.damage[i],"curve point");
             Check(p.DamageAt(p.range+.01f,HitZone.Head)==0,"range cutoff");
