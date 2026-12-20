@@ -22,6 +22,8 @@ Den entpackten Projektordner in Unity Hub hinzufügen, eine leere 3D-Szene im Bu
 
 ## Entwicklung
 
+[Teamablauf und Zuständigkeiten](AGENTS.md) · Mit Python 3 und Mono prüft `bash Source/check.sh` die Gegner-KI, Core Break, Schilde, Core-Animationstiming, Waffen und das HUD-Layout. [Befunde des ersten Teamlaufs](Source/Teamcheck-0.9.6.md)
+
 Spark hat ein eigenes Modell mit beweglichem Magazin und Schlitten. Rift hat ein eigenes Modell mit beweglichem Verschluss und Magazin. Das Core Device folgt dem Fortschritt beim Platzieren und Entschärfen. Relay-Bots bewegen sich auf einem ebenen Raster. Ein Spieltest im Unity-Editor steht aus.
 
 Der Matchtest läuft ohne Unity mit Mono aus dem Projektordner.
