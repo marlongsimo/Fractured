@@ -67,6 +67,14 @@ public partial class Range2080
         u.Begin();
         u.Hero=selected;
         float x=u.W/2,y=u.H/2;
+        if(settings) { options.Draw(u);return; }
+        if(front) {
+            DrawFront(u);
+            if(launchError!=null) u.Txt(x,18,launchError,17,Red,1);
+            return;
+        }
+        if(options.ShowFps && frameSeconds>0)
+            u.Txt(u.W-12,14,Mathf.RoundToInt(1/frameSeconds)+" FPS",14,Mint,2);
         if(weapon.vex.Showing) {
             u.Brand(pulse?"PULSE    /    AUFKLÄRUNG":lyra?"LYRA    /    SUPPORT":"VEX    /    DUELLANT");
             u.Objective("A / D   DREHEN       V   ZURÜCK",-1,Mint);
@@ -74,10 +82,13 @@ public partial class Range2080
         }
         if(paused || ended) {
             u.Box(0,0,u.W,u.H,"05111FDB");
-            u.Box(x-24,y-148,48,48,Mint,"Mark");
-            u.Title(x,y-48,ended?(squad.Score>=5?"SEKTOR GESICHERT":"MISSION GESCHEITERT"):"PAUSE",52,White,1);
-            if(!ended) u.Button(10,x-152,y+12,304,"WEITERSPIELEN    /    ESC",true);
-            u.Txt(x,y+98,ended?"T   Neustart      F   Modus wechseln":"V   Held ansehen      F   Modus wechseln und Runde zurücksetzen",17,Fog,1);
+            u.Box(x-24,y-220,48,48,Mint,"Mark");
+            u.Title(x,y-113,ended?(squad.Score>=5?"SEKTOR GESICHERT":"MISSION GESCHEITERT"):"PAUSE",52,White,1);
+            u.Button(10,x-152,y-56,304,ended?"NEUSTART    /    T":"WEITERSPIELEN    /    ESC",true);
+            if(!ended) u.Button(20,x-152,y+8,304,"EINSTELLUNGEN",false);
+            u.Button(21,x-152,y+(ended?8:72),304,"HAUPTMENÜ",false);
+            u.Button(22,x-152,y+(ended?72:136),304,"SPIEL BEENDEN",false);
+            if(!ended) u.Txt(x,y+226,"Beim Verlassen endet die aktuelle Partie.",16,Fog,1);
             return;
         }
         if(Buying) { u.Shop(match,profiles,elapsed<deniedUntil); return; }
@@ -88,7 +99,7 @@ public partial class Range2080
                 bool over=match.State==CoreBreak.Phase.Complete;
                 u.Box(0,y-76,u.W,152,Panel);
                 u.Title(x,y-20,over?(match.Wins==7?"MATCH GEWONNEN":"MATCH VERLOREN"):match.Result.ToUpperInvariant(),39,White,1);
-                u.Txt(x,y+33,over?"T   Neues Match":(match.Round==6?"Seitenwechsel":"Nächste Runde")+" in "+Mathf.CeilToInt(match.Clock)+" s",19,Mint,1);
+                u.Txt(x,y+33,over?"T   Neues Match      ESC   Menü":(match.Round==6?"Seitenwechsel":"Nächste Runde")+" in "+Mathf.CeilToInt(match.Clock)+" s",19,Mint,1);
                 return;
             }
             bool armed=match.State==CoreBreak.Phase.Armed;

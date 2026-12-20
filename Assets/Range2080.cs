@@ -25,7 +25,6 @@ public partial class Range2080 : MonoBehaviour
 
     void Start()
     {
-        Application.targetFrameRate = 60;
         eye = Camera.main;
         if (!eye) eye = new GameObject("View").AddComponent<Camera>();
         eye.clearFlags = CameraClearFlags.SolidColor;
@@ -50,7 +49,11 @@ public partial class Range2080 : MonoBehaviour
         body.center = Vector3.up;
         body.radius = .35f;
         body.height=2;
+        options.Load();
         NewMatch();
+        EnterFront();
+        if(!Application.isEditor && System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-fracturedSmoke")>=0)
+            StartCoroutine(SmokeTest());
     }
 
     void ResetRound()
@@ -110,7 +113,7 @@ public partial class Range2080 : MonoBehaviour
         focus=Mathf.SmoothStep(0,1,blend);
         var mouse=new Vector2(Input.GetAxisRaw("Mouse X"),Input.GetAxisRaw("Mouse Y"));
         sway=Vector2.Lerp(sway,Vector2.ClampMagnitude(mouse,5),1-Mathf.Exp(-16*dt));
-        float sens=working?.4f:2-.6f*focus;
+        float sens=(working?.4f:2-.6f*focus)*options.Sensitivity;
         transform.Rotate(0,mouse.x*sens,0);
         pitch=Mathf.Clamp(pitch-mouse.y*sens,-85,85);
         recoil=Vector2.MoveTowards(recoil,Vector2.zero,profile.recovery*dt);
@@ -157,6 +160,7 @@ public partial class Range2080 : MonoBehaviour
     void Update()
     {
         if(!Input.GetMouseButton(0)) waitForRelease=false;
+        if(HandleMenu()) return;
         if(Input.GetKeyDown(KeyCode.F3)) showAI=!showAI;
         if(Input.GetKeyDown(KeyCode.V)) {
             weapon.vex.Toggle();
@@ -174,13 +178,6 @@ public partial class Range2080 : MonoBehaviour
             else { core=true;explore=false;NewMatch(); }
             return;
         }
-        if(!ended && (Input.GetKeyDown(KeyCode.Escape) || (hud!=null && hud.click==10))) {
-            paused=!paused;
-            if(hud!=null) hud.click=0;
-            Pointer(paused || Buying);
-            return;
-        }
-        if(paused) return;
         if(!core && Input.GetKeyDown(KeyCode.H)) {
             ChooseHero(NextHero);
             return;
@@ -197,7 +194,6 @@ public partial class Range2080 : MonoBehaviour
             }
             if(Input.GetKeyDown(KeyCode.T)) ResetRound();
         }
-        if(ended) return;
         if(!Buying && Cursor.lockState!=CursorLockMode.Locked) {
             paused=true;
             Pointer(true);
@@ -290,7 +286,7 @@ public partial class Range2080 : MonoBehaviour
 
     void LateUpdate()
     {
-        if(weapon.vex.Showing) return;
+        if(front || settings || paused || ended || weapon.vex.Showing) return;
         FlyDrone();
         if(pulse) UpdateRecon();
         if(core && !match.Alive(0)) return;

@@ -1,0 +1,71 @@
+name: Fractured
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      mac:
+        description: Apple Silicon auf privatem Runner bauen
+        type: boolean
+        default: false
+      notarize:
+        description: Mit Developer ID signieren und an Apple senden
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y mono-devel
+      - run: bash Source/check.sh
+      - run: for script in Mac/*.sh; do bash -n "$script"; done
+      - run: bash Source/check-mac.sh
+      - name: Unity-Projekt verpacken
+        if: github.event_name != 'pull_request'
+        run: git archive --prefix=Fractured/ --format=zip -o Fractured-source.zip HEAD
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          name: Fractured-source
+          path: Fractured-source.zip
+          retention-days: 7
+      - name: Mac-Konfiguration prüfen
+        if: inputs.notarize && !inputs.mac || inputs.mac && (!github.event.repository.private || github.ref != 'refs/heads/main')
+        run: |
+          echo "::error::Mac-Build nur auf main einer privaten Kopie mit aktivierter Mac-Option."
+          exit 1
+  mac:
+    needs: checks
+    if: github.event_name == 'workflow_dispatch' && inputs.mac && github.event.repository.private && github.ref == 'refs/heads/main'
+    environment: mac-build
+    runs-on: [self-hosted, macOS, ARM64, fractured]
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Unity, Starttest und DMG
+        env:
+          SIGN: ${{ inputs.notarize }}
+          DEVELOPER_ID_APPLICATION: ${{ vars.DEVELOPER_ID_APPLICATION }}
+          NOTARY_PROFILE: ${{ vars.NOTARY_PROFILE }}
+          FRACTURED_BUNDLE_ID: ${{ vars.FRACTURED_BUNDLE_ID }}
+        run: |
+          if [[ "$SIGN" == true ]]; then
+            bash Mac/build.sh --release
+          else
+            bash Mac/build.sh
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Fractured-Apple-Silicon
+          path: Builds/macOS/*.dmg*
+          if-no-files-found: error
+          retention-days: 7

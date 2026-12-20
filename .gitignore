@@ -11,3 +11,9 @@
 .DS_Store
 *.csproj
 *.sln
+# Private Apple signing material
+*.p12
+*.p8
+*.mobileprovision
+.env
+.env.local

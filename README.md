@@ -1,8 +1,14 @@
-# Fractured 0.9.9 · Core Break
+# Fractured 0.10.0 · Core Break
 
 Lokaler 3v3-Hero-Shooter auf Neo Harbor für Unity 6. Du spielst als VEX, Lyra oder Pulse mit zwei türkisfarbenen Relay-Bots gegen drei rote Drohnen. Wer zuerst sieben Runden gewinnt, gewinnt das Match. Nach sechs Runden tauschen beide Seiten die Rollen.
 
-[Steuerung und Start](START.txt) · [Vorschau mit Ton](Media/CoreBreak-0.9.mp4) · [Waffenwerte und Tests](WAFFEN.md) · [Assets](ASSETS.md)
+[Mac-App bauen und signieren](MAC.md) · [Steuerung und Start](START.txt) · [Vorschau mit Ton](Media/CoreBreak-0.9.mp4) · [Waffenwerte und Tests](WAFFEN.md) · [Assets](ASSETS.md)
+
+## Neu in 0.10.0
+
+Im Hauptmenü mit Links und Rechts einen Helden wählen, mit Hoch und Runter den Modus wechseln und mit Enter starten. Alternativ Held und Modus anklicken. Core Break, Training und Erkundung laufen lokal auf Neo Harbor. Esc öffnet die Pause. Auflösung, Vollbild, Grafikqualität, FPS-Limit, FPS-Anzeige, Gesamtlautstärke und Mausgeschwindigkeit werden beim Anwenden auf dem Gerät gespeichert.
+
+![Layoutvorschau des Hauptmenüs, außerhalb von Unity gerendert](Media/Menu-0.10.0.png)
 
 [Rift im Anschlag](Media/Rift-Grip.png) · [Nachladen](Media/Rift-Reload.png) · [Core bedienen](Media/Vex-Panel.png)
 
