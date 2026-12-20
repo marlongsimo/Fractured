@@ -298,7 +298,7 @@ public partial class Range2080 : MonoBehaviour
         string Cd(float until)=>until<=elapsed?"bereit":Mathf.CeilToInt(until-elapsed)+" s";
         string stance=!body.isGrounded?"LUFT":crouch?"GEDUCKT":ads?"VISIER":speed<.1f?"STAND":sprint?"SPRINT":"GEHEN";
         Bar(24*scale,22*scale,256*scale,40*scale,dark);
-        Text(152*scale,42*scale,"NEO HARBOR    /    0.9.4",17,mint);
+        Text(152*scale,42*scale,"NEO HARBOR    /    0.9.5",17,mint);
         if(core && CoreHud(w,h,scale,mint,dark,coral,Text)) return;
         if(!core) Bar(w/2-153*scale,22*scale,306*scale,40*scale,dark);
         if(!core) Text(w/2,42*scale,explore?"ERKUNDUNG     F  Core Break":$"RELAY   {squad.Score} / 5      {Mathf.Max(0,Mathf.CeilToInt(60-elapsed))} s",18,Color.white);

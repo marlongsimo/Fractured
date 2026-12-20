@@ -1,0 +1,1 @@
+Für FRACTURED erstelltes Originalmodell mit prozeduralen Texturen, Animationen und Editor-Skript. Das Paket enthält keine zugekauften Modelle oder fremden Texturbibliotheken. Bearbeitung und Weitergabe einschließlich der Rohdaten im öffentlichen Projekt sind vorgesehen. Rechte an bestehenden Projektkennzeichen bleiben unberührt.

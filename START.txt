@@ -1,17 +1,17 @@
-FRACTURED  /  Erde 2080  /  Core Break 0.9.4
+FRACTURED  /  Erde 2080  /  Core Break 0.9.5
 In Unity Hub den entpackten Ordner Fractured als lokales Projekt hinzufügen.
 Eine aktuelle Unity 6 LTS für Apple Silicon verwenden. Projektversion bei Bedarf aktualisieren.
 Im Editor die leere Standardszene behalten und Play drücken. Der Platz entsteht erst im Spiel.
 Falls Unity nach der Eingabe fragt, Active Input Handling auf Both oder Input Manager (Old) stellen.
 Ins Game-Fenster klicken. WASD bewegt, Maus zielt, Linksklick feuert, R lädt nach,
 Leertaste springt, E beschleunigt in Laufrichtung, Esc gibt die Maus frei.
-WAFFEN · 0.9.4
+WAFFEN · Balance aus 0.9.4
 Spark feuert einmal pro Klick, Rift bei gedrückter Maustaste. B schaltet die Vesper72 im Gefecht zwischen Automatik und Dreiersalve um. Das HUD zeigt Magazin und Reserve.
 Im Training und in der Erkundung starten 1, 2 und 3 den Modus mit der gewählten Waffe neu. Alle Werte stehen in WAFFEN.md.
 
 CORE BREAK · Standardmodus
 Du spielst VEX mit zwei türkisfarbenen Bots gegen drei rote Gegner. Pro Runde hat jede Figur ein Leben. Teamfarben bleiben beim Seitenwechsel erhalten.
-15 s Kaufzeit. 1 = Spark (Pistole, gratis), 2 = Rift (MP, 900 CR), 3 = Vesper 72 (Sturmgewehr, 1500 CR). Spark nutzt ihr eigenes Modell, Rift vorerst das der Vesper72. Die Auswahl ist bis zum Rundenstart änderbar. Mit Enter starten oder warten.
+15 s Kaufzeit. 1 = Spark (Pistole, gratis), 2 = Rift (MP, 900 CR), 3 = Vesper 72 (Sturmgewehr, 1500 CR). Alle drei Waffen verwenden eigene Modelle. Die Auswahl ist bis zum Rundenstart änderbar. Mit Enter starten oder warten.
 4 = ohne Schild, 5 = leicht (25 Punkte, 300 CR), 6 = schwer (50 Punkte, 700 CR). Bei zu wenig Guthaben zuerst die Waffe oder den Schild abwählen. Die Summe wird zum Rundenstart abgezogen.
 V und A/D zeigen VEX von hinten mit der aktuellen Ausrüstung. Schildpunkte verfallen am Rundenende. Q heilt nur Lebenspunkte. Restschaden geht durch. Solange vor einem Treffer Schildpunkte übrig sind, wird die Stärke der Verlangsamung halbiert. Das gilt auch beim Bruch.
 Core Break verwendet für die beiden Begleitbots jedes Teams feste leichte bzw. schwere Schilde. Der dritte gegnerische Bot bleibt ohne Schild. Die Trainingsdrohnen bleiben unverändert.
@@ -71,3 +71,7 @@ Source/Trace8.txt protokolliert die 72 Stichproben der Vorschau. Spalten sind Ze
 
 0.9.2 · Spark
 In Core Break Taste 1 wählen und Enter drücken. Die Pistole ist die kostenlose Standardwaffe. Mit Rechtsklick zielen, nach einem Schuss R drücken. Beim nächsten Kauf mit 3 zurück zur Vesper72 wechseln. Hände verwenden eine angepasste feste Pose. Die drei Bilder unter Media/Spark-*.png sind Blender-Prüfansichten. In Unity lädt das Spiel die FBX automatisch. Tools > Fractured > Create Spark ist optional.
+
+0.9.5 · Rift und Core Device
+Im Training 2 drücken. Beim Zielen durch die Optik schauen, einen Feuerstoß abgeben und R drücken. Die Stützhand folgt dem Magazin.
+In Core Break im Zielring G halten. Beim frühen Loslassen klappt der Kern wieder ein. Nach 2 s beginnt der 30-s-Countdown. Unterbrochenes Entschärfen setzt den Kern wieder in den aktiven Zustand. Nach 4 s ununterbrochenem Entschärfen bleibt er eingeklappt.

@@ -16,3 +16,20 @@ Mono-WAV 48 kHz, 24 Bit, trocken ohne Musik. Drei kurze Gewehrschüsse, Magazinw
 
 ## Übergabe
 FBX, 1 Unity-Einheit = 1 m, nach Import +Y oben und +Z vorwärts, Skalierung 1. UVs und Normalen mitliefern. PNG für Base Color ohne Licht, optional Normal Map, Metallic und Smoothness. Built-in Render Pipeline, keine speziellen Shader nötig. Originaldateien und kommerzielle Nutzungslizenz aufbewahren. Vor dem Kauf reicht ein Link mit Lizenz und Modellvorschau. Für eigene Modelle zuerst eine Ansicht von vorn, seitlich und schräg liefern. Import und Anbindung an die bestehenden Collider erfolgen separat.
+
+## 0.9.5 · Rift und Core Device
+
+Die gelieferten FBX-Dateien und Texturen liegen in Assets/Resources/Rift und Assets/Resources/Core. Die jeweiligen Lizenztexte, Originalanleitungen, Vorschauen und Editor-Skripte liegen unter Source/Rift und Source/Core. Die Einzelpaket-Skripte bleiben außerhalb von Assets. Für Play genügt der automatische Import über EquipmentImport.
+
+[Originalvorschau Rift](Source/Rift/Preview/ThreeQuarter.png) · [Originalvorschau Core Device](Source/Core/Preview/ThreeQuarter.png)
+
+CompactWeaponView richtet Rift und Spark an den Visierankern aus. Die Rift verwendet das eingebaute Magazin und VEX’ feste Griffpose. Der separate Magazinexport steht für spätere Effekte bereit. Den Sitz der Hände und das Sichtfenster im Unity-Editor prüfen.
+
+CoreDeviceView spielt die durchgehende FBX-Zeitleiste mit 30 Bildern pro Sekunde nach dem Stand der Runde ab. Beim Abbruch läuft der bereits gezeigte Teil der Platzierung beschleunigt zurück. Bei fehlender Zeitleiste lädt das Spiel das statische Modell und meldet eine Warnung. Keine Clips von Hand aufteilen.
+
+Test im Projektordner mit Mono
+
+```sh
+mcs -r:System.Numerics -out:/tmp/check95.exe Assets/HarborBrain.cs Assets/HitSlow.cs Assets/CoreBreak.cs Assets/CoreTimeline.cs Source/CheckCoreTimeline.cs
+mono /tmp/check95.exe
+```

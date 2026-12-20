@@ -5,7 +5,8 @@ public partial class Range2080
 {
     bool core=true;
     CoreBreak match;
-    GameObject arena,device;
+    GameObject arena;
+    CoreDeviceView device;
     readonly RelayDrone[] team=new RelayDrone[6];
     readonly WeaponProfile[] profiles=new WeaponProfile[3];
     int watch=-1;
@@ -37,8 +38,7 @@ public partial class Range2080
                     new Vector3(.225f,.06f,.085f),gold).transform.rotation=angle;
             }
         }
-        device=RangeFX.Spark(arena.transform,Vector3.zero,new Vector3(.45f,.85f,.45f),gold);
-        RangeFX.Spark(device.transform,Vector3.up*.39f,new Vector3(1.12f,.1f,1.12f),Color.cyan);
+        device=new CoreDeviceView(arena.transform);
     }
 
     Vector3 Aim(int i)=>i==0?transform.position+body.center*1.25f:World(match.units[i].pos,1.36f);
@@ -98,10 +98,9 @@ public partial class Range2080
             d.Illuminate(elapsed,i==match.User);
             if(shields[i]) shields[i].SetPoints(a.shield);
         }
-        device.SetActive(match.Site>=0);
-        if(match.Site>=0) device.transform.position=World(CoreBreak.Sites[match.Site],.43f);
+        device.Sync(match);
         if(match.State==CoreBreak.Phase.Armed && elapsed>=beep) {
-            RangeFX.Sound("warn",device.transform.position,.46f);
+            RangeFX.Sound("warn",device.AudioPosition,.46f);
             beep=elapsed+(match.Clock<6?.35f:1);
         }
         health=match.units[0].hp;
@@ -117,7 +116,7 @@ public partial class Range2080
             if(Physics.Linecast(from,to,out RaycastHit wall,Geometry)) to=wall.point+wall.normal*.12f;
             eye.transform.position=to;eye.transform.LookAt(from+bot.forward*2);
         } else {
-            var center=match.Site<0?Vector3.zero:device.transform.position;
+            var center=match.Site<0?Vector3.zero:device.Position;
             eye.transform.position=center+new Vector3(0,7,-4);
             eye.transform.LookAt(center);
         }

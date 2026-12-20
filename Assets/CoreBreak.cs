@@ -25,6 +25,7 @@ public sealed class CoreBreak
     readonly HarborGrid map;
     public readonly Actor[] units=new Actor[6];
     public Phase State { get; private set; }
+    public bool Defused {get;private set;}
     public int Wins, Losses, Credits=1800, Gun, Site=-1, User=-1;
     public float Clock, Time, Progress;
     public string Result="";
@@ -49,7 +50,7 @@ public sealed class CoreBreak
     }
     void Begin() {
         Attack=Wins+Losses<6;
-        State=Phase.Buy;
+        Defused=false; State=Phase.Buy;
         Plan=(Wins+Losses)%2;
         Clock=15; Gun=ShieldTier=0; Time=Progress=0; User=Site=-1; Result="";
         for(int i=0;i<6;i++) {
@@ -207,6 +208,9 @@ public sealed class CoreBreak
         if(State==Phase.Live && Progress>=Plant) {
             Site=place;State=Phase.Armed;Clock=30;Progress=0;User=-1;
             foreach(var u in units) {u.plan=0;u.route.Clear();}
-        } else if(State==Phase.Armed && Progress>=Defuse) End(false,"Entschärft");
+        } else if(State==Phase.Armed && Progress>=Defuse) {
+            Defused=true;
+            End(false,"Entschärft");
+        }
     }
 }

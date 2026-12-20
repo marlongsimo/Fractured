@@ -9,16 +9,20 @@ public class VesperView : MonoBehaviour
     float lastFire;
     Transform flash;
     GameObject rifle;
-    SparkView spark;
+    CompactWeaponView spark,rift,compact;
     bool pistol;
 
     public void Equip(WeaponClass type)
     {
         pistol=type==WeaponClass.Pistol;
-        if(pistol && spark==null) spark=new SparkView(rig);
-        rifle.SetActive(!pistol);
+        bool smg=type==WeaponClass.SMG;
+        if(pistol && spark==null) spark=new CompactWeaponView(rig,false);
+        if(smg && rift==null) rift=new CompactWeaponView(rig,true);
+        compact=pistol?spark:smg?rift:null;
+        rifle.SetActive(compact==null);
         spark?.Show(pistol);
-        flash.localPosition=pistol?spark.muzzle+Vector3.forward*.039f:new Vector3(0,.022f,.41f);
+        rift?.Show(smg);
+        flash.localPosition=compact!=null?compact.muzzle+Vector3.forward*.039f:new Vector3(0,.022f,.41f);
         flash.localScale=pistol?new Vector3(.023f,.023f,.08f):new Vector3(.033f,.033f,.12f);
     }
 
@@ -87,13 +91,18 @@ public class VesperView : MonoBehaviour
         overlay.fieldOfView=62-12*focus;
         var bob=new Vector3(Mathf.Sin(stride),Mathf.Cos(stride*2),0)*(.013f*gait);
         var offset=bob+new Vector3(-sway.x,-sway.y,0)*.0018f;
-        var hip=pistol?new Vector3(.125f,-.115f,.355f):new Vector3(.153f,-.163f,.51f);
-        var aim=pistol?new Vector3(-spark.sight.x,-spark.sight.y,.37f):new Vector3(0,-.097f,.40f);
+        bool smg=compact!=null && !pistol;
+        var hip=smg?new Vector3(.138f,-.187f,.38f):pistol?new Vector3(.125f,-.115f,.355f):new Vector3(.153f,-.163f,.51f);
+        var aim=compact!=null?new Vector3(-compact.sight.x,-compact.sight.y,smg?.31f:.37f):new Vector3(0,-.097f,.40f);
         var reloadPose=pistol?new Vector3(-.065f,.116f,.065f):new Vector3(-.07f,.133f,.13f);
         rig.localPosition=Vector3.Lerp(hip+offset,aim,focus)+reloadPose*tilt-Vector3.forward*.024f*kick;
         rig.localRotation=Quaternion.Euler(pistol?-3*kick-10*tilt:-1.7f*kick-8*tilt,
             pistol?-10*(1-focus)-28*tilt:-9*(1-focus)-43*tilt,42*tilt);
-        Vector3 pull=pistol?spark.Animate(rig,kick,drop):Vector3.zero;
+        Vector3 pull=compact!=null?compact.Animate(rig,smg?Mathf.Clamp01(1-(time-lastFire)/.07f):kick,drop):Vector3.zero;
+        if(smg) {
+            vex.RiftGrip(rig,phase,rift.support,rift.socket,pull);
+            return;
+        }
         vex.Reload(rig,phase,drop,pistol,pull);
         if(pistol) return;
         magazine.localPosition=magHome;

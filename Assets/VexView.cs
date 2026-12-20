@@ -50,6 +50,16 @@ public sealed class VexView : MonoBehaviour
         }
     }
 
+    public void RiftGrip(Transform rig,float phase,Vector3 supportAnchor,Vector3 socket,Vector3 pull)
+    {
+        float reach=Mathf.SmoothStep(0,1,Mathf.InverseLerp(0,.12f,phase))*
+                    Mathf.SmoothStep(0,1,Mathf.InverseLerp(1,.8f,phase));
+        hand.position=rig.TransformPoint(handHome+new Vector3(-.02f,.068f,.079f));
+        // The hand meshes have their origins at the rig, not at the palm.
+        var palm=Vector3.Lerp(supportAnchor,socket-Vector3.up*.055f,reach)+pull;
+        support.position=rig.TransformPoint(home+new Vector3(.002f,.038f,-.218f)+palm);
+    }
+
     public void Reload(Transform rig,float phase,float drop,bool pistol,Vector3 displacement)
     {
         float grip=Mathf.SmoothStep(0,1,Mathf.InverseLerp(0,.15f,phase))*
