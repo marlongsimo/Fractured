@@ -75,9 +75,9 @@ public class VesperView : MonoBehaviour
     public void Show(bool value) { overlay.enabled=value; rig.gameObject.SetActive(value); }
     public void Fire(float time) => lastFire=time;
 
-    public void Animate(float time,float reloadEnd,float focus,float stride,float gait,Vector2 sway)
+    public void Animate(float time,float reloadEnd,float focus,float stride,float gait,Vector2 sway,float reloadSeconds=1.4f)
     {
-        float phase=reloadEnd>0?Mathf.Clamp01(1-(reloadEnd-time)/1.4f):0;
+        float phase=reloadEnd>0?Mathf.Clamp01(1-(reloadEnd-time)/reloadSeconds):0;
         float tilt=Mathf.Sin(phase*Mathf.PI);
         float drop=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.12f,.4f,phase))*
                   (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.52f,.8f,phase)));

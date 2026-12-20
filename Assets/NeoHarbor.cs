@@ -73,6 +73,7 @@ public static class NeoHarbor
             for(int i=0;i<slots.Length;i++)slots[i]=(slots[i] && slots[i].name.Contains("Lagoon")) || i==1 ? glass : mat;
             r.sharedMaterials=slots;
             var mesh=r.GetComponent<MeshFilter>().sharedMesh;
+            if(key=="Rail_2" || key=="Crate_1") r.gameObject.AddComponent<LightCover>().glass=key=="Rail_2";
             if(key=="Sea" || key.StartsWith("Skyline") || key=="Freighter") continue;
             if(key=="Door_2" || key.StartsWith("Stair") || key=="Gantry" || key=="Light_1"){
                 r.gameObject.AddComponent<MeshCollider>().sharedMesh=mesh;

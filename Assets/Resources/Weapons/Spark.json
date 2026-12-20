@@ -1,1 +1,56 @@
-{"weaponClass":"Pistol","hip":1.4,"aimed":0.12,"motion":0.22,"airborne":1.1,"bloom":0.16,"rise":1.1,"drift":0.25,"recovery":4.1,"aimSeconds":0.18,"interval":0.28,"magazine":12}
+{
+  "weaponClass": "Pistol",
+  "hip": 1.4,
+  "aimed": 0.12,
+  "motion": 0.22,
+  "airborne": 1.1,
+  "bloom": 0.16,
+  "rise": 1.1,
+  "drift": 0.25,
+  "recovery": 4.1,
+  "aimSeconds": 0.18,
+  "magazine": 12,
+  "rpm": 215,
+  "reserve": 36,
+  "reloadSeconds": 1.4,
+  "modes": [
+    "Semi"
+  ],
+  "moveScale": 1,
+  "range": 60,
+  "metres": [
+    0,
+    10,
+    15,
+    20,
+    30,
+    40,
+    50,
+    60
+  ],
+  "damage": [
+    36,
+    36,
+    36,
+    32,
+    25,
+    20,
+    18,
+    18
+  ],
+  "pattern": [
+    0,
+    0.65,
+    -0.4,
+    0.75,
+    -0.3
+  ],
+  "glassFactor": 0.65,
+  "crateFactor": 0,
+  "slowStrength": 0.12,
+  "slowSeconds": 0.2,
+  "head": 2,
+  "abdomen": 1,
+  "arm": 0.85,
+  "leg": 0.75
+}

@@ -1,8 +1,8 @@
-# Fractured 0.9.2 · Core Break
+# Fractured 0.9.3 · Core Break
 
 Lokaler 3v3-Hero-Shooter auf Neo Harbor für Unity 6. VEX spielt mit zwei türkisfarbenen Relay-Bots gegen drei rote Drohnen. Wer zuerst sieben Runden gewinnt, gewinnt das Match. Nach sechs Runden tauschen beide Seiten die Rollen.
 
-[Steuerung und Start](START.txt) · [Vorschau mit Ton](Media/CoreBreak-0.9.mp4) · [Assets](ASSETS.md)
+[Steuerung und Start](START.txt) · [Vorschau mit Ton](Media/CoreBreak-0.9.mp4) · [Waffenwerte und Tests](WAFFEN.md) · [Assets](ASSETS.md)
 
 ![Core Break auf Neo Harbor](Media/CoreBreak-0.9.gif)
 
@@ -11,6 +11,7 @@ Lokaler 3v3-Hero-Shooter auf Neo Harbor für Unity 6. VEX spielt mit zwei türki
 Den entpackten Projektordner in Unity Hub hinzufügen, eine leere 3D-Szene im Built-in Renderer öffnen und Play drücken. Im Game-Fenster klicken. Die Umgebung entsteht zur Laufzeit. Für die Eingabe unter Player Settings **Input Manager (Old)** oder **Both** verwenden.
 
 - In der Kaufphase mit 1, 2 oder 3 die Waffe auswählen, mit 4, 5 oder 6 ohne, mit leichtem oder mit schwerem Schild spielen, als Angreifer mit A oder B das Teamziel festlegen und mit Enter starten.
+- Mit B im Gefecht zwischen Automatik und Dreiersalve der Vesper72 wechseln. R füllt das Magazin aus der begrenzten Reserve auf.
 - Im gelben Ring stehen bleiben und G zum Platzieren oder Entschärfen halten. Die Bots können beide Aufgaben übernehmen.
 - Nach dem Tod mit Tab zwischen lebenden Verbündeten wechseln. F wechselt den Modus und verwirft den aktuellen Matchstand.
 

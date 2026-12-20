@@ -1,0 +1,14 @@
+"""Generate a standalone test entry point from the same three JSON files Unity loads."""
+import json
+from pathlib import Path
+def literal(v):
+    if isinstance(v,list):
+        typ='string' if isinstance(v[0],str) else 'float'
+        return 'new '+typ+'[]{'+','.join(map(literal,v))+'}'
+    if isinstance(v,str):return json.dumps(v)
+    return str(v)+('f' if isinstance(v,float) else '')
+print('class Runner { static void Main() {')
+for name in ['Spark','Rift','Vesper72']:
+    data=json.loads(Path('Assets/Resources/Weapons/'+name+'.json').read_text())
+    print('var '+name+'=new WeaponProfile{'+','.join(k+'='+literal(v) for k,v in data.items())+'};')
+print('CheckWeapons.Run(Spark,Rift,Vesper72);}}')

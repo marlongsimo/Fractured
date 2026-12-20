@@ -12,32 +12,29 @@ public sealed class HitSlow
         (.36f, .40f), // Shotgun
         (.45f, .50f)  // Sniper
     };
-    readonly float[] ends = new float[tuning.Length];
-
-    readonly float[] protectedEnds=new float[tuning.Length];
-    public void Clear() {
-        Array.Clear(ends,0,ends.Length);
-        Array.Clear(protectedEnds,0,protectedEnds.Length);
+    struct Effect {
+        public float end, strength, seconds;
     }
+    readonly Effect[] effects=new Effect[tuning.Length*2];
+    public void Clear() => Array.Clear(effects,0,effects.Length);
 
-    public void Apply(WeaponClass source,float now,bool shielded=false)
+    public void Apply(WeaponClass source,float now,bool shielded=false,float strength=-1,float seconds=0)
     {
         int i=(int)source;
-        var timers=shielded?protectedEnds:ends;
-        timers[i]=now+tuning[i].seconds;
+        if(seconds<=0) seconds=tuning[i].seconds;
+        if(strength<0) strength=tuning[i].strength;
+        effects[i+(shielded?tuning.Length:0)]=new Effect {
+            end=now+seconds,seconds=seconds,strength=shielded?strength*.5f:strength
+        };
     }
 
     public float Reduction(float now)
     {
         float strongest=0;
-        for(int i=0;i<ends.Length;i++) {
-            float left=Math.Max(ends[i],protectedEnds[i])-now;
-            if(left<=0) continue;
-            // Full effect for half the duration, then a linear recovery.
-            float normal=Math.Min(1f,2f*(ends[i]-now)/tuning[i].seconds);
-            float reduced=Math.Min(.5f,(protectedEnds[i]-now)/tuning[i].seconds);
-            float scale=Math.Max(normal,reduced);
-            strongest=Math.Max(strongest,tuning[i].strength*scale);
+        foreach(var effect in effects) {
+            if(effect.end<=now || effect.seconds<=0) continue;
+            float scale=Math.Min(1f,2*(effect.end-now)/effect.seconds);
+            strongest=Math.Max(strongest,effect.strength*scale);
         }
         return strongest;
     }

@@ -5,7 +5,7 @@ public static class RangeFX
 {
     static readonly Dictionary<string,AudioClip> clips=new Dictionary<string,AudioClip>();
     static Material glow;
-    public static void Sound(string id, Vector3 at, float volume, bool spatial=true)
+    public static void Sound(string id, Vector3 at, float volume, bool spatial=true,float duration=0)
     {
         if(!clips.TryGetValue(id,out var clip) || !clip)
             clips[id]=clip=Resources.Load<AudioClip>("Audio/"+id);
@@ -16,7 +16,7 @@ public static class RangeFX
         source.spatialBlend=spatial?1:0;
         source.rolloffMode=AudioRolloffMode.Linear;
         source.maxDistance=32;
-        source.pitch=id=="step"?Random.Range(.87f,1.1f):1;
+        source.pitch=duration>0?clip.length/duration:id=="step"?Random.Range(.87f,1.1f):1;
         source.Play();
         Object.Destroy(source.gameObject,clip.length/source.pitch+.05f);
     }

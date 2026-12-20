@@ -133,12 +133,11 @@ public class RelaySquad
         return damage;
     }
 
-    public int Hit(RelayDrone target,bool head,float t,WeaponClass source,Vector3 shooter)
+    public int Hit(RelayDrone target,int amount,float t,WeaponProfile profile,Vector3 shooter)
     {
         foreach(var b in bots) if(b.drone==target) {
-            int amount=head?50:25;
             target.Flash(t+.12f);
-            b.slow.Apply(source,t);
+            b.slow.Apply(profile.Class,t,false,profile.slowStrength,profile.slowSeconds);
             b.hp-=amount;
             b.brain.Hurt(t,Flat(shooter));
             if(b.brain.State==HarborBrain.Mode.Cover || b.hp<=0) {

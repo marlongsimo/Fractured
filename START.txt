@@ -1,10 +1,14 @@
-FRACTURE  /  Erde 2080  /  Core Break 0.9.2
-In Unity Hub den entpackten Ordner Fracture als lokales Projekt hinzufügen.
+FRACTURED  /  Erde 2080  /  Core Break 0.9.3
+In Unity Hub den entpackten Ordner Fractured als lokales Projekt hinzufügen.
 Eine aktuelle Unity 6 LTS für Apple Silicon verwenden. Projektversion bei Bedarf aktualisieren.
 Im Editor die leere Standardszene behalten und Play drücken. Der Platz entsteht erst im Spiel.
 Falls Unity nach der Eingabe fragt, Active Input Handling auf Both oder Input Manager (Old) stellen.
 Ins Game-Fenster klicken. WASD bewegt, Maus zielt, Linksklick feuert, R lädt nach,
 Leertaste springt, E beschleunigt in Laufrichtung, Esc gibt die Maus frei.
+WAFFEN · 0.9.3
+Spark feuert einmal pro Klick, Rift bei gedrückter Maustaste. B schaltet die Vesper72 im Gefecht zwischen Automatik und Dreiersalve um. Das HUD zeigt Magazin und Reserve.
+Im Training und in der Erkundung starten 1, 2 und 3 den Modus mit der gewählten Waffe neu. Alle Werte stehen in WAFFEN.md.
+
 CORE BREAK · Standardmodus
 Du spielst VEX mit zwei türkisfarbenen Bots gegen drei rote Gegner. Pro Runde hat jede Figur ein Leben. Teamfarben bleiben beim Seitenwechsel erhalten.
 15 s Kaufzeit. 1 = Spark (Pistole, gratis), 2 = Rift (MP, 900 CR), 3 = Vesper 72 (Sturmgewehr, 1500 CR). Spark nutzt ihr eigenes Modell, Rift vorerst das der Vesper72. Die Auswahl ist bis zum Rundenstart änderbar. Mit Enter starten oder warten.
@@ -20,7 +24,7 @@ F wechselt von Core Break zu Training, dann zur Erkundung und wieder zu einem ne
 Esc pausiert, Klick setzt fort. Die bisherigen VEX-Fähigkeiten bleiben verfügbar.
 
 TRAINING UND ERKUNDUNG
-Zerstöre 5 Drohnen in 60 Sekunden. Pro Drohne 8 Körper- oder 4 Sensortreffer.
+Zerstöre 5 Drohnen in 60 Sekunden. Der Schaden hängt von Waffe, Entfernung, Deckung und Trefferzone ab.
 Roter Laser = binnen 0,8 Sekunden seitlich ausweichen. Ein Treffer kostet 25 LP.
 Q heilt bis zu 65 LP alle 10 Sekunden. E hat 5 Sekunden Abklingzeit.
 T startet jederzeit neu. Esc pausiert, Klick setzt fort.
@@ -41,7 +45,7 @@ Assets/Resources/Weapons/Vesper72.json enthält das erste Waffenprofil. Streuung
 Alle 11 WAV-Effekte sind synthetische Prototyp-Sounds. Schritte, Einschläge und Drohnen werden räumlich ausgegeben. Eigene Schüsse, Hitmarker und Nachladen sind direkt hörbar.
 
 Kurztest im Editor
-1. F für Erkundung, ins Game-Fenster klicken. Vorwärts gehen und die Maus seitlich drehen. Mit Shift, C und rechter Maustaste Tempo vergleichen.
+1. Zweimal F für Erkundung, ins Game-Fenster klicken. Vorwärts gehen und die Maus seitlich drehen. Mit Shift, C und rechter Maustaste Tempo vergleichen.
 2. Hinter einer niedrigen Deckung ducken. Unter Decken mit wenig Platz bleibt VEX geduckt. C loslassen und ins Freie gehen.
 3. Im Stand die Wand anvisieren. Auf die Mitte des Visiers und den Unterschied zwischen Einzelschuss und Dauerfeuer achten. R lädt nach.
 4. F für Gefecht. Die drei Warnstrahlen sollten an Deckung enden. Bei einem Sensortreffer erscheinen 50, beim Körper 25 Schaden.

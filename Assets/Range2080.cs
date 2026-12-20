@@ -8,9 +8,13 @@ public partial class Range2080 : MonoBehaviour
     WeaponProfile profile;
     RelaySquad squad;
     readonly HitSlow slow=new HitSlow();
-    float pitch, vertical, shot, reload, ready, hit, dashEnd, healAt, hurt, elapsed;
+    WeaponState gun;
+    int practiceGun=2;
+    bool critical;
+    float reload=>gun.ReloadEnd;
+    float pitch, vertical, ready, hit, dashEnd, healAt, hurt, elapsed;
     float focus, blend, stride, speed, burst, cone, gait, foot, noise, standing;
-    int health, ammo, damage;
+    int health, damage;
     bool showAI;
     bool ended, explore, crouch, sprint, ads;
     Vector3 dash;
@@ -59,13 +63,12 @@ public partial class Range2080 : MonoBehaviour
         body.enabled=true;
         eye.transform.localRotation=Quaternion.identity;
         eye.transform.localPosition=Vector3.up*1.55f;
-        pitch=vertical=elapsed=shot=reload=ready=hit=dashEnd=healAt=hurt=0;
+        pitch=vertical=elapsed=ready=hit=dashEnd=healAt=hurt=0;
         focus=blend=stride=speed=burst=gait=foot=noise=standing=0;
         cone=profile.hip;
         recoil=sway=Vector2.zero;
         ended=crouch=sprint=ads=false;
         health=200;
-        ammo=profile.magazine;
         slow.Clear();
         squad.Reset(!core && !explore);
         RoundSpawn();
@@ -107,7 +110,7 @@ public partial class Range2080 : MonoBehaviour
         eye.transform.localRotation=Quaternion.Euler(pitch-recoil.y,recoil.x,0);
         var dir=(transform.forward*Input.GetAxisRaw("Vertical")+transform.right*Input.GetAxisRaw("Horizontal")).normalized;
         sprint=!crouch && !ads && Input.GetKey(KeyCode.LeftShift);
-        float rate=(ads||crouch?1.8f:sprint?7:4)*(1-Penalty(t));
+        float rate=(ads||crouch?1.8f:sprint?7:4)*profile.moveScale*(1-Penalty(t));
         if(Input.GetKeyDown(KeyCode.E) && t>=ready) {
             dash=dir.sqrMagnitude>0?dir:transform.forward;
             dashEnd=t+.16f;
@@ -160,7 +163,15 @@ public partial class Range2080 : MonoBehaviour
         if(core && Input.GetKeyDown(KeyCode.T) && match.State==CoreBreak.Phase.Complete) {
             NewMatch();return;
         }
-        if(!core && Input.GetKeyDown(KeyCode.T)) ResetRound();
+        if(!core) {
+            for(int i=0;i<profiles.Length;i++) {
+                if(!Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1+i))) continue;
+                practiceGun=i;
+                ResetRound();
+                return;
+            }
+            if(Input.GetKeyDown(KeyCode.T)) ResetRound();
+        }
         if(ended) return;
         if(Input.GetKeyDown(KeyCode.Escape)) { Cursor.lockState=CursorLockMode.None; return; }
         if(Cursor.lockState!=CursorLockMode.Locked) {
@@ -186,49 +197,77 @@ public partial class Range2080 : MonoBehaviour
 
     void Shoot(float t,float dt)
     {
-        if(t>shot+.05f) burst=Mathf.MoveTowards(burst,0,dt*10);
+        if(t>gun.Next+.05f) burst=Mathf.MoveTowards(burst,0,dt*10);
         cone=profile.Cone(focus,speed,body.isGrounded,burst);
-        if(reload>0) {
-            if(t<reload) return;
-            ammo=profile.magazine;
-            reload=0;
-        }
-        if(ammo==0 || (Input.GetKeyDown(KeyCode.R) && ammo<profile.magazine)) {
-            reload=t+1.4f;
+        gun.Advance(t);
+        if(Input.GetKeyDown(KeyCode.B)) gun.Switch();
+        bool manual=Input.GetKeyDown(KeyCode.R);
+        if((manual || (gun.Ammo==0 && t>=gun.Next)) && gun.Reload(t)) {
             Hear(t,5);
-            RangeFX.Sound("reload",transform.position,.72f,false);
+            RangeFX.Sound("reload",transform.position,.72f,false,profile.reloadSeconds);
             return;
         }
-        if(!Input.GetMouseButton(0) || t<shot) return;
-        shot=t+profile.interval;
-        ammo--;
+        if(!gun.Fire(t,Input.GetMouseButtonDown(0),Input.GetMouseButton(0))) return;
         weapon.Fire(t);
         Hear(t,30);
         RangeFX.Sound("shot",transform.position,.85f,false);
         var offset=Random.insideUnitCircle*Mathf.Tan(cone*Mathf.Deg2Rad);
         Vector3 direction=eye.transform.TransformDirection(new Vector3(offset.x,offset.y,1).normalized);
-        recoil=Vector2.ClampMagnitude(recoil+profile.Kick(focus,burst),7);
+        float gain=Mathf.Lerp(1,.68f,focus)*(1+.065f*burst);
+        var kick=new Vector2(profile.Horizontal(gun.PatternIndex),profile.rise);
+        recoil=Vector2.ClampMagnitude(recoil+kick*gain,7);
         burst=Mathf.Min(8,burst+1);
-        if(!Physics.Raycast(eye.transform.position,direction,out RaycastHit result,120,~(1<<8))) return;
+        var ray=new Ray(eye.transform.position,direction);
+        if(!Physics.Raycast(ray,out RaycastHit result,profile.range,~(1<<8))) return;
+        float factor=gun.Power;
+        var first=result.collider;
+        var cover=first.GetComponent<LightCover>();
+        if(cover && cover.Factor(profile)>0) {
+            RangeFX.Impact(result,false);
+            factor*=cover.Factor(profile);
+            // Keep the original ray origin so penetration never resets the distance curve.
+            var hits=Physics.RaycastAll(ray,profile.range,~(1<<8));
+            float nearest=float.PositiveInfinity;
+            foreach(var candidate in hits) {
+                if(candidate.collider==first || candidate.distance>=nearest) continue;
+                nearest=candidate.distance;
+                result=candidate;
+            }
+            if(float.IsInfinity(nearest)) return;
+        }
         var target=result.collider.GetComponentInParent<RelayDrone>();
         RangeFX.Impact(result,target!=null);
         if(!target) return;
-        bool critical=result.collider.name=="SensorHead";
+        var zone=Zone(result);
+        int amount=profile.DamageAt(result.distance,zone,factor);
+        if(amount<=0) return;
         if(core) {
             int id=System.Array.IndexOf(team,target);
             if(id<3 || !match.Alive(id)) return;
-            damage=CoreBreak.Damage[match.Gun]*(critical?2:1);
-            match.Hit(0,id,damage,profile.Class);
+            match.Hit(0,id,amount,profile.Class,profile.slowStrength,profile.slowSeconds);
             target.Flash(t+.12f);
-        } else damage=squad.Hit(target,critical,t,profile.Class,transform.position);
+        } else squad.Hit(target,amount,t,profile,transform.position);
+        damage=amount;
+        critical=zone==HitZone.Head;
         hit=t+.19f;
         RangeFX.Sound(critical?"crit":"ping",transform.position,.4f,false);
         ended=!core && squad.Score>=5;
     }
 
+    static HitZone Zone(RaycastHit hit)
+    {
+        switch(hit.collider.name) {
+            case "SensorHead":case "Head":return HitZone.Head;
+            case "Hover_L":case "Hover_R":case "Arm":return HitZone.Arm;
+            case "Leg":return HitZone.Leg;
+            case "Abdomen":return HitZone.Abdomen;
+            default:return HitZone.Body;
+        }
+    }
+
     void LateUpdate()
     {
-        if(!weapon.vex.Showing && (!core || match.Alive(0))) weapon.Animate(elapsed,reload,focus,stride,gait,sway);
+        if(!weapon.vex.Showing && (!core || match.Alive(0))) weapon.Animate(elapsed,reload,focus,stride,gait,sway,profile.reloadSeconds);
     }
 
     static void Bar(float x,float y,float width,float height,Color color)
@@ -259,7 +298,7 @@ public partial class Range2080 : MonoBehaviour
         string Cd(float until)=>until<=elapsed?"bereit":Mathf.CeilToInt(until-elapsed)+" s";
         string stance=!body.isGrounded?"LUFT":crouch?"GEDUCKT":ads?"VISIER":speed<.1f?"STAND":sprint?"SPRINT":"GEHEN";
         Bar(24*scale,22*scale,256*scale,40*scale,dark);
-        Text(152*scale,42*scale,"NEO HARBOR    /    0.9.2",17,mint);
+        Text(152*scale,42*scale,"NEO HARBOR    /    0.9.3",17,mint);
         if(core && CoreHud(w,h,scale,mint,dark,coral,Text)) return;
         if(!core) Bar(w/2-153*scale,22*scale,306*scale,40*scale,dark);
         if(!core) Text(w/2,42*scale,explore?"ERKUNDUNG     F  Core Break":$"RELAY   {squad.Score} / 5      {Mathf.Max(0,Mathf.CeilToInt(60-elapsed))} s",18,Color.white);
@@ -269,9 +308,13 @@ public partial class Range2080 : MonoBehaviour
         for(int i=0;i<5;i++) Bar((249+i*7)*scale,h-(50+3*i)*scale,4*scale,(5+i*3)*scale,noise>i*.2f?coral:Color.gray);
         Bar(38*scale,h-38*scale,236*scale*health/200,6*scale,mint);
         Bar(w-288*scale,h-82*scale,264*scale,60*scale,dark);
-        Text(w-203*scale,h-52*scale,reload>0?"LADEN":core?CoreBreak.Names[match.Gun]:"VESPER 72",17,mint);
-        Text(w-83*scale,h-52*scale,$"{ammo:00} / {profile.magazine}",21,Color.white);
-        if(reload>0) Bar(w-280*scale,h-32*scale,248*scale*Mathf.Clamp01(1-(reload-elapsed)/1.4f),4*scale,mint);
+        Text(w-203*scale,h-52*scale,reload>0?"LADEN":CoreBreak.Names[core?match.Gun:practiceGun],17,mint);
+        Text(w-83*scale,h-52*scale,$"{gun.Ammo:00} / {gun.Reserve:00}",21,Color.white);
+        Bar(w-288*scale,h-118*scale,264*scale,32*scale,dark);
+        string mode=gun.Ammo+gun.Reserve==0?"MAGAZIN UND RESERVE LEER":
+            gun.Label+(profile.modes.Length>1?"   [B]":"")+"    "+profile.rpm+" RPM";
+        Text(w-156*scale,h-102*scale,mode,14,gun.Ammo==0?coral:mint);
+        if(reload>0) Bar(w-280*scale,h-32*scale,248*scale*Mathf.Clamp01(1-(reload-elapsed)/profile.reloadSeconds),4*scale,mint);
         Bar(w/2-162*scale,h-68*scale,324*scale,38*scale,dark);
         Text(w/2,h-49*scale,$"E   Dash {Cd(ready)}     Q   Heilung {Cd(healAt)}",15,Color.white);
         float x=w/2,y=h/2;
@@ -288,8 +331,8 @@ public partial class Range2080 : MonoBehaviour
         }
         Bar(x-2,y-2,4,4,focus>.5f?mint:Color.white);
         if(elapsed<hit) {
-            Text(x,y,"×",31,damage>=(core?CoreBreak.Damage[match.Gun]*2:50)?coral:Color.white);
-            Text(x+42*scale,y-30*scale,damage.ToString(),19,damage>=(core?CoreBreak.Damage[match.Gun]*2:50)?coral:Color.white);
+            Text(x,y,"×",31,critical?coral:Color.white);
+            Text(x+42*scale,y-30*scale,damage.ToString(),19,critical?coral:Color.white);
         }
         int penalty=Mathf.RoundToInt(100*Penalty(elapsed));
         if(penalty>0 && elapsed>=dashEnd) {

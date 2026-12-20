@@ -77,9 +77,9 @@ public partial class Range2080
         eye.fieldOfView=65;
         weapon.Show(true);
         arena.SetActive(core);
-        profile=profiles[core?match.Gun:2];
+        profile=profiles[core?match.Gun:practiceGun];
         weapon.Equip(profile.Class);
-        ammo=profile.magazine;
+        gun=new WeaponState(profile);
         if(!core) return;
         body.enabled=false;
         transform.SetPositionAndRotation(World(match.units[0].pos,.04f),Quaternion.Euler(0,match.Attack?0:180,0));
@@ -137,7 +137,7 @@ public partial class Range2080
             if(profile!=profiles[match.Gun]) {
                 profile=profiles[match.Gun];
                 weapon.Equip(profile.Class);
-                ammo=profile.magazine;
+                gun=new WeaponState(profile);
             }
             if(Input.GetKeyDown(KeyCode.Return)) match.Start();
         }
@@ -151,7 +151,7 @@ public partial class Range2080
             Physics.SyncTransforms();
             use=Input.GetKey(KeyCode.G) && match.Eligible(0) && body.isGrounded &&
                 speed<.25f && reload==0 && Mathf.Abs(transform.position.y)<.35f;
-            if(!use) Shoot(elapsed,dt);
+            if(!use) Shoot(elapsed,dt); else gun.Interrupt();
         }
         match.Tick(dt,use);
         if(before==CoreBreak.Phase.Buy && match.Playing && match.ShieldTier>0)

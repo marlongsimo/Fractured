@@ -1,6 +1,64 @@
 {
- "weaponClass":"Rifle",
- "hip":1.65, "aimed":0.065, "motion":0.26, "airborne":1.2,
- "bloom":0.11, "rise":0.68, "drift":0.29, "recovery":4.3,
- "aimSeconds":0.24, "interval":0.1, "magazine":24
+  "weaponClass": "Rifle",
+  "hip": 1.65,
+  "aimed": 0.065,
+  "motion": 0.26,
+  "airborne": 1.2,
+  "bloom": 0.11,
+  "rise": 0.68,
+  "drift": 0.29,
+  "recovery": 4.3,
+  "aimSeconds": 0.24,
+  "magazine": 24,
+  "rpm": 600,
+  "reserve": 72,
+  "reloadSeconds": 2.1,
+  "modes": [
+    "Auto",
+    "Burst"
+  ],
+  "moveScale": 0.95,
+  "range": 60,
+  "metres": [
+    0,
+    10,
+    15,
+    20,
+    30,
+    40,
+    50,
+    60
+  ],
+  "damage": [
+    25,
+    25,
+    25,
+    25,
+    25,
+    22,
+    20,
+    18
+  ],
+  "pattern": [
+    0,
+    0.25,
+    0.5,
+    0.75,
+    0.9,
+    0.45,
+    -0.4,
+    -0.9,
+    -0.85,
+    -0.35
+  ],
+  "glassFactor": 0.8,
+  "crateFactor": 0.55,
+  "slowStrength": 0.28,
+  "slowSeconds": 0.35,
+  "head": 2,
+  "abdomen": 1,
+  "arm": 0.85,
+  "leg": 0.75,
+  "burstSize": 3,
+  "burstPause": 0.18
 }

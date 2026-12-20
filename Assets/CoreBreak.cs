@@ -13,7 +13,6 @@ public sealed class CoreBreak
     public int ShieldTier {get; private set;}
     public int Total=>Prices[Gun]+ShieldPrices[ShieldTier];
     public Action<int,bool> ShieldHit;
-    public static readonly int[] Damage={36,18,25};
     public const float Radius=1.65f;
     public const float Plant=2, Defuse=4;
     public class Actor {
@@ -116,13 +115,13 @@ public sealed class CoreBreak
             u.last=p;u.memory=Time+3;
         }
     }
-    public void Hit(int from,int to,int amount,WeaponClass type) {
+    public void Hit(int from,int to,int amount,WeaponClass type,float strength=-1,float seconds=0) {
         if(!Playing || !Alive(from) || !Alive(to) || (from<3)==(to<3) || amount<=0) return;
         var a=units[to];
         int absorbed=Math.Min(a.shield,amount);
         a.shield-=absorbed;
         a.hp=Math.Max(0,a.hp-(amount-absorbed));
-        a.slow.Apply(type,Time,absorbed>0);
+        a.slow.Apply(type,Time,absorbed>0,strength,seconds);
         if(absorbed>0) ShieldHit?.Invoke(to,a.shield==0);
         a.last=units[from].pos; a.memory=Time+4;
         if(to!=0 && a.hp>0 && a.hp<=100 && Time>a.cooldown && State==Phase.Live && !Eligible(to)) {
