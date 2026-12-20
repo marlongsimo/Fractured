@@ -22,6 +22,11 @@ public class Range2080 : MonoBehaviour
         return obj;
     }
 
+    void Detail(Transform parent, Vector3 pos, Vector3 size, Color color)
+    {
+        Box(parent,pos,size,color).GetComponent<Collider>().enabled=false;
+    }
+
     void Start()
     {
         Application.targetFrameRate = 60;
@@ -54,20 +59,83 @@ public class Range2080 : MonoBehaviour
         Box(dummy,Vector3.up*1.95f,Vector3.one*.55f,Color.yellow).name="Head";
         var gun = Box(eye.transform,new Vector3(.21f,-.19f,.44f),new Vector3(.13f,.15f,.52f),navy);
         gun.GetComponent<Collider>().enabled=false;
+        Detail(gun.transform,new Vector3(0,.52f,0),new Vector3(.65f,.14f,.8f),Color.cyan);
+        Detail(gun.transform,new Vector3(0,0,.62f),new Vector3(.62f,.6f,.28f),navy);
+        Detail(dummy,new Vector3(0,1.96f,-.29f),new Vector3(.45f,.13f,.04f),navy);
+        foreach(int side in new[]{-1,1})
+            Detail(dummy,new Vector3(side*.52f,1.25f,0),new Vector3(.14f,.55f,.5f),navy);
         body = gameObject.AddComponent<CharacterController>();
         body.center = Vector3.up;
         body.radius = .35f;
+        warning=Box(null,Vector3.zero,Vector3.one,Color.red).transform;
+        warning.GetComponent<Collider>().enabled=false;
+        foreach(int side in new[]{-1,1})
+            Box(null,new Vector3(side*3,1,5),new Vector3(2,2,1),Color.white);
+        foreach(Collider c in dummy.GetComponentsInChildren<Collider>()) c.gameObject.layer=9;
+        ResetRound();
+    }
+
+    Transform warning;
+    Vector3 aim;
+    float fireAt, healAt, hurt, elapsed;
+    int health;
+    bool ended, aiming;
+
+    void ResetRound()
+    {
+        body.enabled=false;
+        transform.SetPositionAndRotation(Vector3.zero,Quaternion.identity);
+        body.enabled=true;
+        eye.transform.localRotation=Quaternion.identity;
+        pitch=vertical=elapsed=shot=reload=ready=hit=dashEnd=healAt=hurt=0;
+        fireAt=2;
+        aiming=ended=false;
+        warning.gameObject.SetActive(false);
+        score=0;
+        hp=health=200;
+        ammo=24;
+        dummy.position=new Vector3(0,0,14);
+    }
+
+    void Drone(float t)
+    {
+        if(!aiming) {
+            dummy.position=new Vector3(4*Mathf.Sin(t*(1+score*.12f)),0,14);
+            if(t<fireAt-.8f) return;
+            aim=transform.position+Vector3.up*1.25f;
+            aiming=true;
+        }
+        Vector3 origin=dummy.position+Vector3.up*1.4f;
+        Vector3 delta=aim-origin;
+        warning.position=origin+delta*.5f;
+        warning.forward=delta.normalized;
+        warning.localScale=new Vector3(.045f,.045f,delta.magnitude);
+        warning.gameObject.SetActive(true);
+        if(t<fireAt) return;
+        aiming=false;
+        warning.gameObject.SetActive(false);
+        fireAt=t+1.9f-score*.15f;
+        if(Physics.Raycast(origin,delta.normalized,out RaycastHit contact,60,~(1<<9))
+           && contact.collider==body) {
+            health=Mathf.Max(0,health-35);
+            hurt=t+.3f;
+        }
     }
 
     void Update()
     {
+        if(Input.GetKeyDown(KeyCode.T)) ResetRound();
+        if(ended) return;
         if(Input.GetKeyDown(KeyCode.Escape)) { Cursor.lockState=CursorLockMode.None; return; }
         if(Cursor.lockState!=CursorLockMode.Locked) {
             if(Input.GetMouseButtonDown(0)) Cursor.lockState=CursorLockMode.Locked;
             return;
         }
-        float t=Time.time, dt=Time.deltaTime;
-        dummy.position=new Vector3(3*Mathf.Sin(t),0,14);
+        float dt=Time.deltaTime, t=elapsed+=dt;
+        if(Input.GetKeyDown(KeyCode.Q) && t>=healAt && health<200) {
+            health=Mathf.Min(200,health+65);
+            healAt=t+10;
+        }
         transform.Rotate(0,Input.GetAxisRaw("Mouse X")*2,0);
         pitch=Mathf.Clamp(pitch-Input.GetAxisRaw("Mouse Y")*2,-85,85);
         eye.transform.localRotation=Quaternion.Euler(pitch,0,0);
@@ -80,6 +148,10 @@ public class Range2080 : MonoBehaviour
         if(body.isGrounded) vertical=Input.GetKey(KeyCode.Space)?7:-2;
         vertical-=22*dt;
         body.Move(((t<dashEnd?dash*24:dir.normalized*6)+Vector3.up*vertical)*dt);
+        Physics.SyncTransforms();
+        Drone(t);
+        if(health==0 || t>=60) { ended=true; return; }
+        Physics.SyncTransforms();
         if(reload>0) {
             if(t<reload) return;
             ammo=24;
@@ -94,7 +166,14 @@ public class Range2080 : MonoBehaviour
             && result.transform.parent==dummy) {
             hit=t+.12f;
             hp-=result.transform.name=="Head"?50:25;
-            if(hp<=0) { score++; hp=200; }
+            if(hp<=0) {
+                score++;
+                hp=200;
+                aiming=false;
+                warning.gameObject.SetActive(false);
+                fireAt=t+2;
+                ended=score>=5;
+            }
         }
     }
 
@@ -102,11 +181,25 @@ public class Range2080 : MonoBehaviour
     {
         var style=new GUIStyle(GUI.skin.label){fontSize=18,alignment=TextAnchor.MiddleCenter};
         style.normal.textColor=Color.white;
-        GUI.Box(new Rect(0,0,Screen.width,44),"");
-        GUI.Label(new Rect(0,0,Screen.width,44),
-            $"2080   /   Ziele {score}     Drohne {hp} LP     {(reload>0?"Lade ...":ammo+" / 24")}     Dash {Mathf.CeilToInt(Mathf.Max(0,ready-Time.time))} s",style);
-        bool locked=Cursor.lockState==CursorLockMode.Locked;
-        GUI.Label(new Rect(Screen.width/2-160,Screen.height/2-20,320,40),
-            locked?(Time.time<hit?"×":"+"):"Zum Starten klicken",style);
+        float w=Screen.width,h=Screen.height;
+        style.fontSize=Mathf.Clamp(Screen.width/55,12,22);
+        GUI.color=elapsed<hurt?Color.red:Color.black;
+        GUI.DrawTexture(new Rect(0,0,w,46),Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(0,h-46,w,46),Texture2D.whiteTexture);
+        GUI.color=Color.white;
+        GUI.Label(new Rect(0,0,w,46),
+            $"FRACTURE   /   {score} von 5     •     {Mathf.Max(0,Mathf.CeilToInt(60-elapsed))} s     •     Drohne {hp} LP",style);
+        GUI.Label(new Rect(0,h-46,w,46),
+            $"{health} LP     {(reload>0?"Lade ...":ammo+" / 24")}     E Dash {Cooldown(ready)}     Q Heilung {Cooldown(healAt)}",style);
+        if(ended || Cursor.lockState!=CursorLockMode.Locked) {
+            GUI.Box(new Rect(w/2-180,h/2-45,360,90),"");
+            string title=score>=5?"Sektor gesichert":"Mission gescheitert";
+            GUI.Label(new Rect(0,h/2-40,w,80),ended?title+"\nT zum Neustart":"Klicken zum Starten\n5 Drohnen in 60 Sekunden",style);
+            return;
+        }
+        GUI.Label(new Rect(w/2-20,h/2-20,40,40),elapsed<hit?"×":"+",style);
+        if(aiming) GUI.Label(new Rect(0,h*.65f,w,40),"AUSWEICHEN",style);
     }
+
+    string Cooldown(float until) => until<=elapsed?"bereit":Mathf.CeilToInt(until-elapsed)+" s";
 }
