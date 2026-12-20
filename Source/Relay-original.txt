@@ -1,0 +1,8 @@
+FRACTURED   /   RELAY
+Den Ordner Assets mit dem Unity-Projekt zusammenführen. Im Editor Tools > Fractured > Create Relay wählen. Das Skript erzeugt Material, BoxCollider und Prefab für URP oder Built-in. Es wurde nicht im Unity-Editor getestet.
+
+Der Ursprung liegt auf Bodenhöhe. Die Unterkante liegt 0,69 m darüber, der Scheitel bei 2,23 m. Die Breite beträgt 1,20 m. Keinen weiteren Höhenversatz für das Schweben addieren.
+
+SensorHead ist das separate Ziel für kritische Treffer. Das Skript setzt einfache BoxCollider auf SensorHead, Torso, Hover_L und Hover_R. Den zentralen Emitter deckt die Trefferlogik des Rumpfs ab. Die Boxen nähern die Silhouette an. Für den Schadensmultiplikator im Spiel den getroffenen Collider auswerten. Spiellogik und Animationsclips sind nicht enthalten.
+
+Ein gemeinsames Material nutzt wiederverwendete UV-Flächen. Die fünf 1024 × 1024 großen Texturen sind in der FBX eingebettet. Für Unity liegt eine zusätzliche MetalSmooth-Textur bei. Rot enthält den Metallanteil, Alpha die Glätte.

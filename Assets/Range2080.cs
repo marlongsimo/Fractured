@@ -6,6 +6,7 @@ public class Range2080 : MonoBehaviour
     Camera eye;
     VesperView weapon;
     Transform dummy;
+    RelayDrone relay;
     float pitch, vertical, shot, reload, ready, hit, dashEnd;
     Vector3 dash;
     int hp = 200, ammo = 24, score;
@@ -21,11 +22,6 @@ public class Range2080 : MonoBehaviour
         obj.transform.localScale = size;
         obj.GetComponent<Renderer>().material.color = color;
         return obj;
-    }
-
-    void Detail(Transform parent, Vector3 pos, Vector3 size, Color color)
-    {
-        Box(parent,pos,size,color).GetComponent<Collider>().enabled=false;
     }
 
     void Start()
@@ -54,15 +50,11 @@ public class Range2080 : MonoBehaviour
             for(int i=0;i<8;i++)
                 Box(null,new Vector3(side*(18+i%3),0,i*6-7),new Vector3(5,14+i*7%13,5),navy);
         }
-        dummy = new GameObject("Drone").transform;
-        dummy.position = new Vector3(0,0,14);
-        Box(dummy,Vector3.up,new Vector3(.9f,1.3f,.6f),coral);
-        Box(dummy,Vector3.up*1.95f,Vector3.one*.55f,Color.yellow).name="Head";
+        dummy=new GameObject("Relay").transform;
+        relay=dummy.gameObject.AddComponent<RelayDrone>();
+        relay.Setup();
         weapon=gameObject.AddComponent<VesperView>();
         weapon.Setup(eye);
-        Detail(dummy,new Vector3(0,1.96f,-.29f),new Vector3(.45f,.13f,.04f),navy);
-        foreach(int side in new[]{-1,1})
-            Detail(dummy,new Vector3(side*.52f,1.25f,0),new Vector3(.14f,.55f,.5f),navy);
         body = gameObject.AddComponent<CharacterController>();
         body.center = Vector3.up;
         body.radius = .35f;
@@ -70,7 +62,6 @@ public class Range2080 : MonoBehaviour
         warning.GetComponent<Collider>().enabled=false;
         foreach(int side in new[]{-1,1})
             Box(null,new Vector3(side*3,1,5),new Vector3(2,2,1),Color.white);
-        foreach(Collider c in dummy.GetComponentsInChildren<Collider>()) c.gameObject.layer=9;
         ResetRound();
     }
 
@@ -95,17 +86,21 @@ public class Range2080 : MonoBehaviour
         hp=health=200;
         ammo=24;
         dummy.position=new Vector3(0,0,14);
+        relay.Face(transform.position);
+        relay.Flash(0);
+        relay.Illuminate(0,false);
     }
 
     void Drone(float t)
     {
         if(!aiming) {
             dummy.position=new Vector3(4*Mathf.Sin(t*(1+score*.12f)),0,14);
+            relay.Face(transform.position);
             if(t<fireAt-.8f) return;
             aim=transform.position+Vector3.up*1.25f;
             aiming=true;
         }
-        Vector3 origin=dummy.position+Vector3.up*1.4f;
+        Vector3 origin=relay.Muzzle;
         Vector3 delta=aim-origin;
         warning.position=origin+delta*.5f;
         warning.forward=delta.normalized;
@@ -150,6 +145,7 @@ public class Range2080 : MonoBehaviour
         body.Move(((t<dashEnd?dash*24:dir.normalized*6)+Vector3.up*vertical)*dt);
         Physics.SyncTransforms();
         Drone(t);
+        relay.Illuminate(t,aiming);
         if(health==0 || t>=60) { ended=true; return; }
         Physics.SyncTransforms();
         if(reload>0) {
@@ -164,9 +160,10 @@ public class Range2080 : MonoBehaviour
         weapon.Fire(t);
         pitch-=.35f;
         if(Physics.Raycast(eye.transform.position,eye.transform.forward,out RaycastHit result,60)
-            && result.transform.parent==dummy) {
+            && result.collider.transform.IsChildOf(dummy)) {
             hit=t+.12f;
-            hp-=result.transform.name=="Head"?50:25;
+            relay.Flash(hit);
+            hp-=result.collider.name=="SensorHead"?50:25;
             if(hp<=0) {
                 score++;
                 hp=200;
@@ -195,7 +192,7 @@ public class Range2080 : MonoBehaviour
         GUI.DrawTexture(new Rect(0,h-46,w,46),Texture2D.whiteTexture);
         GUI.color=Color.white;
         GUI.Label(new Rect(0,0,w,46),
-            $"FRACTURE   /   {score} von 5     •     {Mathf.Max(0,Mathf.CeilToInt(60-elapsed))} s     •     Drohne {hp} LP",style);
+            $"FRACTURE   /   {score} von 5     •     {Mathf.Max(0,Mathf.CeilToInt(60-elapsed))} s     •     Relay {hp} LP",style);
         GUI.Label(new Rect(0,h-46,w,46),
             $"{health} LP     {(reload>0?"Lade ...":"VESPER 72   "+ammo+" / 24")}     E Dash {Cooldown(ready)}     Q Heilung {Cooldown(healAt)}",style);
         if(ended || Cursor.lockState!=CursorLockMode.Locked) {
