@@ -4,7 +4,7 @@ Separater C++-Prototyp für Unreal Engine 5.5 auf Apple Silicon. Der erste Vergl
 
 **Prüfstand** · Die Spieldaten sind in Blender 4.3.2 erzeugt und geprüft. Die eigenständigen C++-Regeln und der simulierte Mac-Ablauf sind getestet. Der erste Build mit UnrealBuildTool, der Start unter Metal und die Messung auf dem MacBook stehen aus.
 
-[Mac-Anleitung und Starttest](Mac/README.md)
+[Mac-Buildpaket mit Spieldaten](https://raw.githubusercontent.com/marlongsimo/Fractured/main/Media/Fractured-UE-0.1.0-Mac-Build.zip) · [Mac-Anleitung und Starttest](Mac/README.md)
 
 ## Eingabe und Spielablauf
 
