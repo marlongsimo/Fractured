@@ -80,6 +80,12 @@ def make_material(key,tex):
    for node,channel,pin in [(n,'RGB','A'),(tint,'','B'),(t,'R','Alpha')]:
     if not mel.connect_material_expressions(node,channel,mix,pin):raise RuntimeError('Team tint '+key)
    link(mix,'',mp.MP_BASE_COLOR)
+  elif role=='Emission' and key=='Vex':
+   # Only light cells emit team colour. The face is a separate slot.
+   glow=mel.create_material_expression(m,u.MaterialExpressionMultiply,-290,600)
+   for node,channel,pin in [(n,'B','A'),(tint,'','B')]:
+    if not mel.connect_material_expressions(node,channel,glow,pin):raise RuntimeError('Vex lights')
+   link(glow,'',mp.MP_EMISSIVE_COLOR)
   else:link(n,'RGB',{'BaseColor':mp.MP_BASE_COLOR,'Normal':mp.MP_NORMAL,'Emission':mp.MP_EMISSIVE_COLOR}[role])
  mel.recompile_material(m);lib.save_loaded_asset(m,False)
 folder(dest+'Materials')
@@ -94,6 +100,23 @@ for f in sorted((src/'Gear').glob('*.fbx')):
  key=f.stem.split('_')[1]
  if key=='Spark':make_material('Spark',{role:run(root/'SharedArt/Maps'/('T_Spark_'+role+'.png'),dest+'Maps',u.Texture2D) for role in ['BaseColor','Normal','MetalSmooth','Emission']})
  m.set_material(0,load(dest+'Materials/M_'+key));lib.save_loaded_asset(m,False)
+def vex_face():
+ name='M_VexFace'
+ path=dest+'Materials/'+name
+ if load(path):return load(path)
+ face=run(root/'SharedArt/Maps/T_Vex_Face.png',dest+'Maps',u.Texture2D)
+ put(face,srgb=True)
+ lib.save_loaded_asset(face,False)
+ m=tools.create_asset(name,dest+'Materials',u.Material,u.MaterialFactoryNew())
+ sampler=put(mel.create_material_expression(m,u.MaterialExpressionTextureSample,-460,-220),texture=face,sampler_type=u.MaterialSamplerType.SAMPLERTYPE_COLOR)
+ if not mel.connect_material_property(sampler,'RGB',u.MaterialProperty.MP_BASE_COLOR):raise RuntimeError(name)
+ for prop,value,y in [(u.MaterialProperty.MP_ROUGHNESS,.55,100),(u.MaterialProperty.MP_SPECULAR,.21,240)]:
+  node=put(mel.create_material_expression(m,u.MaterialExpressionConstant,-320,y),r=value)
+  if not mel.connect_material_property(node,'',prop):raise RuntimeError(name)
+ mel.recompile_material(m)
+ lib.save_loaded_asset(m,False)
+ return m
+
 total=0
 for hero in ['Vex','Lyra','Pulse']:
  sub=src/hero
@@ -103,7 +126,14 @@ for hero in ['Vex','Lyra','Pulse']:
   sk=run(sub/('SK_'+hero+'_'+rig+'.fbx'),prefix,u.SkeletalMesh)
   key='VexFP' if hero=='Vex' and rig=='FP' else hero
   slots=sk.get_editor_property('materials')
-  for slot in slots:put(slot,material_interface=load(dest+'Materials/M_'+key))
+  suit=load(dest+'Materials/M_'+key)
+  if key=='Vex':
+   if len(slots)!=2:raise RuntimeError('VEX needs two slots. Extract into a fresh folder and run Start.command.')
+   face_index=next((i for i,slot in enumerate(slots) if 'vexface' in str(slot.get_editor_property('material_slot_name')).lower()),1)
+   put(slots[face_index],material_interface=vex_face())
+   put(slots[1-face_index],material_interface=suit)
+  else:
+   for slot in slots:put(slot,material_interface=suit)
   put(sk,materials=slots);lib.save_loaded_asset(sk,False)
   skeleton=sk.get_editor_property('skeleton')
   for row in clips:
