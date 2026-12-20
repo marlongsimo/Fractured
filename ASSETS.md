@@ -1,4 +1,4 @@
-# FRACTURE 0.2 · Art-Briefing
+# FRACTURE 0.3 · Art-Briefing
 Erde 2080, Trainingsdeck über einer Küstenstadt. Große, kantige Farbflächen mit leicht abgerundeten Kanten. Helle Keramik, dunkelblaues Metall (#172E47), Cyan für den Spieler, Koralle für Gegner, Gelb für Schwachstellen. Wenig Kratzer. Silhouetten müssen auf 14 m lesbar bleiben. Eigene Entwürfe ohne fremde Logos.
 
 ## 1 · Abfangdrohne (Drone_01.fbx)
@@ -7,12 +7,10 @@ Kompakter schwebender Sicherheitsroboter mit zwei kurzen seitlichen Schubdüsen.
 - Head 0,55 × 0,55 × 0,55, Mittelpunkt Y 1,95. Gelbes Sensorgehäuse mit schwarzem Visier. Separates Objekt für Trefferfeedback.
 - Düsen rein dekorativ. Gesamtbreite maximal 1,20. Keine Fluganimation erforderlich. Zielbudget 8.000 Dreiecke und ein 1024er Textursatz.
 
-## 2 · Impulsgewehr (Rifle_01.fbx)
-Rechtshändige Ego-Perspektive. Kompakter 72 cm langer Karabiner mit dunkelblauem Gehäuse, weißer Außenplatte und cyanfarbener Ladestandanzeige oben. Besonders die Rückseite und Oberseite detaillieren. Flaches Visier, damit die Mitte des Bildes frei bleibt.
-- Ursprung am Abzug. Magazin vor dem Griff und Verschluss separat beweglich. Leere Objekte Muzzle an der Laufspitze sowie Grip_L und Grip_R an den Handpositionen.
-- Zielbudget 20.000 Dreiecke, 2048er Texturen. Später passende geriggte Unterarme mit Handschuhen und Clips für Idle, Schuss (0,1 s), Nachladen (1,4 s) und Dash (0,16 s).
+## 2 · Vesper72 (vorhanden)
+Gewehr mit eingebautem Magazin. Weiterhin benötigt werden passende Ego-Unterarme mit Handschuhen.
 
-## 3 · Trainingsdeck (modulares Set)
+## 3 · Trainingsdeck
 Je ein Bodenfeld 2 × 0,15 × 2 m, Wand 4 × 4 × 1 m, Deckungsblock 2 × 2 × 1 m und Frachtkiste 3 × 2 × 3 m. Ursprung unten mittig, Bodenfeld oben mittig. Weiße Paneele, eingelassene dunkle Fugen, cyanfarbene Randstreifen. Gemeinsamer 2048er Texturatlas. Keine fest eingebauten Schatten.
 
 ## 4 · Ton und Symbole

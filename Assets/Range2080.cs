@@ -4,6 +4,7 @@ public class Range2080 : MonoBehaviour
 {
     CharacterController body;
     Camera eye;
+    VesperView weapon;
     Transform dummy;
     float pitch, vertical, shot, reload, ready, hit, dashEnd;
     Vector3 dash;
@@ -57,10 +58,8 @@ public class Range2080 : MonoBehaviour
         dummy.position = new Vector3(0,0,14);
         Box(dummy,Vector3.up,new Vector3(.9f,1.3f,.6f),coral);
         Box(dummy,Vector3.up*1.95f,Vector3.one*.55f,Color.yellow).name="Head";
-        var gun = Box(eye.transform,new Vector3(.21f,-.19f,.44f),new Vector3(.13f,.15f,.52f),navy);
-        gun.GetComponent<Collider>().enabled=false;
-        Detail(gun.transform,new Vector3(0,.52f,0),new Vector3(.65f,.14f,.8f),Color.cyan);
-        Detail(gun.transform,new Vector3(0,0,.62f),new Vector3(.62f,.6f,.28f),navy);
+        weapon=gameObject.AddComponent<VesperView>();
+        weapon.Setup(eye);
         Detail(dummy,new Vector3(0,1.96f,-.29f),new Vector3(.45f,.13f,.04f),navy);
         foreach(int side in new[]{-1,1})
             Detail(dummy,new Vector3(side*.52f,1.25f,0),new Vector3(.14f,.55f,.5f),navy);
@@ -83,6 +82,7 @@ public class Range2080 : MonoBehaviour
 
     void ResetRound()
     {
+        weapon.ResetPose();
         body.enabled=false;
         transform.SetPositionAndRotation(Vector3.zero,Quaternion.identity);
         body.enabled=true;
@@ -161,6 +161,7 @@ public class Range2080 : MonoBehaviour
         if(!Input.GetMouseButton(0) || t<shot) return;
         shot=t+.1f;
         ammo--;
+        weapon.Fire(t);
         pitch-=.35f;
         if(Physics.Raycast(eye.transform.position,eye.transform.forward,out RaycastHit result,60)
             && result.transform.parent==dummy) {
@@ -177,6 +178,12 @@ public class Range2080 : MonoBehaviour
         }
     }
 
+    void LateUpdate()
+    {
+        bool active=!ended && Cursor.lockState==CursorLockMode.Locked;
+        weapon.Animate(elapsed,reload,active && Input.GetMouseButton(1));
+    }
+
     void OnGUI()
     {
         var style=new GUIStyle(GUI.skin.label){fontSize=18,alignment=TextAnchor.MiddleCenter};
@@ -190,7 +197,7 @@ public class Range2080 : MonoBehaviour
         GUI.Label(new Rect(0,0,w,46),
             $"FRACTURE   /   {score} von 5     •     {Mathf.Max(0,Mathf.CeilToInt(60-elapsed))} s     •     Drohne {hp} LP",style);
         GUI.Label(new Rect(0,h-46,w,46),
-            $"{health} LP     {(reload>0?"Lade ...":ammo+" / 24")}     E Dash {Cooldown(ready)}     Q Heilung {Cooldown(healAt)}",style);
+            $"{health} LP     {(reload>0?"Lade ...":"VESPER 72   "+ammo+" / 24")}     E Dash {Cooldown(ready)}     Q Heilung {Cooldown(healAt)}",style);
         if(ended || Cursor.lockState!=CursorLockMode.Locked) {
             GUI.Box(new Rect(w/2-180,h/2-45,360,90),"");
             string title=score>=5?"Sektor gesichert":"Mission gescheitert";

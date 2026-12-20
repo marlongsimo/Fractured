@@ -1,4 +1,4 @@
-FRACTURE  /  Erde 2080  /  Trainingsplatz 0.2
+FRACTURE  /  Erde 2080  /  Trainingsplatz 0.3
 In Unity Hub den entpackten Ordner Fracture als lokales Projekt hinzufügen.
 Eine aktuelle Unity 6 LTS für Apple Silicon verwenden. Projektversion bei Bedarf aktualisieren.
 Im Editor die leere Standardszene behalten und Play drücken. Der Platz entsteht erst im Spiel.
@@ -9,4 +9,5 @@ Zerstöre 5 Drohnen in 60 Sekunden. Pro Drohne 8 Körper- oder 4 Kopftreffer.
 Roter Laser = binnen 0,8 Sekunden seitlich ausweichen. Ein Treffer kostet 35 LP.
 Q heilt bis zu 65 LP alle 10 Sekunden. E hat 5 Sekunden Abklingzeit.
 T startet jederzeit neu. Esc pausiert, Klick setzt fort.
-Lokaler Prototyp mit Platzhaltern. Noch kein Test im Unity-Editor.
+Lokaler Prototyp mit Vesper72 und Platzhaltern für die Arena und Gegner. Noch kein Test im Unity-Editor.
+Rechte Maustaste halten zum Fokussieren. R nach einem Schuss zeigt den Magazinwechsel. Die Datei in Source ist eine Reserve und wird nicht zusätzlich importiert.
