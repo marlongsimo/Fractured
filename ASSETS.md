@@ -87,6 +87,10 @@ Im Unity-Editor die drei Helden nacheinander auswählen, Waffengriffe, LOD-Wechs
 
 Die [Neo-Harbor-Pakete](Source/NeoHarborHeroes/README.md) liefern die zusätzlichen Körperanimationen für Lyra und Pulse sowie VEX in drei Detailstufen. Der Shader TeamArmor liest die Maske bei VEX über den zweiten UV-Kanal, bei Lyra und Pulse über den ersten. HeroArmor teilt Skelett und Trefferkapseln zwischen allen Detailstufen. Bei einer relativen Bildschirmhöhe unter 44 % und 19 % wechselt das Modell, abhängig von der eingestellten Grafikqualität.
 
-Für den Geometrievergleich aus dem Projektordner `blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P Source/CheckArmor.py` ausführen. In Unity zuerst Tools → Fractured → Build Body Motion und anschließend Check Hero Combat ausführen. Beide laufen vor dem Mac-Export automatisch. Die 32 Zusatzclips liegen in den Controllern von Lyra und Pulse. JumpStart, AirLoop und Land sind für spätere KI-Sprünge vorbereitet. Der bisherige Vorschauzyklus mit V nutzt weiterhin 13 Clips pro Figur.
+Für den Geometrievergleich aus dem Projektordner `blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P Source/CheckArmor.py` ausführen. In Unity zuerst Tools → Fractured → Build Body Motion und anschließend Check Hero Combat ausführen. Beide laufen vor dem Mac-Export automatisch. Die 32 Zusatzclips liegen in den Controllern von Lyra und Pulse. JumpStart, AirLoop und Land sind für spätere KI-Sprünge vorbereitet. Die Vorschau mit V umfasst 24 Clips für VEX und jeweils 29 für Lyra und Pulse.
+
+Das [VEX-Paket](Source/VexMotion02/README.md) liegt als Referenz unter Source. Der gemeinsame Importer liest die elf Zusatzclips in Assets/Fractured/VexMotion02 und ergänzt direkt Vex_Body. Die drei Griffposen nutzen AdditiveArms mit Frame 0 als Referenz. Das optionale separate Setup aus dem Paket wird nicht benötigt. Im KI-Gefecht steuert die Simulation die Strecke des Dash und die Heilwirkung bei Frame 19. Die Ego-Arme und die sofortige Q-Heilung für menschliche Spieler bleiben unverändert.
+
+Der Blender-Test läuft über `blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P Source/CheckVexMotion.py`.
 
 [Die Audioquellen und die Hörprobe](Source/Audio/README.md) lassen sich mit Python erzeugen. Das Spiel verwendet bis zu 24 Audiokanäle, 64 kurzlebige Effekte und 20 Hülsen je Schütze.

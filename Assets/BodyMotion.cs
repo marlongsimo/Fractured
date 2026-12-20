@@ -7,13 +7,26 @@ public sealed class BodyMotion
     public static readonly string[] Names={
         "Idle","Walk","Sprint","Crouch","Jump","Land","Aim","Fire","Reload","Hit","Death","Plant","Defuse"
     };
+    public static string[] Extra(HeroId hero)
+    {
+        if(hero==HeroId.Vex) return new[]{"WalkBackward","StrafeLeft","StrafeRight","CrouchIdle","CrouchWalk",
+            "AirLoop","Dash","SelfHeal","Grip_Spark","Grip_Rift","Grip_Vesper72"};
+        return new[]{"Harbor_Idle","WalkForward","WalkBackward","StrafeLeft","StrafeRight","Harbor_Sprint",
+            "CrouchIdle","CrouchWalk","JumpStart","AirLoop","Harbor_Land",
+            hero==HeroId.Lyra?"Heal_Send":"Sensor_Place",hero==HeroId.Lyra?"Guard_Pulse":"Probe_Fire",
+            "Grip_Spark","Grip_Rift","Grip_Vesper72"};
+    }
+    public static int Layer(string name)=>name.StartsWith("Grip_")?1:
+        name=="Heal_Send" || name=="Guard_Pulse" || name=="Probe_Fire"?2:0;
+    readonly List<string> poses=new List<string>(Names);
     readonly RuntimeAnimatorController controller;
     readonly List<Animator> levels=new List<Animator>();
     int index;
-    public string Label=>levels.Count==0 ? "Standbild" : $"{index+1:00} / {Names.Length}    {Names[index]}";
+    public string Label=>levels.Count==0 ? "Standbild" : $"{index+1:00} / {poses.Count}    {poses[index]}";
 
     public BodyMotion(HeroId hero)
     {
+        poses.AddRange(Extra(hero));
         controller=Resources.Load<RuntimeAnimatorController>($"BodyMotion/{hero}_Body");
     }
 
@@ -31,9 +44,14 @@ public sealed class BodyMotion
 
     public void Play(int next)
     {
-        index=(next+Names.Length)%Names.Length;
-        int state=Animator.StringToHash("Base Layer."+Names[index]);
-        foreach(var animator in levels) animator.Play(state,0,0f);
+        index=(next+poses.Count)%poses.Count;
+        var name=poses[index];
+        int layer=Layer(name);
+        foreach(var animator in levels) {
+            for(int i=1;i<animator.layerCount;i++) animator.SetLayerWeight(i,i==layer?1:0);
+            if(layer>0) animator.Play("Base Layer.Idle",0,0f);
+            if(layer<animator.layerCount) animator.Play(animator.GetLayerName(layer)+"."+name,layer,0f);
+        }
     }
 
     public void HandleKeys()

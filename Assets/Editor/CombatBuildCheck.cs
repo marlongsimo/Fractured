@@ -19,7 +19,7 @@ static class CombatBuildCheck
             if(!animator || !animator.avatar || !animator.avatar.isValid || !animator.avatar.isHuman)
                 throw new BuildFailedException("Ungültiger Avatar "+hero);
             var controller=AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>($"Assets/Resources/BodyMotion/{hero}_Body.controller");
-            if(!controller || controller.animationClips.Length<(hero==HeroId.Vex?13:29))
+            if(!controller || controller.animationClips.Length<BodyMotion.Names.Length+BodyMotion.Extra(hero).Length)
                 throw new BuildFailedException("Animationsclips fehlen. Build Body Motion ausführen für "+hero);
             var copy=Object.Instantiate(body);
             Material suit=null;

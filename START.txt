@@ -101,4 +101,4 @@ Pulse Q – Im Stand oder beim Gehen auf eine freie Stelle vor dir ausrichten. D
 Pulse E – Das Projektil fliegt mit 30 m/s bis zum ersten Treffer oder maximal 32 m weit. Der Scan erfasst auch stillstehende Gegner innerhalb von 10 m und markiert sie für 3 s. Abklingzeit 14 s.
 Beide Geräte brauchen zum Erfassen freie Sicht vom Gerät zum Gegner. Nach der Erfassung bleibt die Markierung bis zum Ablauf auch hinter Deckung sichtbar. Begleitbots ohne aktuelles Angriffsziel erhalten die zuletzt erkannte Position. Pulse hat keine Selbstheilung und keinen Dash.
 
-V öffnet die Ganzkörpervorschau. Pfeil links und rechts wechseln die 13 Clips, Leertaste startet den gewählten Clip erneut. A und D drehen die Figur. V schließt die Vorschau.
+V öffnet die Ganzkörpervorschau. Pfeil links und rechts wechseln die Clips (VEX 24, Lyra und Pulse je 29), Leertaste startet den gewählten Clip erneut. A und D drehen die Figur. V schließt die Vorschau.

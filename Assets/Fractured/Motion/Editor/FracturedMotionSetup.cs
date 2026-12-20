@@ -66,7 +66,7 @@ public static class FracturedMotionSetup
             EditorUtility.SetDirty(state);
             if(i==0) sm.defaultState=state;
         }
-        if(hero=="Lyra" || hero=="Pulse") HarborMotionImport.Build(hero,avatar,ctrl);
+        HarborMotionImport.Build(hero,avatar,ctrl);
         EditorUtility.SetDirty(sm);
         EditorUtility.SetDirty(ctrl);
         Debug.Log($"{hero} — {ctrl.animationClips.Length} Humanoid clips in {path}",ctrl);

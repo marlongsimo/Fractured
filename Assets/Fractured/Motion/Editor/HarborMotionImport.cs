@@ -41,8 +41,9 @@ static class HarborMotionImport
 
     public static void Build(string hero,Avatar avatar,AnimatorController controller)
     {
-        string prefix=$"Assets/Fractured/Harbor/{hero}/{hero}";
-        string path=prefix+"_Harbor.fbx";
+        bool vex=hero=="Vex";
+        string prefix=vex?"Assets/Fractured/VexMotion02/Vex":$"Assets/Fractured/Harbor/{hero}/{hero}";
+        string path=prefix+(vex?"_Motion02.fbx":"_Harbor.fbx");
         var importer=AssetImporter.GetAtPath(path) as ModelImporter;
         if(!importer) throw new Exception("Missing "+path);
         importer.animationType=ModelImporterAnimationType.Human;
@@ -57,7 +58,8 @@ static class HarborMotionImport
         var rows=File.ReadAllLines(prefix+"_Clips.csv").Skip(1)
             .Where(s=>!string.IsNullOrWhiteSpace(s)).Select(s=>s.Split(','))
             .GroupBy(row=>row[0]).Select(group=>group.First()).ToArray();
-        if(rows.Length!=16) throw new Exception("Expected 16 Harbor takes in "+path);
+        var expected=BodyMotion.Extra((HeroId)Enum.Parse(typeof(HeroId),hero));
+        if(rows.Length!=expected.Length) throw new Exception("Unexpected take count in "+path);
         var takes=importer.defaultClipAnimations;
         importer.clipAnimations=rows.Select(row=>{
             var clip=takes.Single(t=>t.takeName.Split('|').Last()==row[0] || t.name.Split('|').Last()==row[0]);
@@ -81,12 +83,14 @@ static class HarborMotionImport
             throw new Exception("Verify Harbor Humanoid clips on "+path);
 
         Arms(controller,1,Grip,true);
-        Arms(controller,2,Gesture,false);
+        if(!vex) Arms(controller,2,Gesture,false);
         int[] count={15,0,0};
         foreach(var row in rows) {
             int layer=row[7]=="Body"?0:row[7]==Grip?1:row[7]==Gesture?2:-1;
             if(layer<0) throw new Exception("Unexpected Harbor layer "+row[7]);
             string key=layer==0 && BodyMotion.Names.Contains(row[0])?"Harbor_"+row[0]:row[0];
+            if(!expected.Contains(key) || BodyMotion.Layer(key)!=layer)
+                throw new Exception("Unexpected state or layer in "+path+" / "+key);
             var machine=controller.layers[layer].stateMachine;
             int n=count[layer]++;
             var state=machine.states.Select(s=>s.state).SingleOrDefault(s=>s.name==key);

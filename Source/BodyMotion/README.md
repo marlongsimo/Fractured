@@ -6,7 +6,7 @@
 
 Der Mac-Build ruft über `MacBuild.ConfigureCloud` automatisch `FracturedMotionSetup.Build` auf. Im lokalen Editor vor dem ersten Play einmal **Tools → Fractured → Build Body Motion** wählen. Das Projekt verwendet die Körper unter `Assets/Resources/Vex`, `Assets/Resources/LyraRig/Models` und `Assets/Resources/PulseRig/Models`. Das Skript übernimmt die Humanoid-Avatare und erzeugt oder aktualisiert die drei Controller unter `Assets/Resources/BodyMotion`.
 
-In einem Spiel mit V die Heldenansicht öffnen. Mit Links/Rechts durch die 13 Clips wechseln, mit Leertaste neu starten und mit A/D drehen. V schließt die Vorschau. Die Vorschau demonstriert die Körperbewegungen ohne Waffen- oder Kernmontage. Relay bleibt die Spielfigur für Bots. Die Bewegungen der Ego-Arme bleiben separat.
+In einem Spiel mit V die Heldenansicht öffnen. Mit Links/Rechts durch 24 Clips bei VEX bzw. 29 bei Lyra und Pulse wechseln, mit Leertaste neu starten und mit A/D drehen. V schließt die Vorschau. Die Vorschau demonstriert die Körperbewegungen ohne Waffen- oder Kernmontage. In Core Break spielen die KI-Helden mit den kombinierten Controllern. Relay bleibt im Training. Die Bewegungen der Ego-Arme bleiben separat.
 
 Für einen Einzeltest kann im Play Mode unter **Tools → Fractured → Body Motion Preview** ein aktiver Ganzkörper-Animator mit Controller ausgewählt werden. Falls Unity keinen gültigen Humanoid-Avatar erkennt, Rig-Zuordnung und T-Pose am Körpermodell prüfen.
 

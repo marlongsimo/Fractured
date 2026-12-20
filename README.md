@@ -15,7 +15,7 @@ Blender-Prüfansicht der Teamfarben. Beleuchtung und Materialien können im Unit
 - Die KI beschleunigt, bremst und sucht bei niedrigem Lebensstand Deckung. Ein Teammitglied kann einen Verwundeten, Nachladenden oder Spieler am Kern abschirmen. Pulse bleibt beim Setzen des Sensors 1,1 Sekunden stehen.
 - Funken, Mündungsfeuer, Verschlussbewegung, Rückstoß und ausgeworfene Hülsen zeigen den Schuss an. Ein Bogen am Fadenkreuz zeigt die Richtung eingehender Treffer. Kopftreffer und gegnerischer Schildbruch erhalten eigene Meldungen.
 - [Hörprobe](Source/Audio/NeoHarbor.wav) mit vier Bodenarten und drei Waffen. Die synthetische Stereomischung wurde außerhalb von Unity erstellt. Im Spiel werden Waffengeräusche der KI räumlich ausgegeben.
-- VEX nutzt die neuen Detailstufen und die Teammaske mit den bisherigen 13 Bewegungsclips. Der KI fehlen weiterhin Sprungphysik und die neuen VEX-Bewegungen. Retargeting, Materialdarstellung und Bildrate benötigen noch einen Unity-Spieltest auf dem Mac.
+- VEX kombiniert 13 Basisclips mit elf Aktionen aus Motion 02. Beim KI-Helden wirkt die Selbstheilung nach 19 von 36 Frames. Der Dash dauert 0,17 Sekunden. Die KI bleibt am Boden, AirLoop ist in der Vorschau verfügbar. Retargeting, Materialdarstellung und Bildrate benötigen noch einen Unity-Spieltest auf dem Mac.
 
 ## Hero Combat aus 0.11.0
 
@@ -57,7 +57,7 @@ Die UI-Vorschauen zeigen den gemeinsamen Layoutcode mit Beispieldaten über Blen
 
 Den entpackten Projektordner in Unity Hub hinzufügen, eine leere 3D-Szene im Built-in Renderer öffnen, **Tools → Fractured → Build Body Motion** ausführen und Play drücken. Der Mac-Build erzeugt die Controller automatisch. Im Game-Fenster klicken. Die Umgebung entsteht zur Laufzeit. Für die Eingabe unter Player Settings **Input Manager (Old)** oder **Both** verwenden.
 
-- Im Kaufmenü VEX, Lyra oder Pulse anklicken oder mit H wechseln. V öffnet die [drehbare Vorschau mit 13 Ganzkörperanimationen je Held](Source/BodyMotion/README.md). Im Editor vorher Tools → Fractured → Build Body Motion ausführen. Q heilt bei Lyra vorrangig einen sichtbaren verletzten Verbündeten im Umkreis von 12 m. Sind beide unverletzt, außer Sicht oder zu weit entfernt, heilt sie sich bei Bedarf selbst.
+- Im Kaufmenü VEX, Lyra oder Pulse anklicken oder mit H wechseln. V öffnet die [drehbare Vorschau mit 24 Clips für VEX und je 29 für Lyra und Pulse](Source/BodyMotion/README.md). Im Editor vorher Tools → Fractured → Build Body Motion ausführen. Q heilt bei Lyra vorrangig einen sichtbaren verletzten Verbündeten im Umkreis von 12 m. Sind beide unverletzt, außer Sicht oder zu weit entfernt, heilt sie sich bei Bedarf selbst.
 - Waffe, Schild und Teamziel lassen sich direkt anklicken. Bereit startet die Runde. Esc pausiert und setzt fort.
 - In der Kaufphase mit 1, 2 oder 3 die Waffe auswählen, mit 4, 5 oder 6 ohne, mit leichtem oder mit schwerem Schild spielen, als Angreifer mit A oder B das Teamziel festlegen und mit Enter starten.
 - Mit B im Gefecht zwischen Automatik und Dreiersalve der Vesper72 wechseln. R füllt das Magazin aus der begrenzten Reserve auf.

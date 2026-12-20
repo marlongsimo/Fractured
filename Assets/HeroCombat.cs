@@ -5,6 +5,8 @@ using V=System.Numerics.Vector2;
 public sealed partial class CoreBreak
 {
     public const float SensorPlacement=1.1f;
+    public const float VexDashDuration=.17f, VexHealDuration=1.2f, VexHealImpact=19f/30f;
+    bool Healing(Actor a)=>a.hero==HeroId.Vex && a.skill=="Heal" && Time<a.skillAt+VexHealDuration;
     WeaponProfile[] heroProfiles;
     HeroId playerHero;
     int difficulty;
@@ -211,6 +213,7 @@ public sealed partial class CoreBreak
         }
 
         bool lyra=a.hero==HeroId.Lyra;
+        if(!lyra && (Time<a.dashUntil || Time<a.reloadEnd)) return;
         if(Time>=a.abilityQ) {
             int best=-1;
             float bestRange=LyraHeal.Radius;
@@ -226,7 +229,8 @@ public sealed partial class CoreBreak
             }
             if(best<0 && a.hp<=200-LyraHeal.Amount) best=i;
             if(best>=0) {
-                units[best].hp=Math.Min(200,units[best].hp+LyraHeal.Amount);
+                if(lyra) units[best].hp=Math.Min(200,units[best].hp+LyraHeal.Amount);
+                else a.healPending=true;
                 a.abilityQ=Time+LyraHeal.Cooldown;
                 Skill(a,"Heal",best);
                 return;
@@ -349,9 +353,9 @@ public sealed partial class CoreBreak
             map.Route(a.pos,goal,false,a.route);
             a.plan=Time+.5f;
         }
-        if(a.hero==HeroId.Vex && a.route.Count>=3 && Time>=a.abilityE &&
+        if(a.hero==HeroId.Vex && a.reloadEnd<=Time && a.route.Count>=3 && Time>=a.abilityE &&
             (a.target>=0 || a.cover>Time) && a.skillAt<Time-.35f) {
-            a.dashUntil=Time+.16f;
+            a.dashUntil=Time+VexDashDuration;
             a.abilityE=Time+5;
             Skill(a,"Dash",i);
             Hear(i,16);
@@ -403,7 +407,12 @@ public sealed partial class CoreBreak
         var a=units[i];
         a.weapon.Advance(Time);
         a.reloadEnd=a.weapon.ReloadEnd;
-        if(User==i || (Eligible(i) && User<0) || Time<a.sensorAt+SensorPlacement) {
+        // Vex applies the dose once on frame 19, then finishes the recovery pose.
+        if(a.healPending && Time>=a.skillAt+VexHealImpact) {
+            a.healPending=false;
+            if(Alive(i)) a.hp=Math.Min(200,a.hp+LyraHeal.Amount);
+        }
+        if(User==i || (Eligible(i) && User<0) || Time<a.sensorAt+SensorPlacement || Healing(a)) {
             a.pace=0;
             a.weapon.Interrupt();
             a.target=-1;
@@ -412,7 +421,7 @@ public sealed partial class CoreBreak
         Observe(i);
         Turn(a,dt);
         Support(i);
-        if(Time<a.sensorAt+SensorPlacement) {
+        if(Time<a.sensorAt+SensorPlacement || Healing(a)) {
             a.pace=0;
             a.weapon.Interrupt();
             return;

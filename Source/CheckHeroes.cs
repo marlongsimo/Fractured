@@ -218,6 +218,49 @@ public static class CheckHeroes
         Check(m.units[0].revealUntil>m.Time && m.units[5].revealUntil<=m.Time,"Pulse scan team");
     }
 
+    static void VexMotion()
+    {
+        var m=Lane(3,1);
+        var vex=m.units[3];
+        vex.hp=100;
+        vex.plan=0;
+        var start=vex.pos;
+        m.Sight=(i,j)=>true;
+        m.Tick(Step,false);
+        float cast=vex.skillAt;
+        Check(vex.skill=="Heal" && cast==m.Time && vex.hp==100,"Vex windup");
+        m.Tick(19f/30f-.001f,false);
+        Check(vex.hp==100 && vex.skillAt==cast,"no dose before frame 19");
+        m.Tick(.002f,false);
+        Check(vex.hp==165,"dose on frame 19");
+        m.Tick(cast+1.199f-m.Time,false);
+        Check(vex.hp==165 && vex.pos==start && vex.velocity==V.Zero && vex.firedAt<0 &&
+              vex.dashUntil==0 && vex.reloadEnd==0 && vex.skillAt==cast,"locked until end of self heal");
+        m.Tick(.002f,false);
+        Check(vex.velocity.Length()>0 && vex.hp==165,"Vex free after 1.2 seconds");
+
+        m=Lane(3,1);
+        vex=m.units[3];
+        vex.hp=100;
+        m.Tick(Step,false);
+        m.units[5].hp=200; // Keep the round running past the impact frame.
+        m.Hit(0,3,300,WeaponClass.Rifle);
+        m.Tick(1,false);
+        Check(m.Playing && vex.hp==0 && !vex.healPending,"death cancels pending heal");
+
+        m=Lane(3,1);
+        vex=m.units[3];
+        vex.hp=100;
+        vex.dashUntil=.17f;
+        m.Tick(.1f,false);
+        Check(vex.skill!="Heal","heal waits for dash");
+        Check(vex.weapon.Fire(m.Time,true,true) && vex.weapon.Reload(m.Time),"reload setup");
+        m.Tick(.2f,false);
+        Check(vex.skill!="Heal","heal waits for magazine");
+        m.Tick(vex.weapon.Profile.reloadSeconds,false);
+        Check(vex.skill=="Heal" && vex.reloadEnd==0,"heal after reload");
+    }
+
     static void Tactics()
     {
         var m=Setup();
@@ -240,6 +283,7 @@ public static class CheckHeroes
         bot.plan=0;
         var start=bot.pos;
         m.Tick(Step,false);
+        Check(Math.Abs(bot.dashUntil-bot.skillAt-.17f)<.0001f,"dash duration");
         Check(bot.skill=="Dash" && bot.dashUntil>m.Time && V.Distance(start,bot.pos)>.25f,"Vex dash on route");
         for(int i=0;i<8;i++) m.Tick(Step,false);
         Check(bot.firedAt<0,"shot during dash");
@@ -364,6 +408,7 @@ public static class CheckHeroes
         RoundTransitions();
         Channel();
         Skills();
+        VexMotion();
         Tactics();
         MovementAndCover();
         TeamSupport();

@@ -24,6 +24,7 @@ public sealed partial class CoreBreak
         public float reloadEnd,firedAt=-100,hitAt=-100,dashUntil,revealUntil,skillAt=-100;
         internal float abilityE,abilityQ,sensorAt=-100,speed,burstEnd,pace;
         internal V sensor,previous;
+        internal bool healPending;
         internal uint random;
         public float fire, plan, cover, cooldown, memory;
         public int shield,hp=200, target=-1;
@@ -120,7 +121,7 @@ public sealed partial class CoreBreak
         return -1;
     }
     public bool Eligible(int i) {
-        if(!Alive(i)) return false;
+        if(!Alive(i) || (i>0 && Healing(units[i]))) return false;
         return State==Phase.Live ? Attacker(i)&&Near(i)>=0 :
             State==Phase.Armed && !Attacker(i) && Near(i)==Site;
     }
@@ -147,7 +148,7 @@ public sealed partial class CoreBreak
         a.hitAt=Time;
         a.last=units[from].pos; a.memory=Time+4;
         if(heroProfiles!=null) {
-            if(a.hp==0) a.velocity=V.Zero;
+            if(a.hp==0) { a.velocity=V.Zero; a.healPending=false; }
             else ReportContact(to,from,1.8f);
         }
         if(heroProfiles==null && to!=0 && a.hp>0 && a.hp<=100 && Time>a.cooldown && State==Phase.Live && !Eligible(to)) {

@@ -18,6 +18,9 @@ public partial class Range2080
                     lastSkill[i]=-100;
                     continue;
                 }
+                // Match VEX's heal sound to chest contact at the dose frame.
+                if(a.hero==HeroId.Vex && a.skill=="Heal" &&
+                    match.Time<a.skillAt+CoreBreak.VexHealImpact) continue;
                 bool cast=a.skillAt>lastSkill[i];
                 lastSkill[i]=a.skillAt;
                 if(cast) {

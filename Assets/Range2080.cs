@@ -129,7 +129,7 @@ public partial class Range2080 : MonoBehaviour
             else if(pulse) LaunchProbe();
             else {
                 dash=dir.sqrMagnitude>0?dir:transform.forward;
-                dashEnd=t+.16f;
+                dashEnd=t+CoreBreak.VexDashDuration;
                 ready=t+5;
                 Step("dash",.9f);
             }
@@ -145,7 +145,8 @@ public partial class Range2080 : MonoBehaviour
             }
         }
         vertical-=22*dt;
-        var flags=body.Move(((t<dashEnd?dash*24:dir*rate)+Vector3.up*vertical)*dt);
+        float dashTime=Mathf.Clamp(dashEnd-t,0,dt);
+        var flags=body.Move(dash*(24*dashTime)+dir*(rate*(dt-dashTime))+Vector3.up*(vertical*dt));
         if((flags&CollisionFlags.Above)!=0) vertical=0;
         speed=Vector3.ProjectOnPlane(body.velocity,Vector3.up).magnitude;
         if(!floor && body.isGrounded && vertical< -4) Step("land",1);
