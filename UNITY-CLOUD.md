@@ -5,9 +5,9 @@ Dieser Weg läuft vollständig im Browser. Das MacBook braucht weder Unity Hub n
 ## Einmalig verbinden
 
 1. Im [Unity Dashboard](https://cloud.unity.com/) mit einer Unity ID anmelden oder eine ID erstellen. Organisation auswählen und das Cloud-Projekt Fractured anlegen.
-2. Unter DevOps → Build Automation den Dienst einrichten. Vor der Aktivierung die angezeigten Preise für Mac-Bauzeit und Speicherung prüfen. Wenn eine Zahlungsfreigabe verlangt wird, erst über das gewünschte Budget entscheiden.
+2. Unter Development → Build Automation → Configurations den Dienst einrichten. Vor der Aktivierung die angezeigten Preise für Mac-Bauzeit und Speicherung prüfen. Wenn eine Zahlungsfreigabe verlangt wird, erst über das gewünschte Budget entscheiden.
 3. Als Quelle GitHub verbinden und Zugriff auf [marlongsimo/Fractured](https://github.com/marlongsimo/Fractured) beschränken. Für ein öffentliches Repository kann auch die Git-URL ohne Schreibrechte genügen.
-4. Eine Konfiguration für macOS erstellen. Automatische Starts für den ersten Test deaktivieren. So löst ein neuer Commit keine zusätzlichen Build-Minuten aus.
+4. Über Target setup eine Konfiguration für macOS erstellen. Automatische Starts für den ersten Test deaktivieren. So löst ein neuer Commit keine zusätzlichen Build-Minuten aus.
 
 | Einstellung | Wert |
 |---|---|
