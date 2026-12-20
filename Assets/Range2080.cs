@@ -11,6 +11,7 @@ public class Range2080 : MonoBehaviour
     float pitch, vertical, shot, reload, ready, hit, dashEnd, healAt, hurt, elapsed;
     float focus, blend, stride, speed, burst, cone, gait, foot, noise, standing;
     int health, ammo, damage;
+    bool showAI;
     bool ended, explore, crouch, sprint, ads;
     Vector3 dash;
     Vector2 sway,recoil;
@@ -71,6 +72,8 @@ public class Range2080 : MonoBehaviour
     void Step(string clip,float volume)
     {
         noise=volume;
+        float radius=clip=="step"?(crouch?2f:sprint?16f:6f):clip=="dash"?17f:19f;
+        squad.Hear(elapsed,transform.position,radius);
         RangeFX.Sound(clip,transform.position,volume);
     }
 
@@ -133,6 +136,7 @@ public class Range2080 : MonoBehaviour
 
     void Update()
     {
+        if(Input.GetKeyDown(KeyCode.F3)) showAI=!showAI;
         if(Input.GetKeyDown(KeyCode.V)) {
             weapon.vex.Toggle();
             return;
@@ -177,6 +181,7 @@ public class Range2080 : MonoBehaviour
         }
         if(ammo==0 || (Input.GetKeyDown(KeyCode.R) && ammo<profile.magazine)) {
             reload=t+1.4f;
+            squad.Hear(t,transform.position,5);
             RangeFX.Sound("reload",transform.position,.72f,false);
             return;
         }
@@ -184,6 +189,7 @@ public class Range2080 : MonoBehaviour
         shot=t+profile.interval;
         ammo--;
         weapon.Fire(t);
+        squad.Hear(t,transform.position,30);
         RangeFX.Sound("shot",transform.position,.85f,false);
         var offset=Random.insideUnitCircle*Mathf.Tan(cone*Mathf.Deg2Rad);
         Vector3 direction=eye.transform.TransformDirection(new Vector3(offset.x,offset.y,1).normalized);
@@ -194,7 +200,7 @@ public class Range2080 : MonoBehaviour
         RangeFX.Impact(result,target!=null);
         if(!target) return;
         bool critical=result.collider.name=="SensorHead";
-        damage=squad.Hit(target,critical,t,profile.Class);
+        damage=squad.Hit(target,critical,t,profile.Class,transform.position);
         hit=t+.19f;
         RangeFX.Sound(critical?"crit":"ping",transform.position,.4f,false);
         ended=squad.Score>=5;
@@ -233,7 +239,7 @@ public class Range2080 : MonoBehaviour
         string Cd(float until)=>until<=elapsed?"bereit":Mathf.CeilToInt(until-elapsed)+" s";
         string stance=!body.isGrounded?"LUFT":crouch?"GEDUCKT":ads?"VISIER":speed<.1f?"STAND":sprint?"SPRINT":"GEHEN";
         Bar(24*scale,22*scale,256*scale,40*scale,dark);
-        Text(152*scale,42*scale,"NEO HARBOR    /    07",17,mint);
+        Text(152*scale,42*scale,"NEO HARBOR    /    08",17,mint);
         Bar(w/2-153*scale,22*scale,306*scale,40*scale,dark);
         Text(w/2,42*scale,explore?"ERKUNDUNG     F  Gefecht":$"RELAY   {squad.Score} / 5      {Mathf.Max(0,Mathf.CeilToInt(60-elapsed))} s",18,Color.white);
         Bar(24*scale,h-82*scale,268*scale,60*scale,elapsed<hurt?Color.red:dark);
@@ -268,6 +274,12 @@ public class Range2080 : MonoBehaviour
         if(penalty>0 && elapsed>=dashEnd) {
             Bar(24*scale,h-119*scale,268*scale,31*scale,dark);
             Text(158*scale,h-104*scale,$"TEMPO  -{penalty} %",16,coral);
+        }
+        if(showAI && !explore) {
+            for(int i=0;i<3;i++) {
+                Bar(24*scale,(70+32*i)*scale,256*scale,30*scale,dark);
+                Text(152*scale,(85+32*i)*scale,$"R{i+1}     {squad.Status(i)}",15,mint);
+            }
         }
         if(!explore && squad.Warning) {
             Bar(x-92*scale,h*.67f-17*scale,184*scale,34*scale,dark);

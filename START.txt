@@ -1,4 +1,4 @@
-FRACTURE  /  Erde 2080  /  Trainingsplatz 0.7.1
+FRACTURE  /  Erde 2080  /  Trainingsplatz 0.8
 In Unity Hub den entpackten Ordner Fracture als lokales Projekt hinzufügen.
 Eine aktuelle Unity 6 LTS für Apple Silicon verwenden. Projektversion bei Bedarf aktualisieren.
 Im Editor die leere Standardszene behalten und Play drücken. Der Platz entsteht erst im Spiel.
@@ -20,7 +20,7 @@ Version 0.7 · Neo Harbor
 WASD folgt der horizontalen Mausdrehung. Gehen 4 m/s, linke Umschalttaste zum Sprinten 7 m/s.
 C oder linke Strg-Taste halten zum Ducken. Geduckt und mit gehaltener rechter Maustaste jeweils 1,8 m/s.
 Das Visier fährt in 0,24 s hoch. Beim Nachladen senkt es sich. Die Zielgeschwindigkeit gilt sofort.
-Die fünf Balken bei VEX zeigen Bewegungsgeräusche. Sprung und Landung sind laut. Die Drohnen reagieren auf Sichtlinien und feuern zeitversetzt. Sie hören keine Schritte.
+Die fünf Balken bei VEX zeigen Bewegungsgeräusche. Sprung und Landung sind laut. Die Drohnen reagieren auf Sichtlinien und feuern zeitversetzt. Sie hören Bewegungen gemäß den unten genannten Reichweiten.
 Drei Drohnen gleichzeitig, erneuter Einstieg nach 1,5 s. E-Dash ist ein kurzer Geschwindigkeitsbonus, auch beim Zielen.
 Assets/Resources/Weapons/Vesper72.json enthält das erste Waffenprofil. Streuung als Kegelhalbwinkel in Grad, Bewegung nach gemessener horizontaler Geschwindigkeit. Dauerfeuer erhöht Streuung und Rückstoß. Neues Profil für weitere Waffen vorsehen.
 Alle 11 WAV-Effekte sind synthetische Prototyp-Sounds. Schritte, Einschläge und Drohnen werden räumlich ausgegeben. Eigene Schüsse, Hitmarker und Nachladen sind direkt hörbar.
@@ -37,3 +37,15 @@ Gehen, Sprinten, Ducken und Anvisieren sind betroffen. Dash, vertikaler Sprungim
 Pistol 12 % / 0,20 s, SMG 18 % / 0,25 s, Rifle 28 % / 0,35 s, Shotgun 36 % / 0,40 s, Sniper 45 % / 0,50 s.
 In der zweiten Hälfte klingt die Wirkung linear ab. Pro Klasse erneuert ein Treffer die Dauer. Es zählt immer nur der stärkste noch aktive Effekt. Zurücksetzen und Moduswechsel löschen alle Effekte.
 Tuning in Assets/HitSlow.cs, Vesper72-Klasse in Assets/Resources/Weapons/Vesper72.json. Test im Editor unter Tools > Fractured > Test Hit Slow.
+
+Version 0.8 · Relay-KI
+F3 (ggf. Fn + F3) blendet im Gefecht den Zustand jeder Drohne ein. R1 links, R2 Mitte und R3 rechts vom Spawn aus gesehen. F schaltet weiterhin zur Erkundung ohne Gegner.
+Test 1 · Vom Startpunkt kurz geduckt vorgehen, dann sprinten. Die Wachen erkennen Ziele bis 7 m, nach Alarm bis 22 m. Nach Sichtverlust suchen sie vier Sekunden lang den letzten bekannten Ort auf. Dann kehren sie zurück.
+Test 2 · Sprinten oder schießen. Die äußeren Drohnen nehmen bei Sichtkontakt aus über 5 m seitliche Wege, während die mittlere auf etwa 4,5 m aufschließt. Eine Warnung gibt 0,8 s zum Ausweichen.
+Test 3 · Eine Drohne treffen. Wenn erreichbar, wählt sie per Wegsuche eine verdeckte Position. Die Deckungsphase dauert höchstens 3,6 s inklusive Anflug. Sie kann frühestens nach 6 s wieder ausgelöst werden.
+Hörradien in Metern · geduckte Schritte 2, Gehen 6, Sprint 16, Sprung und Landung 19, Dash 17, Nachladen 5, Schuss 30. Hohe Hindernisse im Raster reduzieren den Radius auf 58 %.
+Die Navigation verwendet ein ebenes 0,5-m-Raster. Drohnen umfliegen Treppen und erhöhte Plattformen. Sicht und Beschuss verwenden in Unity zusätzlich Physik-Raycasts. Die beiden neuen Kistenstapel vor dem mittleren Container bieten Deckung.
+Source/HarborNav.py erzeugt bei Layout-Änderungen die Hindernisdatei neu (im Projektordner ausführen). Source/Check8.cs enthält eigenständige C#-Tests für HarborBrain und HitSlow, ohne Unity-Physik. Mit Mono aus dem Projektordner ausführen.
+mcs -r:System.Numerics -out:Check8.exe Assets/HarborBrain.cs Assets/HitSlow.cs Source/Check8.cs
+mono Check8.exe
+Source/Trace8.txt protokolliert die 72 Stichproben der Vorschau. Spalten sind Zeit, Spieler-Z und je Drohne X, Z, Zustand. Spieler-X bleibt 0. Der Test verwendet vorgegebene Spielerbewegung, Sprintgeräusch und Treffer. Die Vorschau zeigt eine Blender-Kamera und eine separate Übersichtskarte, keine Unity-Aufnahme.
