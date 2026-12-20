@@ -9,6 +9,7 @@ for source in QA/*Test.cpp; do
     "$work/check"
 done
 bash -n ../Start.command
+bash QA/LauncherTest.sh
 bash -n ../DMG.command
 python3 -B QA/CrewCheck.py
 python3 -B QA/validate.py
