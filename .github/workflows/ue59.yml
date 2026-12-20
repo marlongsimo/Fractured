@@ -1,0 +1,49 @@
+name: Fractured 0.1 · UE 5.9 source · Apple Silicon
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['Unreal/CI59/**', '.github/workflows/ue59.yml']
+permissions:
+  contents: read
+concurrency:
+  group: ue59-source-mac
+  cancel-in-progress: false
+jobs:
+  mac:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 355
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.1.1.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            Unreal
+            Media/Fractured-UE-0.1.0-Mac-Build.zip
+          sparse-checkout-cone-mode: false
+      - name: Xcode, Metal, C++ and content
+        run: |
+          echo "UE_ROOT=$RUNNER_TEMP/UE59" >> "$GITHUB_ENV"
+          bash Unreal/Mac/github-mac.sh
+      - name: UE 5.9.0 source and Mac dependencies
+        run: bash Unreal/CI59/setup.sh
+      - name: Build shader worker and UnrealPak
+        run: bash Unreal/CI59/build.sh tools
+      - name: Build Fractured editor
+        run: bash Unreal/CI59/build.sh editor
+      - name: Cook, package, sign locally, launch and verify DMG
+        run: bash Unreal/CI59/build.sh package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Fractured-UE59-0.1.0-arm64
+          path: |
+            Builds/UnrealMac/Fractured-UE59-0.1.0-arm64.dmg
+            Builds/UnrealMac/Fractured-UE59-0.1.0-arm64.dmg.sha256
+          if-no-files-found: error
+          retention-days: 7
+      - name: Final disk report
+        if: always()
+        run: df -h . | tee -a "$GITHUB_STEP_SUMMARY"
