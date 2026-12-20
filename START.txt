@@ -1,4 +1,4 @@
-FRACTURED  /  Erde 2080  /  Core Break 0.9.6
+FRACTURED  /  Erde 2080  /  Core Break 0.9.7
 In Unity Hub den entpackten Ordner Fractured als lokales Projekt hinzufügen.
 Eine aktuelle Unity 6 LTS für Apple Silicon verwenden. Projektversion bei Bedarf aktualisieren.
 Im Editor die leere Standardszene behalten und Play drücken. Der Platz entsteht erst im Spiel.
@@ -31,7 +31,7 @@ T startet jederzeit neu. Esc pausiert. Esc oder ein Klick auf Weiterspielen setz
 Lokaler Prototyp mit Vesper72, Relay und Neo Harbor. Noch kein Test im Unity-Editor.
 Rechte Maustaste halten zum Anvisieren. R nach einem Schuss zeigt den Magazinwechsel. Die Datei in Source ist eine Reserve und wird nicht zusätzlich importiert.
 Relay erscheint automatisch beim Start. Tools > Fractured > Create Relay ist nur für ein separates Prefab gedacht. Die Originalanleitung in Source bezieht sich auf die Einzellieferung.
-V öffnet und schließt die VEX-Vorschau. A/D dreht den Helden. Der Rundenzeitgeber pausiert. Die Ego-Arme sind aus dem Körpermodell abgeleitet. Feste Griffpose mit bewegter Stützhand, keine animierten Finger. Tools > Fractured > Create Vex ist optional für ein separates Humanoid-Prefab.
+V öffnet und schließt die VEX-Vorschau. A/D dreht den Helden. Der Rundenzeitgeber pausiert. Die neuen FP-Arme verwenden eigene Griff-, Ziel- und Nachladeposen je Waffe. Tools > Fractured > Create Vex ist optional für ein separates Humanoid-Prefab.
 Neo Harbor wird beim Start automatisch aufgebaut. F wechselt den Modus in der oben genannten Reihenfolge. T startet den aktuellen Modus neu.
 Die Originalszene für Blender liegt unter Source/NeoHarbor. Die dortige README beschreibt das ursprüngliche Einzelpaket. Das optionale Menü Tools > Fractured > Create NeoHarbor erzeugt zusätzliche Prefabs, die für Play nicht benötigt werden.
 
@@ -75,3 +75,7 @@ In Core Break Taste 1 wählen und Enter drücken. Die Pistole ist die kostenlose
 0.9.5 · Rift und Core Device
 Im Training 2 drücken. Beim Zielen durch die Optik schauen, einen Feuerstoß abgeben und R drücken. Die Stützhand folgt dem Magazin.
 In Core Break im Zielring G halten. Beim frühen Loslassen klappt der Kern wieder ein. Nach 2 s beginnt der 30-s-Countdown. Unterbrochenes Entschärfen setzt den Kern wieder in den aktiven Zustand. Nach 4 s ununterbrochenem Entschärfen bleibt er eingeklappt.
+
+0.9.7 · VEX First Person und Zielpunkte
+In der Kaufphase 2 und Enter drücken. Mit der rechten Maustaste ins Visier wechseln. Kurz feuern und mit R nachladen. Das Magazin folgt der Stützhand. Im Training mit 1, 2 und 3 alle Waffen vergleichen. Die Ziel- und Ladezeiten richten sich weiterhin nach dem jeweiligen Waffenprofil.
+Den A/B-Wegweisern folgen, im Leuchtring stehen bleiben und G halten. VEX duckt sich und bedient das Core Device. Die Maus bleibt mit verringerter Empfindlichkeit aktiv. Das Startsignal ist für Bots hörbar. Loslassen oder Fortbewegen bricht ab. Die Waffe ist nach 0,35 s wieder einsatzbereit. Die Bodenplatte des aktiven Kerns pulsiert.

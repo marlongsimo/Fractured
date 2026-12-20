@@ -27,12 +27,15 @@ fi
 
 for version in 8 9; do
     run_check "Trace$version" "Source/Check$version.cs"
-    diff -u "Source/Trace$version.txt" "$out/Trace$version.txt"
+    reference="Source/Trace$version.txt"
+    if [[ "$version" == 9 ]]; then reference=Source/Trace9-current.txt; fi
+    diff -u "$reference" "$out/Trace$version.txt"
 done
+run_check CoreEdges Source/CheckCoreEdges.cs
 run_check Shield Source/CheckShield.cs
 run_check CoreTimeline Assets/CoreTimeline.cs Source/CheckCoreTimeline.cs
 python3 Source/CheckWeapons.py >"$out/Weapons.cs"
 run_check Weapons "${weapons[@]}" Source/CheckWeapons.cs "$out/Weapons.cs"
 python3 Source/CheckWeapons.py --hud >"$out/Hud.cs"
 run_check Hud "${weapons[@]}" Assets/HudLayout.cs Source/Hud/CheckHud.cs "$out/Hud.cs"
-echo "Alle sechs Prüfgruppen bestanden."
+echo "Alle sieben Prüfgruppen bestanden."

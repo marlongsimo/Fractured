@@ -1,0 +1,1 @@
+Für FRACTURED erstelltes Originalmodell mit prozeduralen Texturen, eigenen Vektorpfaden und Editor-Skripten. Es wurden keine fremden Asset-Pakete oder Schriftdateien eingebunden. Bearbeitung und Weitergabe einschließlich der Rohdaten im öffentlichen Projekt sind vorgesehen. Rechte an bestehenden Projektkennzeichen bleiben unberührt.

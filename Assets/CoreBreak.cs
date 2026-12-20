@@ -188,21 +188,29 @@ public sealed class CoreBreak
     int channelSite=-1;
     public void Tick(float dt,bool interact,bool bots=true) {
         if(State==Phase.Complete) return;
+        float remaining=Clock;
         Clock-=dt;
         if(State==Phase.Buy) {if(Clock<=0) Start();return;}
         if(State==Phase.Result) {if(Clock<=0) Begin();return;}
         Time+=dt;
-        if(Clock<=0) {
-            if(State==Phase.Armed) End(true,"Detonation"); else End(false,"Zeit abgelaufen");
-            return;
-        }
-        if(bots) for(int i=1;i<6 && Playing;i++) if(Alive(i)) Bot(i,dt);
+        // A bot may not move into the ring or shoot after the round deadline.
+        if(Clock>0 && bots) for(int i=1;i<6 && Playing;i++) if(Alive(i)) Bot(i,dt);
         if(!Playing) return;
         int next=interact && Eligible(0)?0:-1;
-        if(next<0 && bots) for(int i=1;i<6;i++) if(Eligible(i)) {next=i;break;}
+        if(next<0 && bots) {
+            // A second bot arriving in the ring should not restart an active channel.
+            if(User>0 && Eligible(User)) next=User;
+            else for(int i=1;i<6;i++) if(Eligible(i)) {next=i;break;}
+        }
         int place=next>=0?Near(next):-1;
         if(next!=User || place!=channelSite) Progress=0;
         User=next;channelSite=place;
+        // Both events can fall in the same frame. The clock wins an exact tie.
+        float needed=(State==Phase.Live?Plant:Defuse)-Progress;
+        if(Clock<=0 && (User<0 || needed>=remaining)) {
+            if(State==Phase.Armed) End(true,"Detonation"); else End(false,"Zeit abgelaufen");
+            return;
+        }
         if(User<0) return;
         Progress+=dt;
         if(State==Phase.Live && Progress>=Plant) {

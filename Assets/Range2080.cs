@@ -90,7 +90,8 @@ public partial class Range2080 : MonoBehaviour
     void Move(float t,float dt)
     {
         noise=Mathf.MoveTowards(noise,0,dt*1.8f);
-        crouch=Input.GetKey(KeyCode.LeftControl)||Input.GetKey(KeyCode.C);
+        bool working=core && (match.User==0 || (Input.GetKey(KeyCode.G) && match.Eligible(0)));
+        crouch=working || Input.GetKey(KeyCode.LeftControl)||Input.GetKey(KeyCode.C);
         if(!crouch && body.height<2)
             crouch=Physics.CheckCapsule(transform.position+Vector3.up*.92f,
                 transform.position+Vector3.up*1.65f,.345f,~(1<<8),QueryTriggerInteraction.Ignore);
@@ -101,12 +102,12 @@ public partial class Range2080 : MonoBehaviour
         }
         standing=Mathf.MoveTowards(standing,crouch?1:0,dt/.2f);
         eye.transform.localPosition=Vector3.up*Mathf.Lerp(1.55f,.94f,Mathf.SmoothStep(0,1,standing));
-        ads=Input.GetMouseButton(1);
+        ads=!working && Input.GetMouseButton(1);
         blend=Mathf.MoveTowards(blend,ads && reload==0?1:0,dt/profile.aimSeconds);
         focus=Mathf.SmoothStep(0,1,blend);
         var mouse=new Vector2(Input.GetAxisRaw("Mouse X"),Input.GetAxisRaw("Mouse Y"));
         sway=Vector2.Lerp(sway,Vector2.ClampMagnitude(mouse,5),1-Mathf.Exp(-16*dt));
-        float sens=2-.6f*focus;
+        float sens=working?.4f:2-.6f*focus;
         transform.Rotate(0,mouse.x*sens,0);
         pitch=Mathf.Clamp(pitch-mouse.y*sens,-85,85);
         recoil=Vector2.MoveTowards(recoil,Vector2.zero,profile.recovery*dt);
@@ -114,7 +115,7 @@ public partial class Range2080 : MonoBehaviour
         var dir=(transform.forward*Input.GetAxisRaw("Vertical")+transform.right*Input.GetAxisRaw("Horizontal")).normalized;
         sprint=!crouch && !ads && Input.GetKey(KeyCode.LeftShift);
         float rate=(ads||crouch?1.8f:sprint?7:4)*profile.moveScale*(1-Penalty(t));
-        if(Input.GetKeyDown(KeyCode.E) && t>=ready) {
+        if(!working && (!core || elapsed>=equipAt) && Input.GetKeyDown(KeyCode.E) && t>=ready) {
             dash=dir.sqrMagnitude>0?dir:transform.forward;
             dashEnd=t+.16f;
             ready=t+5;
@@ -164,6 +165,13 @@ public partial class Range2080 : MonoBehaviour
             else { core=true;explore=false;NewMatch(); }
             return;
         }
+        if(!ended && (Input.GetKeyDown(KeyCode.Escape) || (hud!=null && hud.click==10))) {
+            paused=!paused;
+            if(hud!=null) hud.click=0;
+            Pointer(paused || Buying);
+            return;
+        }
+        if(paused) return;
         if(core && Input.GetKeyDown(KeyCode.T) && match.State==CoreBreak.Phase.Complete) {
             NewMatch();return;
         }
@@ -177,13 +185,6 @@ public partial class Range2080 : MonoBehaviour
             if(Input.GetKeyDown(KeyCode.T)) ResetRound();
         }
         if(ended) return;
-        if(Input.GetKeyDown(KeyCode.Escape) || (hud!=null && hud.click==10)) {
-            paused=!paused;
-            if(hud!=null) hud.click=0;
-            Pointer(paused || Buying);
-            return;
-        }
-        if(paused) return;
         if(!Buying && Cursor.lockState!=CursorLockMode.Locked) {
             paused=true;
             Pointer(true);
@@ -278,6 +279,11 @@ public partial class Range2080 : MonoBehaviour
 
     void LateUpdate()
     {
-        if(!weapon.vex.Showing && (!core || match.Alive(0))) weapon.Animate(elapsed,reload,focus,stride,gait,sway,profile.reloadSeconds);
+        if(weapon.vex.Showing || (core && !match.Alive(0))) return;
+        bool usingCore=core && match.User==0;
+        bool defuse=usingCore && match.State==CoreBreak.Phase.Armed;
+        float progress=usingCore?match.Progress/(defuse?CoreBreak.Defuse:CoreBreak.Plant):0;
+        weapon.Animate(elapsed,reload,focus,stride,gait,sway,profile.reloadSeconds,
+            usingCore?device:null,progress,defuse,core?equipAt-elapsed:0);
     }
 }

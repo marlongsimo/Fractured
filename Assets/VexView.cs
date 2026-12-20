@@ -11,7 +11,7 @@ public sealed class VexView : MonoBehaviour
 
     static Texture2D Map(string id) => Resources.Load<Texture2D>("Vex/Vex_"+id);
 
-    public void Setup(Transform rig)
+    public void Setup(Transform rig,bool fallback)
     {
         suit=new Material(Shader.Find("Standard"));
         suit.mainTexture=Map("BaseColor");
@@ -24,6 +24,7 @@ public sealed class VexView : MonoBehaviour
         suit.SetColor("_EmissionColor",Color.white*2.8f);
         suit.EnableKeyword("_EMISSION");
 
+        if(!fallback) return;
         var grips=Instantiate(Resources.Load<GameObject>("Vex/Grips"),rig,false).transform;
         var front=grips.Find("FrontRef");
         var right=grips.Find("RightRef");

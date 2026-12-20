@@ -2,10 +2,10 @@
 Erde 2080, Trainingsdeck über einer Küstenstadt. Große, kantige Farbflächen mit leicht abgerundeten Kanten. Helle Keramik, dunkelblaues Metall (#172E47), Cyan für den Spieler, Koralle für Gegner, Gelb für Schwachstellen. Wenig Kratzer. Silhouetten müssen auf 14 m lesbar bleiben. Eigene Entwürfe ohne fremde Logos.
 
 ## 1 · Relay (vorhanden)
-Modell und Texturen unter Assets/Resources/Relay. SensorHead zählt doppelt. Der Körper und beide Triebwerke zählen einfach. Der Emitter gehört zum Körper.
+Modell und Texturen unter Assets/Resources/Relay. SensorHead und Triebwerke verwenden die Multiplikatoren aus dem Waffenprofil. Der Emitter gehört zum Körper.
 
 ## 2 · Vesper72 (vorhanden)
-Gewehr mit eingebautem Magazin. VEX-Unterarme aus dem Ganzkörpermodell abgeleitet. Für feinere Bewegungen fehlen noch animierte Griffposen.
+Gewehr mit eingebautem Magazin. Animierte FP-Arme sind seit 0.9.7 eingebunden.
 
 ## 3 · Neo Harbor (vorhanden)
 33 Module und Layout unter Assets/Resources/NeoHarbor. Blender-Datei in Source/NeoHarbor.
@@ -23,7 +23,7 @@ Die gelieferten FBX-Dateien und Texturen liegen in Assets/Resources/Rift und Ass
 
 [Originalvorschau Rift](Source/Rift/Preview/ThreeQuarter.png) · [Originalvorschau Core Device](Source/Core/Preview/ThreeQuarter.png)
 
-CompactWeaponView richtet Rift und Spark an den Visierankern aus. Die Rift verwendet das eingebaute Magazin und VEX’ feste Griffpose. Der separate Magazinexport steht für spätere Effekte bereit. Den Sitz der Hände und das Sichtfenster im Unity-Editor prüfen.
+CompactWeaponView richtet Rift und Spark an den Visierankern aus. Die Rift verwendet das eingebaute Magazin. Der separate Magazinexport steht für spätere Effekte bereit. Den Sitz der Hände und das Sichtfenster im Unity-Editor prüfen.
 
 CoreDeviceView spielt die durchgehende FBX-Zeitleiste mit 30 Bildern pro Sekunde nach dem Stand der Runde ab. Beim Abbruch läuft der bereits gezeigte Teil der Platzierung beschleunigt zurück. Bei fehlender Zeitleiste lädt das Spiel das statische Modell und meldet eine Warnung. Keine Clips von Hand aufteilen.
 
@@ -39,3 +39,20 @@ mono /tmp/check95.exe
 Die Schriften Barlow SemiBold und Barlow Condensed Bold stammen aus dem Google-Fonts-Repository (SIL Open Font License, Source/Hud/OFL.txt). Source/Hud/RenderWeapons.py erzeugt die transparenten Kartenbilder aus den drei FBX-Modellen in Blender. Source/Hud/Icons.sh erzeugt die Symbole mit Inkscape. Alle Laufzeitdateien liegen unter Assets/Resources/Hud.
 
 Source/Hud/CheckHud.cs prüft die Layoutgrenzen und exportiert HTML mit Beispieldaten. Der Test verwendet die Profile aus Source/CheckWeapons.py mit CheckHud.Run als Einstieg. Die HTML-Vorschau benötigt die HUD-Dateien, NeoHarbor.png und ein First-Person-Rendering als Harbor96.png im gleichen Verzeichnis. Die Fragmente #shop, #game und #plant zeigen die drei Ansichten.
+
+## 0.9.7 · VEX FP, Site Plate und Site Sign
+
+Unter Assets/Resources liegen die Ordner Vex_FP, Site_Plate und Site_Sign. In den gleichnamigen Source-Ordnern befinden sich die Lizenztexte und ursprünglichen Installationshilfen. Die Editor-Skripte der Einzelpakete bleiben außerhalb von Assets. Für Play ist kein manuelles Aufteilen der FBX-Dateien nötig.
+
+VexMotionImport importiert die vollständige Generic-Zeitleiste. VexArms liest die Posen mit 30 Bildern pro Sekunde nach den Grenzen in Source/Vex_FP/Clips.csv aus. Die Ziel- und Nachladezeiten folgen dem Waffenprofil. WeaponSocket führt die Waffe. MagazineTarget steuert den Versatz des eingebauten Magazins. Falls der Clip fehlt, lädt das Spiel die bisherigen Griffe und gibt eine Warnung aus.
+
+Der Core nutzt die Magazin-Griffpose, den offenen Zeigefinger und eine berechnete Zweigelenkbewegung. Die lokale Ego-Kamera zeigt das Gerät vor den Händen. Bei Abbruch und Abschluss wechselt es wieder zur Weltansicht. Dies ist eine Lösung für den lokalen Einzelspieler. Die Blickrichtung ist während der Bedienung weiterhin frei. Fingerkontakt und Übergänge bei 16:9 und 16:10 im Unity-Editor prüfen.
+
+Die zwei Bodenringe haben 1,65 m Radius. Vier A/B-Wegweiser hängen an den Deckungen im Süden und am Mittelcontainer im Norden. Die Dekoration verändert keine Kollisionen.
+
+Für die drei Blender-Prüfbilder aus dem Projektordner mit Blender 4.3 ausführen.
+
+```sh
+blender -b Source/NeoHarbor/NeoHarbor.blend -P Source/Preview097/Rift.py
+blender -b Source/NeoHarbor/NeoHarbor.blend -P Source/Preview097/Panel.py
+```

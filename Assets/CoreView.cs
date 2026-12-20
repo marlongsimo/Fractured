@@ -7,6 +7,8 @@ public partial class Range2080
     CoreBreak match;
     GameObject arena;
     CoreDeviceView device;
+    SiteDisplay sites;
+    float equipAt;
     readonly RelayDrone[] team=new RelayDrone[6];
     readonly WeaponProfile[] profiles=new WeaponProfile[3];
     int watch=-1;
@@ -30,14 +32,7 @@ public partial class Range2080
             team[i]=bot;
             if(i%3!=0) shields[i]=ShieldMount.Attach(bot.transform,new Vector3(0,1.4f,-.285f),Vector3.back,0);
         }
-        Color gold=new Color(1,.63f,.08f);
-        foreach(var site in CoreBreak.Sites) {
-            for(int j=0;j<36;j++) {
-                Quaternion angle=Quaternion.Euler(0,10*j,0);
-                RangeFX.Spark(arena.transform,World(site,.055f)+angle*Vector3.forward*CoreBreak.Radius,
-                    new Vector3(.225f,.06f,.085f),gold).transform.rotation=angle;
-            }
-        }
+        sites=new SiteDisplay(arena.transform);
         device=new CoreDeviceView(arena.transform);
     }
 
@@ -73,7 +68,7 @@ public partial class Range2080
 
     void RoundSpawn()
     {
-        watch=-1;beep=breakUntil=deniedUntil=0;
+        watch=-1;equipAt=beep=breakUntil=deniedUntil=0;
         eye.fieldOfView=65;
         weapon.Show(true);
         arena.SetActive(core);
@@ -98,6 +93,7 @@ public partial class Range2080
             d.Illuminate(elapsed,i==match.User);
             if(shields[i]) shields[i].SetPoints(a.shield);
         }
+        sites.Sync(match);
         device.Sync(match);
         if(match.State==CoreBreak.Phase.Armed && elapsed>=beep) {
             RangeFX.Sound("warn",device.AudioPosition,.46f);
@@ -132,8 +128,8 @@ public partial class Range2080
             if(click==7 || Input.GetKeyDown(KeyCode.A)) match.ChooseSite(0);
             if(click==8 || Input.GetKeyDown(KeyCode.B)) match.ChooseSite(1);
             for(int k=0;k<3;k++) {
-                if((click==1+k || Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1+k))) && !match.Select(k)) deniedUntil=elapsed+1;
-                if((click==4+k || Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha4+k))) && !match.SelectShield(k)) deniedUntil=elapsed+1;
+                if(click==1+k || Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1+k))) deniedUntil=match.Select(k)?0:elapsed+1;
+                if(click==4+k || Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha4+k))) deniedUntil=match.SelectShield(k)?0:elapsed+1;
             }
             if(profile!=profiles[match.Gun]) {
                 profile=profiles[match.Gun];
@@ -143,18 +139,26 @@ public partial class Range2080
             if(click==9 || Input.GetKeyDown(KeyCode.Return)) match.Start();
         }
         bool use=false;
+        int previous=match.User;
+        bool busy=previous==0 || elapsed<equipAt;
         if(before!=CoreBreak.Phase.Buy && match.Playing && match.Alive(0)) {
-            if(Input.GetKeyDown(KeyCode.Q) && elapsed>=healAt && health<200) {
+            if(!busy && !(Input.GetKey(KeyCode.G) && match.Eligible(0)) && Input.GetKeyDown(KeyCode.Q) && elapsed>=healAt && health<200) {
                 match.units[0].hp=Mathf.Min(200,health+65);healAt=elapsed+10;
             }
             Move(elapsed,dt);
             match.units[0].pos=Flat(transform.position);
             Physics.SyncTransforms();
             use=Input.GetKey(KeyCode.G) && match.Eligible(0) && body.isGrounded &&
-                speed<.25f && reload==0 && Mathf.Abs(transform.position.y)<.35f;
-            if(!use) Shoot(elapsed,dt); else gun.Interrupt();
+                speed<.25f && elapsed>=dashEnd && reload==0 && Mathf.Abs(transform.position.y)<.35f;
+            if(!use && !busy) Shoot(elapsed,dt); else gun.Interrupt();
         }
         match.Tick(dt,use);
+        if(previous==0 && match.User!=0) equipAt=elapsed+.35f;
+        if(match.User>=0 && match.User!=previous) {
+            var at=World(CoreBreak.Sites[match.Near(match.User)],.25f);
+            RangeFX.Sound("warn",at,.55f);
+            match.Hear(match.User,14);
+        }
         if(before==CoreBreak.Phase.Buy && match.Playing) Pointer(false);
         if(before==CoreBreak.Phase.Buy && match.Playing && match.ShieldTier>0)
             RangeFX.Sound("shield_equip",transform.position,.6f,false);

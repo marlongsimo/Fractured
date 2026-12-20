@@ -44,13 +44,13 @@ public sealed class CompactWeaponView
 
     public void Show(bool value)=>model.gameObject.SetActive(value);
 
-    public Vector3 Animate(Transform rig,float kick,float drop)
+    public Vector3 Animate(Transform rig,float kick,float drop,Vector3? tracked=null)
     {
         slide.localPosition=slideHome;
         slide.position-=rig.forward*(.027f*kick);
         trigger.localRotation=triggerHome;
         trigger.Rotate(rig.right,10*kick,Space.World);
-        var displacement=magAxis*((smg?.17f:.11f)*drop);
+        var displacement=tracked??magAxis*((smg?.17f:.11f)*drop);
         magazine.localPosition=magHome;
         magazine.position+=rig.rotation*displacement;
         return displacement;

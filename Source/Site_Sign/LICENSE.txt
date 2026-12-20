@@ -1,0 +1,1 @@
+Eigenständiges Modell, prozedurale Texturen und Grafiken für FRACTURED. Die Kennungen basieren auf den bisherigen Projektgrafiken. Es wurden keine fremden Asset-Pakete oder Schriftdateien verwendet. Bearbeitung und Weitergabe einschließlich der Rohdaten im öffentlichen Projekt sind vorgesehen. Rechte an bestehenden Projektkennzeichen bleiben unberührt.

@@ -1,8 +1,12 @@
-# Fractured 0.9.6 · Core Break
+# Fractured 0.9.7 · Core Break
 
 Lokaler 3v3-Hero-Shooter auf Neo Harbor für Unity 6. VEX spielt mit zwei türkisfarbenen Relay-Bots gegen drei rote Drohnen. Wer zuerst sieben Runden gewinnt, gewinnt das Match. Nach sechs Runden tauschen beide Seiten die Rollen.
 
 [Steuerung und Start](START.txt) · [Vorschau mit Ton](Media/CoreBreak-0.9.mp4) · [Waffenwerte und Tests](WAFFEN.md) · [Assets](ASSETS.md)
+
+[Rift im Anschlag](Media/Rift-Grip.png) · [Nachladen](Media/Rift-Reload.png) · [Core bedienen](Media/Vex-Panel.png)
+
+Blender-Prüfansichten für die Handposen ohne HUD und neue Schilder. Die Bedienfeldansicht verwendet den statischen Kern.
 
 ![Kaufmenü](Media/Hud-shop.png)
 
@@ -33,7 +37,7 @@ mcs -r:System.Numerics -out:Check9.exe Assets/HarborBrain.cs Assets/HitSlow.cs A
 mono Check9.exe
 ```
 
-Der Referenztest verwendet die ursprüngliche v0.9-Konfiguration ohne Bot-Schilde. Für Schildtests Source/Check9.cs im Compileraufruf durch Source/CheckShield.cs ersetzen. Der Test prüft unter anderem die Seitenwechsel, Kaufregeln, den Zuschauermodus, beide Zielpunkte und Siegbedingungen. Er gibt anschließend die Simulationsdaten eines Beispiels mit vorgegebenen Bewegungen und Treffern aus. Die Referenz liegt in Source/Trace9.txt. Jede Zeile enthält Zeit, Phase, Ziel, ausführende Figur, Fortschritt und pro Figur X, Z, Lebenspunkte und Ziel-ID.
+Der Referenztest verwendet die ursprüngliche v0.9-Konfiguration ohne Bot-Schilde. Für Schildtests Source/Check9.cs im Compileraufruf durch Source/CheckShield.cs ersetzen. Der Test prüft unter anderem die Seitenwechsel, Kaufregeln, den Zuschauermodus, beide Zielpunkte und Siegbedingungen. Er gibt anschließend die Simulationsdaten eines Beispiels mit vorgegebenen Bewegungen und Treffern aus. Die Referenz liegt in Source/Trace9-current.txt. Source/Trace9.txt bleibt für die alte Videovorschau erhalten. Ab Sekunde 5,2 behält der bereits aktive Bot den Entschärfungsvorgang. Jede Zeile enthält Zeit, Phase, Ziel, ausführende Figur, Fortschritt und pro Figur X, Z, Lebenspunkte und Ziel-ID.
 
 ## Vorschau reproduzieren
 
